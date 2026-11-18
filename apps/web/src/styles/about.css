@@ -1,0 +1,35 @@
+/**
+ * About: the method steps, the sources register and the services catalog.
+ *
+ * Responsibility: readable lists at reading width; method and services in two columns on wide
+ * screens. Boundary: loaded with the About page's lazy chunk.
+ */
+.about section {
+  max-width: var(--reading-width);
+  margin-top: var(--space-7);
+}
+
+.method,
+.services {
+  display: grid;
+  gap: var(--space-3);
+  counter-reset: step;
+}
+
+/* The step number sits in the heading's line, not on a line of its own. */
+.method h3::before {
+  content: counter(step) ' · ';
+  counter-increment: step;
+  color: var(--color-haze-text);
+}
+
+@media (min-width: 56rem) {
+  .about section:has(.method, .services) {
+    max-width: none;
+  }
+
+  .method,
+  .services {
+    grid-template-columns: 1fr 1fr;
+  }
+}

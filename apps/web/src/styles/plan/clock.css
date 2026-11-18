@@ -1,0 +1,256 @@
+/**
+ * The Air clock tab: the day switch, the summary card, the dial and its key, the windows and the
+ * hour table.
+ *
+ * Responsibility: the one loud element of the product, a 24-hour dial. Phone first: the dial is
+ * full width above its key; from 56 rem the key sits beside it. Every shape has an ink outline and a
+ * text twin (the legend, the windows list, the table), so no meaning rests on colour. All geometry
+ * is SVG attributes; nothing is styled inline (CSP). Boundary: category colours are aqi.css.
+ */
+.clock {
+  display: grid;
+  gap: var(--space-5);
+}
+
+.day-switch {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.day-switch__button {
+  display: grid;
+  flex: 1 1 0;
+  gap: 0;
+  min-height: var(--touch-target);
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.day-switch__button span {
+  font-size: var(--text-xs);
+}
+
+/* The chosen day: fill, ink and an underline, never the fill alone. */
+.day-switch__button[aria-pressed='true'] {
+  border-color: transparent;
+  background: var(--cta-bg);
+  color: var(--cta-ink);
+}
+
+.day-switch__button[aria-pressed='true'] strong {
+  text-decoration: underline 2px;
+  text-underline-offset: 0.3em;
+}
+
+.day-summary__headline {
+  margin-bottom: var(--space-3);
+}
+
+.day-summary__aqi {
+  display: flex;
+  gap: var(--space-4);
+  align-items: center;
+}
+
+.day-summary__actions {
+  margin: 0 0 var(--space-4);
+  padding-left: 1.25rem;
+}
+
+.clock__stage {
+  display: grid;
+  gap: var(--space-5);
+  align-items: start;
+}
+
+@media (min-width: 56rem) {
+  .clock__stage {
+    grid-template-columns: minmax(22rem, 30rem) 1fr;
+  }
+}
+
+.dial {
+  margin: 0;
+}
+
+.dial__svg {
+  display: block;
+  width: 100%;
+  max-width: 30rem;
+  height: auto;
+  margin-inline: auto;
+}
+
+.dial__face {
+  fill: var(--color-surface);
+  stroke: var(--color-rule);
+}
+
+.dial__bar {
+  fill: var(--fill);
+  stroke: var(--color-ink);
+  stroke-width: 0.8;
+}
+
+/* Where a reading moved the hour: the raw forecast's height, dashed. */
+.dial__model {
+  fill: none;
+  stroke: var(--color-ink);
+  stroke-width: 1.4;
+  stroke-dasharray: 3 2;
+}
+
+.dial__rail {
+  fill: none;
+  stroke-width: 5;
+  stroke-linecap: round;
+}
+
+.dial__rail--cleanest {
+  stroke: var(--color-success);
+}
+
+.dial__rail--worst {
+  stroke: var(--color-danger);
+  stroke-dasharray: 1 7;
+}
+
+.dial__hour,
+.dial__centre,
+.dial__centre-note,
+.dial__marker-n {
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+
+.dial__hour {
+  fill: var(--color-text-muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.dial__centre {
+  fill: var(--color-ink);
+  font-size: 38px;
+  font-weight: 800;
+}
+
+.dial__centre-note {
+  fill: var(--color-text);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.dial__outing-arc,
+.dial__now-arc,
+.dial__link {
+  fill: none;
+  stroke-linecap: round;
+}
+
+.dial__outing-arc {
+  stroke: var(--color-ink);
+  stroke-width: 6;
+}
+
+.dial__now-arc {
+  stroke: var(--color-ink);
+  stroke-width: 2;
+  stroke-dasharray: 4 4;
+}
+
+.dial__link {
+  stroke: var(--color-link);
+  stroke-width: 2.5;
+  stroke-dasharray: 1 6;
+}
+
+.dial__marker {
+  stroke: var(--color-ink);
+  stroke-width: 2.5;
+}
+
+.dial__marker--now {
+  fill: var(--color-surface);
+}
+
+.dial__marker--next {
+  fill: var(--color-ink);
+}
+
+.dial__marker-n {
+  fill: var(--color-surface);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.dial figcaption {
+  margin-top: var(--space-2);
+  font-size: var(--text-xs);
+  text-align: center;
+}
+
+.legend h3 {
+  margin-top: 0;
+}
+
+.legend__categories {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: var(--space-2);
+}
+
+.legend__notes {
+  margin: var(--space-3) 0 0;
+  padding-left: 1.25rem;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.windows__grid {
+  display: grid;
+  gap: var(--space-4);
+}
+
+@media (min-width: 40rem) {
+  .windows__grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.windows ul {
+  margin: 0;
+  padding-left: 1.25rem;
+}
+
+.hours__table {
+  width: 100%;
+  margin-top: var(--space-3);
+  border-collapse: collapse;
+  font-size: var(--text-xs);
+}
+
+.hours__table caption {
+  padding-bottom: var(--space-2);
+  color: var(--color-text-muted);
+  text-align: left;
+}
+
+.hours__table th,
+.hours__table td {
+  padding: var(--space-1) var(--space-2);
+  border-bottom: 1px solid var(--color-rule);
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+
+.hours__table thead th {
+  color: var(--color-ink);
+  vertical-align: bottom;
+}

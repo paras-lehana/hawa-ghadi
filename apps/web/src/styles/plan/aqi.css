@@ -1,0 +1,106 @@
+/**
+ * AQI category chips: the pill with the day's number, the legend swatch and category-coloured words.
+ *
+ * Responsibility: one recipe per category from the `--aqi-<category>-fill|on|text` variables that
+ * `useCategoryColours` sets from core's `AQI_CATEGORY_STYLE` (the only copy of the palette, with its
+ * AA-checked text colours). A pill or swatch always has the category written beside it and an ink
+ * outline, so colour is never the only cue and a pale fill (Moderate yellow) still meets the 3:1
+ * shape-contrast rule. Boundary: the dial's bars use the same variables in clock.css.
+ */
+.aqi-pill--good,
+.aqi-swatch--good,
+.dial__bar--good {
+  --fill: var(--aqi-good-fill);
+  --on: var(--aqi-good-on);
+}
+
+.aqi-pill--satisfactory,
+.aqi-swatch--satisfactory,
+.dial__bar--satisfactory {
+  --fill: var(--aqi-satisfactory-fill);
+  --on: var(--aqi-satisfactory-on);
+}
+
+.aqi-pill--moderate,
+.aqi-swatch--moderate,
+.dial__bar--moderate {
+  --fill: var(--aqi-moderate-fill);
+  --on: var(--aqi-moderate-on);
+}
+
+.aqi-pill--poor,
+.aqi-swatch--poor,
+.dial__bar--poor {
+  --fill: var(--aqi-poor-fill);
+  --on: var(--aqi-poor-on);
+}
+
+.aqi-pill--very-poor,
+.aqi-swatch--very-poor,
+.dial__bar--very-poor {
+  --fill: var(--aqi-very-poor-fill);
+  --on: var(--aqi-very-poor-on);
+}
+
+.aqi-pill--severe,
+.aqi-swatch--severe,
+.dial__bar--severe {
+  --fill: var(--aqi-severe-fill);
+  --on: var(--aqi-severe-on);
+}
+
+.aqi-pill {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  min-width: 4rem;
+  min-height: 4rem;
+  padding: 0 var(--space-3);
+  border: 2px solid var(--color-ink);
+  border-radius: var(--radius-card);
+  background: var(--fill);
+  color: var(--on);
+  font-size: var(--text-xl);
+  font-weight: 800;
+  line-height: 1;
+}
+
+.aqi-swatch {
+  display: inline-block;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin-right: var(--space-2);
+  border: 1.5px solid var(--color-ink);
+  border-radius: 4px;
+  background: var(--fill);
+  vertical-align: -0.2em;
+}
+
+/* Category words in the table, readable on every page background in both themes. */
+.aqi-text--good {
+  color: var(--aqi-good-text);
+}
+
+.aqi-text--satisfactory {
+  color: var(--aqi-satisfactory-text);
+}
+
+.aqi-text--moderate {
+  color: var(--aqi-moderate-text);
+}
+
+.aqi-text--poor {
+  color: var(--aqi-poor-text);
+}
+
+.aqi-text--very-poor {
+  color: var(--aqi-very-poor-text);
+}
+
+.aqi-text--severe {
+  color: var(--aqi-severe-text);
+}
+
+.aqi-text {
+  font-weight: 700;
+}

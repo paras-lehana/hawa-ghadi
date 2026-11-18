@@ -1,0 +1,162 @@
+/**
+ * The Indoor, Swaps, Community and Ask tabs, and the print rules for the community notice.
+ *
+ * Responsibility: phone-first single columns of cards. A swap shows its tick, fill and weight when
+ * chosen; a refusal in Ask is boxed and labelled in words; the notice sheet is plain paper text
+ * that prints alone (`data-print="notice"` on <html>, set for one print job by `printNoticeOnly`).
+ * Boundary: shared surfaces are surfaces.css, form controls are forms.css.
+ */
+.indoor,
+.swaps,
+.community,
+.ask,
+.advisory {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.indoor > h2,
+.swaps > h2,
+.community > h2,
+.ask > h2,
+.indoor .notice,
+.community .notice {
+  margin-block: 0;
+}
+
+.cuts {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.cuts h4 {
+  margin-bottom: var(--space-1);
+}
+
+.swap {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.swap--on {
+  border-color: var(--color-border);
+  background: var(--color-surface-selected);
+}
+
+.swap__check {
+  align-items: flex-start;
+  padding-block: var(--space-2);
+}
+
+.swap__check input {
+  flex: none;
+  margin-top: 0.15rem;
+}
+
+.ledger-list {
+  padding-left: 1.25rem;
+}
+
+.swaps__totals {
+  position: relative;
+}
+
+.community__form {
+  padding: var(--space-4);
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-card);
+  background: var(--color-bg-alt);
+}
+
+.advisory > h3 {
+  margin: 0;
+}
+
+.notice-sheet {
+  display: grid;
+  gap: var(--space-2);
+  white-space: pre-line;
+}
+
+.notice-sheet p {
+  margin: 0;
+}
+
+.ask__form {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.ask__exchange {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.ask__question {
+  justify-self: end;
+  max-width: 90%;
+  margin: 0;
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-card);
+  background: var(--color-surface-selected);
+  color: var(--color-ink);
+  font-weight: 600;
+}
+
+.ask__answer {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-rule);
+  border-left: 4px solid var(--color-link);
+  border-radius: var(--radius-field);
+  background: var(--color-surface);
+}
+
+.ask__answer p {
+  margin: 0;
+}
+
+.ask__kind {
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* A refusal: a danger edge and tint, and its label says what it is in words. */
+.ask__answer--refusal,
+.ask__answer--error {
+  border-left-color: var(--color-danger);
+  background: var(--color-danger-soft);
+}
+
+.ask__answer--proposal {
+  border-left-color: var(--color-haze-text);
+}
+
+.proposal.notice {
+  margin: var(--space-2) 0 0;
+}
+
+.proposal__done {
+  margin: 0;
+}
+
+/* Printing the notice: only the notice sheet reaches paper. */
+@media print {
+  :root[data-print='notice'] .plan > :not(.tabs),
+  :root[data-print='notice'] .community > :not(.advisory),
+  :root[data-print='notice'] .advisory > :not(section:last-of-type),
+  :root[data-print='notice'] .advisory > section:last-of-type > :not(.notice-sheet) {
+    display: none !important;
+  }
+
+  .notice-sheet {
+    padding: 0;
+    border: 0;
+    box-shadow: none;
+    font-size: 12pt;
+  }
+}

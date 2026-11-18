@@ -1,0 +1,12 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "rootDir": "C:/",
+    "paths": {
+      "@hawa-ghadi/core/schemas": ["C:/Users/paras/AppData/Local/Temp/claude/be79d7d075a3ff96/57dc43d5-c61b-47a5-a405-f7b9ab5bc3ea/scratchpad/shim/schemas.ts"],
+      "@hawa-ghadi/core/domain": ["C:/Users/paras/AppData/Local/Temp/claude/be79d7d075a3ff96/57dc43d5-c61b-47a5-a405-f7b9ab5bc3ea/scratchpad/shim/domain.ts"],
+      "@hawa-ghadi/core": ["C:/Users/paras/AppData/Local/Temp/claude/be79d7d075a3ff96/57dc43d5-c61b-47a5-a405-f7b9ab5bc3ea/scratchpad/shim/root.ts"]
+    }
+  },
+  "include": ["src/**/*.ts", "src/**/*.tsx", "vite.config.ts", "vitest.config.ts", "C:/Users/paras/AppData/Local/Temp/claude/be79d7d075a3ff96/57dc43d5-c61b-47a5-a405-f7b9ab5bc3ea/scratchpad/shim/*.ts"]
+}

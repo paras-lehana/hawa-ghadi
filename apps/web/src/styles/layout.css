@@ -1,0 +1,173 @@
+/**
+ * App shell: the header with its sky strip, navigation, toggles, the page column and the night
+ * footer.
+ *
+ * Responsibility: the chrome every page shares. The header is solid paper (no glass) with the
+ * day's sky as a 4 px strip under it — night, dawn haze, the clear afternoon, dusk smog — the
+ * shell's one ornament; the footer carries the same strip over the night city. Boundary: page
+ * content styles live in home, forms and about CSS.
+ */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  border-bottom: var(--sky-strip) solid;
+  border-image: var(--sky-line) 1;
+  background: var(--color-bg);
+}
+
+.site-header__inner {
+  display: flex;
+  gap: var(--space-1);
+  align-items: center;
+  max-width: var(--content-width);
+  min-height: var(--header-height);
+  margin: 0 auto;
+  padding-inline: var(--space-3);
+}
+
+.brand {
+  display: inline-flex;
+  gap: var(--space-2);
+  align-items: center;
+  justify-content: center;
+  min-width: var(--touch-target);
+  min-height: var(--touch-target);
+  margin-right: auto;
+  color: var(--color-ink);
+  text-decoration: none;
+}
+
+/* The mark draws its lines in currentColor; the face is the clear sky, the haze is ochre. */
+.brand__mark {
+  width: 2.25rem;
+  height: 2.25rem;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.brand__face {
+  fill: var(--sky-noon);
+}
+
+.brand__haze {
+  stroke: var(--color-haze-text);
+}
+
+.brand__name {
+  font-size: 1.2rem;
+  font-weight: 800;
+}
+
+.brand__hindi {
+  display: block;
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+  line-height: 1.1;
+}
+
+/* Phones: only the mark shows so the bar fits at 390 px; the words stay in the page, hidden
+   visually, because they are the link's name (not `display: none`, which would remove it). */
+@media (max-width: 39.99rem) {
+  .brand__text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+.site-nav ul {
+  display: flex;
+}
+
+.site-nav a,
+.site-footer__inner > div > a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch-target);
+}
+
+.site-nav a {
+  padding: 0 var(--space-2);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  font-weight: 650;
+  text-decoration: none;
+}
+
+/* The current page: ink, weight AND an underline, never colour alone. */
+.site-nav a:hover,
+.site-nav a[aria-current='page'] {
+  color: var(--color-ink);
+}
+
+.site-nav a[aria-current='page'] {
+  text-decoration: underline 2px;
+  text-underline-offset: 0.45em;
+}
+
+.icon-button {
+  display: inline-grid;
+  place-items: center;
+  width: var(--touch-target);
+  height: var(--touch-target);
+  margin-left: var(--space-1);
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--color-ink);
+  cursor: pointer;
+}
+
+.icon-button:hover,
+.icon-button[aria-pressed='true'] {
+  background: var(--color-surface-selected);
+}
+
+.site-main {
+  flex: 1;
+  padding-bottom: var(--space-7);
+}
+
+.page-hero {
+  max-width: var(--reading-width);
+  padding-top: var(--space-7);
+}
+
+.site-footer {
+  border-top: var(--sky-strip) solid;
+  border-image: var(--sky-line) 1;
+  background: var(--night-bg);
+  color: var(--night-dim);
+  font-size: var(--text-sm);
+}
+
+.site-footer a {
+  color: var(--night-link);
+  outline-color: var(--night-link);
+}
+
+.site-footer__inner {
+  display: grid;
+  gap: var(--space-5);
+  padding-block: var(--space-7) var(--space-6);
+}
+
+@media (min-width: 48rem) {
+  .site-footer__inner {
+    grid-template-columns: 1.3fr 1fr 1fr;
+  }
+}
+
+.site-footer__title,
+.site-footer__brand {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+  color: var(--night-ink);
+  font-weight: 700;
+}

@@ -23,6 +23,21 @@ export const hhmmSchema = z
   .string()
   .regex(/^(?:[01]\d|2[0-3]):[0-5]\d$/, { error: 'Use the HH:MM 24-hour format.' });
 
+/** Minutes in an hour and in a day: the clock arithmetic every schema refinement and engine shares. */
+export const MINUTES_PER_HOUR = 60;
+export const MINUTES_PER_DAY = 1440;
+
+/**
+ * Minutes since local midnight for a valid HH:MM string; the single clock helper, so the schemas,
+ * the engines and the web never each keep their own copy.
+ * @example
+ * minutesOfDay('07:30'); // 450
+ */
+export function minutesOfDay(hhmm: string): number {
+  const [hours = '0', minutes = '0'] = hhmm.split(':');
+  return Number(hours) * MINUTES_PER_HOUR + Number(minutes);
+}
+
 /** A local hour stamp as Open-Meteo returns it with a timezone: 2026-11-19T07:00. */
 export const localHourSchema = z.string().regex(/^\d{4}-\d{2}-\d{2}T(?:[01]\d|2[0-3]):00$/);
 

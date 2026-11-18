@@ -7,7 +7,15 @@
  * the domain tables, and no engine reads anything the user did not give or the forecast did not say.
  */
 import { z } from 'zod';
-import { hhmmSchema, idSchema, languageSchema, userTextFieldSchema } from './common.js';
+import {
+  MINUTES_PER_DAY,
+  hhmmSchema,
+  idSchema,
+  isoDateSchema,
+  languageSchema,
+  minutesOfDay,
+  userTextFieldSchema,
+} from './common.js';
 import {
   MAX_CADR_M3H,
   MAX_CEILING_M,
@@ -72,22 +80,35 @@ export const timingSchema = z.discriminatedUnion('kind', [
 ]);
 export type Timing = z.infer<typeof timingSchema>;
 
-export const routineSchema = z.strictObject({
-  id: idSchema,
-  kind: z.enum(ROUTINE_KINDS),
-  label: userTextFieldSchema(MAX_LABEL_CHARS),
-  personIds: z.array(idSchema).min(1).max(MAX_ROUTINE_PEOPLE),
-  /** Usual start time, local. */
-  start: hhmmSchema,
-  durationMin: z.number().int().min(MIN_DURATION_MIN).max(MAX_DURATION_MIN),
-  timing: timingSchema,
-  /** The way it is done today; walks and play are on foot. */
-  mode: z.enum(TRAVEL_MODES),
-  /** One-way distance for trips; 0 for an outing that stays in one place (a park, a field). */
-  distanceKm: z.number().min(0).max(MAX_DISTANCE_KM),
-  /** False when the family cannot change how the trip is made (a fixed school bus, a work vehicle). */
-  modeCanChange: z.boolean(),
-});
+export const routineSchema = z
+  .strictObject({
+    id: idSchema,
+    kind: z.enum(ROUTINE_KINDS),
+    label: userTextFieldSchema(MAX_LABEL_CHARS),
+    personIds: z.array(idSchema).min(1).max(MAX_ROUTINE_PEOPLE),
+    /** Usual start time, local. */
+    start: hhmmSchema,
+    durationMin: z.number().int().min(MIN_DURATION_MIN).max(MAX_DURATION_MIN),
+    timing: timingSchema,
+    /** The way it is done today; walks and play are on foot. */
+    mode: z.enum(TRAVEL_MODES),
+    /** One-way distance for trips; 0 for an outing that stays in one place (a park, a field). */
+    distanceKm: z.number().min(0).max(MAX_DISTANCE_KM),
+    /** False when the family cannot change how the trip is made (a fixed school bus, a work vehicle). */
+    modeCanChange: z.boolean(),
+  })
+  // The engines slice hourly series by start and end, so an outing that crosses midnight, a
+  // flexible window that runs backwards or a person listed twice (double-counted dose) must be
+  // rejected here rather than guessed at downstream.
+  .refine((r) => minutesOfDay(r.start) + r.durationMin <= MINUTES_PER_DAY, {
+    error: 'An outing must end before midnight; split it into two outings.',
+  })
+  .refine((r) => r.timing.kind === 'fixed' || minutesOfDay(r.timing.earliest) <= minutesOfDay(r.timing.latest), {
+    error: 'The earliest start must not be after the latest start.',
+  })
+  .refine((r) => new Set(r.personIds).size === r.personIds.length, {
+    error: 'List each person once per outing.',
+  });
 export type Routine = z.infer<typeof routineSchema>;
 
 export const WINDOW_SEALS = ['leaky', 'average', 'well-sealed'] as const;
@@ -125,7 +146,10 @@ export const homeSchema = z.strictObject({
 });
 export type Home = z.infer<typeof homeSchema>;
 
-/** Where the family is; coordinates are rounded to 2 decimals (~1 km) before they leave the browser. */
+/**
+ * Where the family is. A located position is rounded to 1 decimal (~11 km) before it leaves the
+ * browser: the forecast grid is ~45 km, so a finer position adds privacy risk and no accuracy.
+ */
 export const placeSchema = z.strictObject({
   name: userTextFieldSchema(MAX_LABEL_CHARS),
   region: userTextFieldSchema(MAX_LABEL_CHARS).optional(),
@@ -145,14 +169,18 @@ export const readingSchema = z.discriminatedUnion('kind', [
   z.strictObject({
     kind: z.literal('pm25'),
     value: z.number().min(1).max(MAX_READING_PM25_UGM3),
+    /** The day it was read: a reading survives a saved session or a share link, so the engine uses it only when this is `today`. */
+    date: isoDateSchema,
     at: hhmmSchema,
     source: z.enum(READING_SOURCES),
   }),
   z.strictObject({
     kind: z.literal('aqi'),
     value: z.number().int().min(1).max(MAX_AQI),
+    date: isoDateSchema,
     at: hhmmSchema,
-    source: z.enum(READING_SOURCES),
+    /** CPCB or SAMEER only: a home monitor shows the US scale, which CPCB's PM2.5 breakpoints cannot invert. */
+    source: z.literal('cpcb-station'),
   }),
 ]);
 export type Reading = z.infer<typeof readingSchema>;
@@ -168,5 +196,12 @@ export const householdSchema = z
   })
   .refine((h) => h.routines.every((r) => r.personIds.every((id) => h.people.some((p) => p.id === id))), {
     error: 'Every routine must name people from the household.',
-  });
+  })
+  // Plan items are keyed by person and routine id, so a repeated id would merge two outings.
+  .refine(
+    (h) =>
+      new Set(h.people.map((p) => p.id)).size === h.people.length &&
+      new Set(h.routines.map((r) => r.id)).size === h.routines.length,
+    { error: 'People and outings must each have their own id.' },
+  );
 export type Household = z.infer<typeof householdSchema>;

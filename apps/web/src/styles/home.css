@@ -1,0 +1,141 @@
+/**
+ * Home: the hero with the day's sky, the describe box with its review card, and the form column.
+ *
+ * Responsibility: the phone composition first (copy, sky, describe box, form, one column); the
+ * hero splits into copy | sky at 56 rem. The haze drift is the page's one motion; it stops for
+ * reduced motion and the pause toggle (base.css). Boundary: field styles live in forms.css.
+ */
+.home,
+.hero,
+.describe,
+.review,
+.household-form {
+  display: grid;
+  gap: var(--space-6);
+}
+
+/* The describe box and the form are a reading column; the hero and the story use the full width. */
+.home > :not(.hero, .why, .visually-hidden) {
+  width: 100%;
+  max-width: 46rem;
+  margin-inline: auto;
+}
+
+.hero {
+  align-items: center;
+  padding-top: var(--space-6);
+}
+
+.hero h1 {
+  font-size: var(--text-hero);
+  letter-spacing: -0.03em;
+}
+
+@media (min-width: 56rem) {
+  .hero {
+    grid-template-columns: 1.1fr 1fr;
+    gap: var(--space-7);
+  }
+}
+
+.sky-band {
+  margin: 0;
+}
+
+/* The sky is the shared --sky-line gradient; the SVG draws only the sun, haze and city on it. */
+.sky-band svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius-card);
+  background: var(--sky-line);
+}
+
+.sky-band__sun {
+  fill: var(--sky-sun);
+}
+
+.sky-band__haze {
+  fill: none;
+  stroke: var(--sky-dawn);
+  stroke-width: 7;
+  stroke-linecap: round;
+  opacity: 0.6;
+  animation: haze-drift 14s ease-in-out infinite alternate;
+}
+
+.sky-band__haze--dusk {
+  stroke: var(--sky-dusk);
+}
+
+@keyframes haze-drift {
+  to {
+    transform: translateX(28px);
+  }
+}
+
+.sky-band__city {
+  fill: var(--sky-city);
+}
+
+.sky-band figcaption {
+  display: flex;
+  justify-content: space-between;
+  margin-top: var(--space-2);
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+  font-weight: 600;
+}
+
+/* The story: one column on a phone, two once there is room; the step number leads each title. */
+.why__list {
+  display: grid;
+  gap: var(--space-3);
+  counter-reset: why;
+}
+
+.why__list h3::before {
+  content: counter(why) ' · ';
+  counter-increment: why;
+  color: var(--color-haze-text);
+}
+
+.why__list p {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+@media (min-width: 40rem) {
+  .why__list {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (min-width: 64rem) {
+  .why__list {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+.describe,
+.review {
+  gap: var(--space-3);
+}
+
+.household-form {
+  gap: var(--space-7);
+}
+
+.review {
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--color-rule);
+}
+
+.review ul {
+  margin: 0;
+}
+
+.review q {
+  color: var(--color-haze-text);
+  font-style: italic;
+}

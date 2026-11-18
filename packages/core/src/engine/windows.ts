@@ -1,0 +1,101 @@
+/**
+ * Cleanest and worst windows of the day, and the mean of an hourly series over any stretch.
+ *
+ * Responsibility: pick windows from each day's own data (Mumbai's cleanest hour was 22:00, not
+ * mid-afternoon), by hourly PM2.5, on a half-hour grid; and average an hourly series over a start
+ * and a length in minutes, each hour's value holding for its whole hour. Boundary: pure; ties go
+ * to the earliest start; a window that runs past the data is not a candidate.
+ */
+import { clockOf, HOURS_PER_DAY } from '../dates.js';
+import { MINUTES_PER_DAY, MINUTES_PER_HOUR, type PlanDay } from '../schemas/common.js';
+import type { AirWindow, HourAir } from '../schemas/plan.js';
+import { categoryOf } from './aqi.js';
+
+/** Candidate starts step by this many minutes. */
+const WINDOW_STEP_MIN = 30;
+
+/**
+ * Time-weighted mean of an hourly series over [startMin, startMin + durationMin), minutes counted
+ * from the series' first hour; undefined when the stretch is not fully inside the data.
+ * @example
+ * meanOver([10, 20], 30, 60); // 15
+ */
+export function meanOver(values: readonly number[], startMin: number, durationMin: number): number | undefined {
+  if (startMin < 0 || durationMin <= 0 || startMin + durationMin > values.length * MINUTES_PER_HOUR) {
+    return undefined;
+  }
+  let total = 0;
+  for (let hour = Math.floor(startMin / MINUTES_PER_HOUR); hour * MINUTES_PER_HOUR < startMin + durationMin; hour += 1) {
+    const from = Math.max(startMin, hour * MINUTES_PER_HOUR);
+    const to = Math.min(startMin + durationMin, (hour + 1) * MINUTES_PER_HOUR);
+    total += (values[hour] ?? 0) * (to - from);
+  }
+  return total / durationMin;
+}
+
+/** Index of a plan day's first hour. */
+export function dayOffsetHours(day: PlanDay): number {
+  return day === 'today' ? 0 : HOURS_PER_DAY;
+}
+
+/**
+ * The window of `minutes` between `fromHour` and `toHour` of a day with the lowest (`cleanest`)
+ * or highest mean PM2.5; undefined when no window of that length fits there.
+ */
+function extremeWindow(
+  hours: readonly HourAir[],
+  day: PlanDay,
+  range: { readonly fromHour: number; readonly toHour: number; readonly minutes: number },
+  cleanest: boolean,
+): AirWindow | undefined {
+  const pm = hours.map((hour) => hour.pm25);
+  const aqi = hours.map((hour) => hour.aqi);
+  const base = dayOffsetHours(day) * MINUTES_PER_HOUR;
+  let best: { start: number; mean: number } | undefined;
+  for (let start = range.fromHour * MINUTES_PER_HOUR; start + range.minutes <= range.toHour * MINUTES_PER_HOUR; start += WINDOW_STEP_MIN) {
+    const mean = meanOver(pm, base + start, range.minutes);
+    if (mean === undefined) continue;
+    if (best === undefined || (cleanest ? mean < best.mean : mean > best.mean)) best = { start, mean };
+  }
+  if (best === undefined) return undefined;
+  const meanAqi = Math.round(meanOver(aqi, base + best.start, range.minutes) ?? 0);
+  return {
+    day,
+    start: clockOf(best.start),
+    // A window that ends at midnight reads 23:59: the contract has no 24:00.
+    end: clockOf(Math.min(best.start + range.minutes, MINUTES_PER_DAY - 1)),
+    meanPm25: Math.round(best.mean * 10) / 10,
+    meanAqi,
+    category: categoryOf(meanAqi),
+  };
+}
+
+/**
+ * The cleanest window of `minutes` starting no earlier than `fromHour` and ending no later than `toHour`.
+ * @example
+ * cleanestWindow(plan.hours, 'today', 10, 17, 30)?.start; // '14:30'
+ */
+export function cleanestWindow(
+  hours: readonly HourAir[],
+  day: PlanDay,
+  fromHour: number,
+  toHour: number,
+  minutes: number,
+): AirWindow | undefined {
+  return extremeWindow(hours, day, { fromHour, toHour, minutes }, true);
+}
+
+/**
+ * The worst window of `minutes` between `fromHour` and `toHour`.
+ * @example
+ * worstWindow(plan.hours, 'today', 0, 24, 120)?.start; // '21:00'
+ */
+export function worstWindow(
+  hours: readonly HourAir[],
+  day: PlanDay,
+  fromHour: number,
+  toHour: number,
+  minutes: number,
+): AirWindow | undefined {
+  return extremeWindow(hours, day, { fromHour, toHour, minutes }, false);
+}

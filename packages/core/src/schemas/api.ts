@@ -5,7 +5,15 @@
  * client and the AI-output check. Boundary: shapes only; routes and services live in apps/server.
  */
 import { z } from 'zod';
-import { languageSchema, lineSchema, planDaySchema, userTextFieldSchema } from './common.js';
+import {
+  hhmmSchema,
+  idSchema,
+  isoDateSchema,
+  languageSchema,
+  lineSchema,
+  planDaySchema,
+  userTextFieldSchema,
+} from './common.js';
 import { airSeriesSchema } from './air.js';
 import {
   AGE_BANDS,
@@ -21,13 +29,17 @@ import {
 import {
   MAX_ASK_TURNS,
   MAX_DESCRIPTION_CHARS,
+  MAX_DISTANCE_KM,
+  MAX_DURATION_MIN,
   MAX_EXPLAIN_PARAGRAPHS,
   MAX_LABEL_CHARS,
   MAX_LINE_CHARS,
   MAX_PEOPLE,
   MAX_PLACE_QUERY_CHARS,
   MAX_QUESTION_CHARS,
+  MAX_ROUTINE_PEOPLE,
   MAX_ROUTINES,
+  MIN_DURATION_MIN,
 } from './limits.js';
 import { provenanceSchema } from './provenance.js';
 
@@ -71,11 +83,11 @@ export const profileDraftSchema = z.strictObject({
       z.strictObject({
         kind: z.enum(ROUTINE_KINDS),
         label: z.string().min(1).max(MAX_LABEL_CHARS),
-        peopleLabels: z.array(z.string().min(1).max(MAX_LABEL_CHARS)).max(MAX_PEOPLE),
-        start: z.string().regex(/^(?:[01]\d|2[0-3]):[0-5]\d$/),
-        durationMin: z.number().int().min(5).max(600),
+        peopleLabels: z.array(z.string().min(1).max(MAX_LABEL_CHARS)).max(MAX_ROUTINE_PEOPLE),
+        start: hhmmSchema,
+        durationMin: z.number().int().min(MIN_DURATION_MIN).max(MAX_DURATION_MIN),
         mode: z.enum(TRAVEL_MODES),
-        distanceKm: z.number().min(0).max(80),
+        distanceKm: z.number().min(0).max(MAX_DISTANCE_KM),
         flexible: z.boolean(),
       }),
     )
@@ -105,7 +117,7 @@ export const explainRequestSchema = z.strictObject({
   household: householdSchema,
   day: planDaySchema,
   /** The browser's local date; the server recomputes the plan from the same forecast. */
-  today: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  today: isoDateSchema,
 });
 export const explainResponseSchema = z.strictObject({
   paragraphs: z.array(lineSchema).min(1).max(MAX_EXPLAIN_PARAGRAPHS),
@@ -119,7 +131,7 @@ export const askTurnSchema = z.strictObject({
 });
 export const askRequestSchema = z.strictObject({
   household: householdSchema,
-  today: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  today: isoDateSchema,
   question: userTextFieldSchema(MAX_QUESTION_CHARS),
   history: z.array(askTurnSchema).max(MAX_ASK_TURNS),
 });
@@ -131,8 +143,8 @@ export const askResponseSchema = z.strictObject({
   proposal: z
     .strictObject({
       summary: lineSchema,
-      routineId: z.string().min(1).max(MAX_LABEL_CHARS),
-      start: z.string().regex(/^(?:[01]\d|2[0-3]):[0-5]\d$/).optional(),
+      routineId: idSchema,
+      start: hhmmSchema.optional(),
       mode: z.enum(TRAVEL_MODES).optional(),
     })
     .optional(),

@@ -21,7 +21,7 @@ import {
 } from './common.js';
 import { AIR_SOURCES, POLLUTANTS } from './air.js';
 import { AGE_BANDS, INDOOR_HABITS, TRAVEL_MODES } from './household.js';
-import { MAX_AQI, MAX_LINE_CHARS, MAX_ROUTINES, PLAN_HOURS } from './limits.js';
+import { MAX_AQI, MAX_LINE_CHARS, MAX_ROUTINE_PEOPLE, MAX_ROUTINES, PLAN_HOURS } from './limits.js';
 
 /** CPCB's six AQI categories. */
 export const AQI_CATEGORIES = ['good', 'satisfactory', 'moderate', 'poor', 'very-poor', 'severe'] as const;
@@ -33,9 +33,12 @@ export const hourAirSchema = z.strictObject({
   hour: z.number().int().min(0).max(23),
   /** Modelled PM2.5 after calibration (µg/m³). */
   pm25: z.number().min(0),
-  /** Hourly estimate on the Indian AQI scale from the hour's concentrations (not an official CPCB value). */
+  /** The raw model value before calibration: the table shows both, and the dial shows a band between them for faded hours. */
+  pm25Model: z.number().min(0),
+  /** Hourly estimate on the Indian scale from this hour's PM2.5 and PM10 only (not an official CPCB value; modelled ozone excluded). */
   aqi: z.number().int().min(0).max(MAX_AQI),
   category: z.enum(AQI_CATEGORIES),
+  /** Whichever of pm25 and pm10 gives the higher hourly sub-index. */
   dominant: z.enum(POLLUTANTS),
 });
 export type HourAir = z.infer<typeof hourAirSchema>;
@@ -50,6 +53,23 @@ export const windowSchema = z.strictObject({
   category: z.enum(AQI_CATEGORIES),
 });
 export type AirWindow = z.infer<typeof windowSchema>;
+
+/** The headline for one planned day and what to do about it: data the engine computes and the explainer is grounded in. */
+export const daySummarySchema = z.strictObject({
+  day: planDaySchema,
+  /** CPCB-scale estimate from the 24 hours ending 16:00 over PM2.5, PM10, NO2, SO2 and CO; modelled ozone excluded (it over-reads in winter). */
+  aqi: z.number().int().min(0).max(MAX_AQI),
+  category: z.enum(AQI_CATEGORIES),
+  /** The pollutant with the highest sub-index among those counted. */
+  dominant: z.enum(POLLUTANTS),
+  /** The 24-hour mean PM2.5 the index was built from (µg/m³, calibrated). */
+  meanPm25: z.number().min(0),
+  headline: lineSchema,
+  /** Most important first: windows closed, when to air, who stays in, masks, what the stage restricts. */
+  actions: z.array(lineSchema).max(6),
+  traceIds: traceIdsSchema,
+});
+export type DaySummary = z.infer<typeof daySummarySchema>;
 
 export const calibrationSchema = z.strictObject({
   applied: z.boolean(),
@@ -76,11 +96,20 @@ export const optionSchema = z.strictObject({
 });
 export type RoutineOption = z.infer<typeof optionSchema>;
 
+/** One person's dose for the outing the way it is done now and the way it is suggested (the D1 "dose saved on this move"). */
+export const personDoseSchema = z.strictObject({
+  personId: idSchema,
+  currentUg: rangeSchema,
+  suggestedUg: rangeSchema,
+});
+
 export const decisionSchema = z.strictObject({
   routineId: idSchema,
   day: planDaySchema,
   current: optionSchema,
   suggested: optionSchema,
+  /** One entry per person on the outing; their sums are `current.doseUg` and `suggested.doseUg`. */
+  perPerson: z.array(personDoseSchema).min(1).max(MAX_ROUTINE_PEOPLE),
   /** Other options the engine weighed, best first (for "Why this?"). */
   alternatives: z.array(optionSchema).max(4),
   /** True when the suggestion is the current way (nothing better was feasible). */
@@ -143,6 +172,12 @@ export const EFFORTS = ['easy', 'medium', 'hard'] as const;
 /** A sustainable alternative, priced in both ledgers per week. */
 export const swapSchema = z.strictObject({
   id: idSchema,
+  /**
+   * Swaps in one group are alternatives for the same thing (`routine:<id>` for how one outing is
+   * made, `home:<topic>` for cooking, heating, a habit): the "what if" ticks at most one per
+   * group, which is what keeps the weekly ledger from counting a change twice.
+   */
+  group: idSchema,
   title: labelSchema,
   detail: lineSchema,
   breatheLessUgPerWeek: rangeSchema,
@@ -183,6 +218,8 @@ export const householdPlanSchema = z.strictObject({
   placeName: labelSchema,
   airSource: z.enum(AIR_SOURCES),
   calibration: calibrationSchema,
+  /** One summary per planned day (today first); fewer than two only when tomorrow's forecast is missing. */
+  days: z.array(daySummarySchema).min(1).max(2),
   hours: z.array(hourAirSchema).max(PLAN_HOURS),
   cleanest: z.array(windowSchema).max(4),
   worst: z.array(windowSchema).max(4),

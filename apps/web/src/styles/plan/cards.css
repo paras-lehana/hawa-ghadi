@@ -1,0 +1,164 @@
+/**
+ * Outing cards, the two ledgers, "Why this?", the dose list and the explanation.
+ *
+ * Responsibility: the readable middle of the Air clock: one card per outing with its number (the
+ * dial's marker number), the Breathe-less and Emit-less ledgers side by side from 40 rem, the
+ * trace under a native disclosure and each person's day. Boundary: surfaces are surfaces.css;
+ * the dial and table are clock.css.
+ */
+.clock__outings,
+.doses__list,
+.swaps__list,
+.activity-list,
+.ask__list {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.decision h3 {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: center;
+}
+
+/* The outing's number, the same figure as its marker on the dial. */
+.decision__n {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 50%;
+  background: var(--color-ink);
+  color: var(--color-surface);
+  font-size: var(--text-sm);
+  font-weight: 800;
+}
+
+.decision__move {
+  font-size: var(--text-lg);
+}
+
+.ledgers {
+  display: grid;
+  gap: var(--space-4);
+  margin-block: var(--space-3);
+}
+
+@media (min-width: 40rem) {
+  .ledgers {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.ledger {
+  padding: var(--space-3);
+  border-radius: var(--radius-field);
+  background: var(--color-bg-alt);
+}
+
+.ledger h4 {
+  margin: 0 0 var(--space-2);
+}
+
+.ledger ul,
+.ledger-list {
+  margin: 0;
+  padding-left: 1.25rem;
+}
+
+.ledger .plain-list {
+  padding-left: 0;
+}
+
+.ledger li + li {
+  margin-top: var(--space-2);
+}
+
+.ledger__facts {
+  display: grid;
+  gap: var(--space-1) var(--space-3);
+  margin: 0;
+}
+
+.ledger__facts dt {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.ledger__facts dd {
+  margin: 0 0 var(--space-2);
+}
+
+.why {
+  margin-top: var(--space-3);
+  border-top: 1px solid var(--color-rule);
+}
+
+.why summary {
+  display: flex;
+  align-items: center;
+  min-height: var(--touch-target);
+  color: var(--color-link);
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.why__body {
+  display: grid;
+  gap: var(--space-4);
+  padding-bottom: var(--space-2);
+}
+
+.trace {
+  padding: var(--space-3);
+  border-left: 3px solid var(--color-border);
+  background: var(--color-bg-alt);
+}
+
+.trace__rule {
+  margin-bottom: var(--space-2);
+}
+
+.trace__facts {
+  display: grid;
+  gap: var(--space-1) var(--space-3);
+  margin: 0;
+  font-size: var(--text-sm);
+}
+
+.trace__facts dt {
+  color: var(--color-text-muted);
+  font-weight: 650;
+}
+
+.trace__facts dd {
+  margin: 0 0 var(--space-2);
+}
+
+.trace__facts ul {
+  margin: 0;
+  padding-left: 1.25rem;
+}
+
+.trace code {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.doses__list .card h3 {
+  margin-bottom: var(--space-2);
+}
+
+.explain {
+  display: grid;
+  gap: var(--space-3);
+  justify-items: start;
+}
+
+.explain__answer {
+  display: grid;
+  gap: var(--space-2);
+  max-width: var(--reading-width);
+}

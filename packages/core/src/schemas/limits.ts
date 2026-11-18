@@ -52,6 +52,18 @@ export const MAX_PM25_UGM3 = 2000;
 export const MAX_READING_PM25_UGM3 = 999;
 /** The Indian AQI scale stops at 500. */
 export const MAX_AQI = 500;
+/**
+ * Ceiling for one pollutant's hourly modelled value (µg/m³). CO arrives in µg/m³ and CPCB's top
+ * CO breakpoint (51 mg/m³ at the Severe upper bound) is 51,000 µg/m³, so the cap sits above it
+ * and rejects only corrupt upstream numbers; PM keeps the tighter `MAX_PM25_UGM3` for readings.
+ */
+export const MAX_HOURLY_CONC_UGM3 = 100_000;
+/**
+ * Rough bounding box of India (WGS84). The product is India-only (CPCB index, GRAP, Indian
+ * emission factors), so places and air requests outside it are refused: it also stops the
+ * forecast proxy being used as an open relay for the rest of the world.
+ */
+export const INDIA_BOUNDS = { minLat: 6, maxLat: 37.5, minLon: 68, maxLon: 98 } as const;
 /** The plan covers today and tomorrow, hour by hour. */
 export const PLAN_HOURS = 48;
 /** Open-Meteo returns up to this many past and future hours in one call for our request. */

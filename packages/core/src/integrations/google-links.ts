@@ -1,14 +1,13 @@
 /**
- * Google and WhatsApp deep links that need no API key, no script and no billing
- * (README.md, "Google services": Calendar templates, Maps URLs, Gmail compose, YouTube search, wa.me).
+ * Google and WhatsApp deep links that need no API key, no script and no billing.
  *
- * Responsibility: build share-free URLs so a family can save a milestone to Google
- * Calendar, search vendors or get directions in Google Maps, open a pre-filled Gmail draft
- * (or a mailto: fallback), find a YouTube tutorial for an idea, or send a WhatsApp message.
- * Every value is URL-encoded and every link is capped at MAX_LINK_CHARS by trimming the
- * free text, never by cutting an escape sequence. Boundary: URL construction only — no
- * network, no keys, and only the text the user chose to share.
+ * Responsibility: build the URLs behind "Add to Calendar" (the clean windows), "Directions" and
+ * "Nearest metro" (Maps), "Email the notice" (Gmail, with a mailto: fallback), "Watch how to
+ * build it" (YouTube search) and "Share on WhatsApp". Every value is URL-encoded and every link
+ * is capped at MAX_LINK_CHARS by trimming the free text, never by cutting an escape sequence.
+ * Boundary: URL construction only; no network, no keys, and only the text the user chose to share.
  */
+import { hhmmSchema, isoDateSchema } from '../schemas/common.js';
 
 const CALENDAR_BASE = 'https://calendar.google.com/calendar/render';
 const MAPS_SEARCH_BASE = 'https://www.google.com/maps/search/';
@@ -16,12 +15,12 @@ const MAPS_DIRECTIONS_BASE = 'https://www.google.com/maps/dir/';
 const GMAIL_BASE = 'https://mail.google.com/mail/';
 const YOUTUBE_BASE = 'https://www.youtube.com/results';
 const WHATSAPP_BASE = 'https://wa.me/';
-const ISO_DATE = /^(\d{4})-(\d{2})-(\d{2})$/;
-const MONTH_OFFSET = 1;
-const PAD_WIDTH = 2;
-const YEAR_WIDTH = 4;
 
-/** Maps URLs must stay under 2,048 characters (Maps URLs docs); 2,000 also suits wa.me and Gmail. */
+/** India has no daylight saving, so a Calendar event carries this zone instead of a UTC offset. */
+const CALENDAR_ZONE = 'Asia/Kolkata';
+const DATE_PARTS = /^(\d{4})-(\d{2})-(\d{2})$/;
+
+/** Maps URLs must stay under 2,048 characters; 2,000 also suits wa.me and Gmail. */
 export const MAX_LINK_CHARS = 2_000;
 /** Event titles and subjects are one line; 120 characters leaves room for the details. */
 const MAX_TITLE_CHARS = 120;
@@ -29,21 +28,17 @@ const MAX_TITLE_CHARS = 120;
 const TRIM_RATIO = 0.9;
 const ELLIPSIS = '…';
 
-/** Travel modes the Maps URLs API accepts; two-wheeler suits most Indian guests. */
-export const MAPS_TRAVEL_MODES = [
-  'driving',
-  'walking',
-  'bicycling',
-  'two-wheeler',
-  'transit',
-] as const;
-
+/** Travel modes the Maps URLs API accepts; two-wheeler suits most Indian trips. */
+export const MAPS_TRAVEL_MODES = ['driving', 'walking', 'bicycling', 'two-wheeler', 'transit'] as const;
 export type MapsTravelMode = (typeof MAPS_TRAVEL_MODES)[number];
 
 export interface CalendarEventInput {
   readonly title: string;
   readonly isoDate: string;
   readonly details: string;
+  /** With both times the event is timed (an air-clean window); without, it is all-day. */
+  readonly start?: string;
+  readonly end?: string;
 }
 
 export interface MailInput {
@@ -54,32 +49,35 @@ export interface MailInput {
 
 /** A surrogate half without its partner would make encodeURIComponent throw. */
 const LONE_SURROGATE = /[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/g;
-const REPLACEMENT_CHARACTER = '\uFFFD';
 
 /** Well-formed text cut to `max` whole characters (never half an emoji). */
 function clip(text: string, max: number): string {
-  return Array.from(text.replace(LONE_SURROGATE, REPLACEMENT_CHARACTER).trim())
-    .slice(0, max)
-    .join('');
+  return Array.from(text.replace(LONE_SURROGATE, '�').trim()).slice(0, max).join('');
 }
 
-function compactDate(date: Date): string {
-  const year = String(date.getUTCFullYear()).padStart(YEAR_WIDTH, '0');
-  const month = String(date.getUTCMonth() + MONTH_OFFSET).padStart(PAD_WIDTH, '0');
-  const day = String(date.getUTCDate()).padStart(PAD_WIDTH, '0');
-  return `${year}${month}${day}`;
+/** `dates=` value for a calendar day: 20261119 */
+function compactDate(isoDate: string): string | undefined {
+  const parts = DATE_PARTS.exec(isoDateSchema.safeParse(isoDate).success ? isoDate : '');
+  return parts === null ? undefined : `${parts[1]}${parts[2]}${parts[3]}`;
 }
 
-/** YYYYMMDD/YYYYMMDD for an all-day event (end date is exclusive), or null for an invalid date. */
-function allDayRange(isoDate: string): string | null {
-  const match = ISO_DATE.exec(isoDate);
-  if (match === null) return null;
-  const [year, month, day] = match.slice(1).map(Number);
-  if (year === undefined || month === undefined || day === undefined) return null;
-  const start = new Date(Date.UTC(year, month - MONTH_OFFSET, day));
-  if (start.getUTCMonth() !== month - MONTH_OFFSET || start.getUTCDate() !== day) return null;
-  const end = new Date(Date.UTC(year, month - MONTH_OFFSET, day + 1));
-  return `${compactDate(start)}/${compactDate(end)}`;
+/** Floating local time, 20261119T150000. */
+function compactTime(day: string, hhmm: string): string {
+  return `${day}T${hhmm.replace(':', '')}00`;
+}
+
+/** The `dates=` range of an event, all-day (end exclusive) or timed; undefined for a bad date. */
+function eventRange(input: CalendarEventInput): string | undefined {
+  const day = compactDate(input.isoDate);
+  if (day === undefined) return undefined;
+  const { start, end } = input;
+  if (start !== undefined && end !== undefined && hhmmSchema.safeParse(start).success && hhmmSchema.safeParse(end).success) {
+    return `${compactTime(day, start)}/${compactTime(day, end)}&ctz=${CALENDAR_ZONE}`;
+  }
+  const next = new Date(`${input.isoDate}T00:00:00Z`);
+  next.setUTCDate(next.getUTCDate() + 1);
+  const nextDay = compactDate(next.toISOString().slice(0, 10));
+  return nextDay === undefined ? undefined : `${day}/${nextDay}`;
 }
 
 /**
@@ -99,18 +97,18 @@ function fitLink(prefix: string, suffix: string, text: string): string {
 }
 
 /**
- * Google Calendar "add event" link for an all-day event on `isoDate`; an invalid date
- * still yields a usable link, just without a pre-filled date.
+ * Google Calendar "add event" link; timed when `start` and `end` are given, otherwise all-day.
+ * An invalid date still yields a usable link, just without a pre-filled date.
  * @example
- * buildGoogleCalendarUrl({ title: 'Book the caterer', isoDate: '2026-11-05', details: 'Ask about Jain food' });
- * // 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=Book%20the%20caterer&dates=20261105/20261106&details=Ask%20about%20Jain%20food'
+ * calendarTemplateLink({ title: 'Walk', isoDate: '2026-11-19', start: '15:00', end: '15:45', details: 'Cleanest hour' });
+ * // 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=Walk&dates=20261119T150000/20261119T154500&ctz=Asia/Kolkata&details=Cleanest%20hour'
  */
-export function buildGoogleCalendarUrl(input: CalendarEventInput): string {
-  const range = allDayRange(input.isoDate);
+export function calendarTemplateLink(input: CalendarEventInput): string {
+  const range = eventRange(input);
   const head = [
     'action=TEMPLATE',
     `text=${encodeURIComponent(clip(input.title, MAX_TITLE_CHARS))}`,
-    ...(range === null ? [] : [`dates=${range}`]),
+    ...(range === undefined ? [] : [`dates=${range}`]),
   ].join('&');
   return fitLink(`${CALENDAR_BASE}?${head}&details=`, '', input.details);
 }
@@ -118,19 +116,19 @@ export function buildGoogleCalendarUrl(input: CalendarEventInput): string {
 /**
  * Google Maps search link (Maps URLs API, no key).
  * @example
- * buildMapsSearchUrl('caterer in Jaipur'); // 'https://www.google.com/maps/search/?api=1&query=caterer%20in%20Jaipur'
+ * mapsSearchLink('metro station near Dwarka'); // 'https://www.google.com/maps/search/?api=1&query=metro%20station%20near%20Dwarka'
  */
-export function buildMapsSearchUrl(query: string): string {
+export function mapsSearchLink(query: string): string {
   return fitLink(`${MAPS_SEARCH_BASE}?api=1&query=`, '', query);
 }
 
 /**
  * Google Maps directions link to a destination, optionally for one travel mode.
  * @example
- * buildMapsDirectionsUrl('Birla Auditorium, Jaipur', 'two-wheeler');
- * // 'https://www.google.com/maps/dir/?api=1&destination=Birla%20Auditorium%2C%20Jaipur&travelmode=two-wheeler'
+ * mapsDirectionsLink('Dwarka Sector 21 Metro', 'transit');
+ * // 'https://www.google.com/maps/dir/?api=1&destination=Dwarka%20Sector%2021%20Metro&travelmode=transit'
  */
-export function buildMapsDirectionsUrl(destination: string, travelMode?: MapsTravelMode): string {
+export function mapsDirectionsLink(destination: string, travelMode?: MapsTravelMode): string {
   const mode = travelMode === undefined ? '' : `&travelmode=${travelMode}`;
   return fitLink(`${MAPS_DIRECTIONS_BASE}?api=1&destination=`, mode, destination);
 }
@@ -138,12 +136,11 @@ export function buildMapsDirectionsUrl(destination: string, travelMode?: MapsTra
 /**
  * Gmail compose link with recipient, subject and body pre-filled; the body is trimmed to fit.
  * @example
- * buildGmailComposeUrl({ subject: 'Catering enquiry', body: 'Namaste' });
- * // 'https://mail.google.com/mail/?view=cm&fs=1&su=Catering%20enquiry&body=Namaste'
+ * gmailComposeLink({ subject: 'Smog advisory', body: 'Namaste' });
+ * // 'https://mail.google.com/mail/?view=cm&fs=1&su=Smog%20advisory&body=Namaste'
  */
-export function buildGmailComposeUrl(input: MailInput): string {
-  const to =
-    input.to === undefined ? '' : `&to=${encodeURIComponent(clip(input.to, MAX_TITLE_CHARS))}`;
+export function gmailComposeLink(input: MailInput): string {
+  const to = input.to === undefined ? '' : `&to=${encodeURIComponent(clip(input.to, MAX_TITLE_CHARS))}`;
   const subject = `&su=${encodeURIComponent(clip(input.subject, MAX_TITLE_CHARS))}`;
   return fitLink(`${GMAIL_BASE}?view=cm&fs=1${to}${subject}&body=`, '', input.body);
 }
@@ -151,28 +148,28 @@ export function buildGmailComposeUrl(input: MailInput): string {
 /**
  * mailto: fallback for mail apps other than Gmail.
  * @example
- * buildMailtoUrl({ subject: 'Hi', body: 'Namaste' }); // 'mailto:?subject=Hi&body=Namaste'
+ * mailtoLink({ subject: 'Hi', body: 'Namaste' }); // 'mailto:?subject=Hi&body=Namaste'
  */
-export function buildMailtoUrl(input: MailInput): string {
+export function mailtoLink(input: MailInput): string {
   const to = input.to === undefined ? '' : encodeURIComponent(clip(input.to, MAX_TITLE_CHARS));
   const subject = encodeURIComponent(clip(input.subject, MAX_TITLE_CHARS));
   return fitLink(`mailto:${to}?subject=${subject}&body=`, '', input.body);
 }
 
 /**
- * YouTube search link for an idea's tutorial (no embed, no key).
+ * YouTube search link for a how-to (no embed, no key).
  * @example
- * buildYoutubeSearchUrl('marigold toran diy'); // 'https://www.youtube.com/results?search_query=marigold%20toran%20diy'
+ * youtubeSearchLink('Corsi-Rosenthal box DIY air filter'); // 'https://www.youtube.com/results?search_query=Corsi-Rosenthal%20box%20DIY%20air%20filter'
  */
-export function buildYoutubeSearchUrl(query: string): string {
+export function youtubeSearchLink(query: string): string {
   return fitLink(`${YOUTUBE_BASE}?search_query=`, '', query);
 }
 
 /**
  * WhatsApp share link (wa.me) with the message pre-filled; the user picks the chat.
  * @example
- * buildWhatsAppUrl('Plan ready'); // 'https://wa.me/?text=Plan%20ready'
+ * whatsappShareLink('Smog notice'); // 'https://wa.me/?text=Smog%20notice'
  */
-export function buildWhatsAppUrl(text: string): string {
+export function whatsappShareLink(text: string): string {
   return fitLink(`${WHATSAPP_BASE}?text=`, '', text);
 }

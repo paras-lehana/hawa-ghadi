@@ -7,14 +7,14 @@
  */
 import { z } from 'zod';
 import { localHourSchema } from './common.js';
-import { MAX_LABEL_CHARS, MAX_LINE_CHARS, MAX_PM25_UGM3, MAX_SERIES_HOURS } from './limits.js';
+import { MAX_HOURLY_CONC_UGM3, MAX_LABEL_CHARS, MAX_LINE_CHARS, MAX_SERIES_HOURS } from './limits.js';
 
 /** Pollutants the Indian AQI uses that the forecast provides; all in µg/m³ (CO too: core converts to mg/m³). */
 export const POLLUTANTS = ['pm25', 'pm10', 'no2', 'o3', 'co', 'so2'] as const;
 export type Pollutant = (typeof POLLUTANTS)[number];
 
 /** A concentration in µg/m³, or null when the forecast has a gap for that hour. */
-const concentrationSchema = z.number().min(0).max(MAX_PM25_UGM3 * 50).nullable();
+const concentrationSchema = z.number().min(0).max(MAX_HOURLY_CONC_UGM3).nullable();
 
 export const airHourSchema = z.strictObject({
   t: localHourSchema,

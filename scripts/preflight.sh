@@ -13,6 +13,11 @@ if git ls-files | grep -E '(^|/)\.env$|(^|/)\.env\.[^e]|^docs/|node_modules/|/di
   fail "private or generated files are tracked"
 fi
 
+echo "--> absolute local paths in tracked files (a temporary workaround that points at this PC)"
+if git grep -nIE '[A-Za-z]:[/\\]Users[/\\]|/Users/[A-Za-z0-9_.-]+/|AppData[/\\]Local' -- . ':!package-lock.json' ; then
+  fail "an absolute local path is tracked"
+fi
+
 echo "--> secret patterns in tracked files"
 if git grep -nE 'AIza[0-9A-Za-z_-]{35}|-----BEGIN [A-Z ]*PRIVATE KEY-----|ghp_[0-9A-Za-z]{36}' -- . ; then
   fail "a secret-looking value is tracked"

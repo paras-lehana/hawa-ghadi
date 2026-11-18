@@ -19,11 +19,19 @@ const TOKEN_SHEET = /styles[\\/]tokens\.css/;
  */
 const COVERAGE_THRESHOLDS = { lines: 95, statements: 93, functions: 95, branches: 83 } as const;
 
+/**
+ * A component journey (type, click, await a re-render) in jsdom takes about 1 s alone and past
+ * vitest's 5 s default on a busy machine (several workers, a build running beside it), so the
+ * limit leaves four times the measured time before a real hang fails the run.
+ */
+const TEST_TIMEOUT_MS = 20_000;
+
 export default mergeConfig(
   viteConfig,
   defineConfig({
     test: {
       environment: 'jsdom',
+      testTimeout: TEST_TIMEOUT_MS,
       setupFiles: ['./src/__tests__/setup.ts'],
       include: ['src/**/__tests__/**/*.test.{ts,tsx}'],
       // Efficiency: stylesheets are not processed in tests, except the token sheet, which the

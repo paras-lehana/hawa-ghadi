@@ -1,0 +1,108 @@
+/**
+ * Design tokens — "a day's sky over a smoggy city": haze-paper pages in daylight, a smog-dark
+ * night sky in the dark theme, and one loud colour, the clear-sky blue of the afternoon gap.
+ *
+ * Responsibility: the single source of every colour, type, spacing, radius and motion constant.
+ * Each colour is declared once with `light-dark(light, dark)`: with no stored choice the system
+ * theme applies before any script runs, and the header toggle pins one with `data-theme`.
+ * Boundary: components reference tokens only. Every text/background pair is measured on each test
+ * run (tokens-contrast.test.ts; table in docs/research/contrast.md): text ≥ 4.5:1, borders and
+ * focus rings ≥ 3:1. The sky colours are decoration, never under text. AQI category colours
+ * belong to core (AQI_CATEGORY_STYLE).
+ */
+:root {
+  color-scheme: light dark;
+  --color-bg: light-dark(#f6f3ee, #0f1220);
+  --color-bg-alt: light-dark(#ece7df, #161b2c);
+  --color-surface: light-dark(#ffffff, #1b2135);
+  --color-surface-selected: light-dark(#e3edf5, #233150);
+  --color-ink: light-dark(#141826, #f3f0e9);
+  --color-text: light-dark(#2a2f3f, #dedad2);
+  --color-text-muted: light-dark(#565b6a, #b7bac6);
+  --color-link: light-dark(#1b5a85, #8cc3ea);
+  /* Haze ochre for eyebrows, warnings and quoted words; danger and success for the ledgers' signs. */
+  --color-haze-text: light-dark(#7a4d0b, #e2b766);
+  --color-danger: light-dark(#a3261b, #f39a8e);
+  --color-success: light-dark(#1d6a44, #7fd3a6);
+  --color-danger-soft: light-dark(#fbe8e5, #3a1d20);
+  --color-success-soft: light-dark(#e3f1e9, #14322a);
+  --color-border: light-dark(#767c8c, #7f879c);
+  --color-focus: light-dark(#1b5a85, #8cc3ea);
+  --color-rule: light-dark(rgb(20 24 38 / 12%), rgb(243 240 233 / 14%));
+  /* The one loud fill: the clear-sky call to action (light darkens on hover, dark lightens). */
+  --cta-bg: light-dark(#1b5a85, #8cc3ea);
+  --cta-bg-hover: light-dark(#13466a, #a9d3f0);
+  --cta-ink: light-dark(#ffffff, #0f1220);
+  /* The day's sky, decorative only: night → dawn haze → clear afternoon → dusk smog → night. */
+  --sky-night: light-dark(#3b3653, #1c1a2b);
+  --sky-dawn: light-dark(#cdb98f, #6b5a3a);
+  --sky-noon: light-dark(#9fc8e4, #2f5878);
+  --sky-dusk: light-dark(#94737f, #4d3a4c);
+  --sky-sun: light-dark(#f4cf72, #d9b25a);
+  --sky-city: light-dark(#2c2f40, #070910);
+  --sky-line: linear-gradient(
+    90deg,
+    var(--sky-night),
+    var(--sky-dawn) 24%,
+    var(--sky-noon) 52% 62%,
+    var(--sky-dusk) 80%,
+    var(--sky-night)
+  );
+  /* The footer is the city at night in both themes. */
+  --night-bg: #10131f;
+  --night-ink: #ece8df;
+  --night-dim: #b9b6af;
+  --night-link: #9ccbec;
+  --shadow-card: 0 1px 2px rgb(15 18 32 / 8%), 0 14px 36px -22px rgb(15 18 32 / 40%);
+
+  /* Outfit for Latin (one variable file), Noto Sans Devanagari for Hindi: two families. */
+  --font-sans:
+    'Outfit Variable', 'Noto Sans Devanagari Variable', system-ui, 'Segoe UI', Roboto, sans-serif;
+  --font-deva: 'Noto Sans Devanagari Variable', 'Nirmala UI', sans-serif;
+  --text-xs: 0.875rem;
+  --text-sm: 0.9375rem;
+  --text-lg: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem);
+  --text-xl: clamp(1.25rem, 1.1rem + 0.6vw, 1.6rem);
+  --text-2xl: clamp(1.6rem, 1.3rem + 1.4vw, 2.4rem);
+  --text-hero: clamp(2.4rem, 1.5rem + 4.6vw, 4.6rem);
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --radius-field: 10px;
+  --radius-card: 16px;
+  --radius-pill: 999px;
+  /* WCAG 2.5.5: primary targets are at least 44 × 44 CSS pixels. */
+  --touch-target: 44px;
+  /* The header bar plus its 4 px sky strip: focus scrolling clears both (WCAG 2.4.11). */
+  --header-height: 4rem;
+  --sky-strip: 4px;
+  --content-width: 72rem;
+  --reading-width: 42rem;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --duration: 250ms;
+  --duration-glow: 3s;
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+}
+
+/* Print: the light values are paper already; the night footer flattens to paper too. */
+@media print {
+  :root,
+  :root[data-theme] {
+    color-scheme: light;
+    --night-bg: #ffffff;
+    --night-ink: #000000;
+    --night-dim: #333333;
+    --night-link: #000000;
+  }
+}

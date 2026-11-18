@@ -1,0 +1,56 @@
+/**
+ * The plan page: its column, the notices above the tabs and the calibration chip.
+ *
+ * Responsibility: spacing and the small shared pieces of the plan (the edit link, the chip, the
+ * disclaimer line). Phone first: one column; the tab contents set their own grids. Boundary: the
+ * tabs' own layouts are clock.css, cards.css and panels.css; colours come from tokens.css.
+ */
+.plan {
+  padding-bottom: var(--space-6);
+}
+
+.plan__edit {
+  margin: 0 0 var(--space-4);
+}
+
+.plan__disclaimer {
+  max-width: var(--reading-width);
+  margin-top: var(--space-5);
+}
+
+.notice > :last-child {
+  margin-bottom: 0;
+}
+
+.notice h3,
+.notice h4 {
+  margin-bottom: var(--space-2);
+}
+
+/* The calibration chip: its words say whether a reading was applied; the fill is extra. */
+.chip {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0 0 var(--space-4);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-field);
+  font-size: var(--text-sm);
+}
+
+.chip--applied {
+  background: var(--color-surface-selected);
+}
+
+.chip--plain {
+  background: var(--color-bg-alt);
+}
+
+.plan h2 {
+  margin-top: 0;
+}
+
+.plan section > h3:first-child,
+.plan section > h4:first-child {
+  margin-top: 0;
+}

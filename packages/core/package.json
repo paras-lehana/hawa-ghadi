@@ -24,9 +24,9 @@
       "types": "./dist/engine/index.d.ts",
       "default": "./dist/engine/index.js"
     },
-    "./export": {
-      "types": "./dist/export/index.d.ts",
-      "default": "./dist/export/index.js"
+    "./genai": {
+      "types": "./dist/genai/index.d.ts",
+      "default": "./dist/genai/index.js"
     },
     "./integrations": {
       "types": "./dist/integrations/index.d.ts",
