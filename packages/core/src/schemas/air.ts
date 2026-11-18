@@ -40,7 +40,10 @@ export const airSeriesSchema = z.strictObject({
   timezone: z.string().min(1).max(MAX_LABEL_CHARS),
   lat: z.number().min(-90).max(90),
   lon: z.number().min(-180).max(180),
-  /** Hours from local midnight today; the engines plan the first 48. */
+  /**
+   * Hourly stamps in order. May start yesterday (`past_days=1`, for 24-hour averages); core
+   * `toPlanHours(air, today)` takes the 48 hours from today 00:00.
+   */
   hours: z.array(airHourSchema).min(24).max(MAX_SERIES_HOURS),
   /** Licence and credit line the UI shows under every chart. */
   attribution: z.string().min(1).max(MAX_LINE_CHARS),

@@ -15,7 +15,7 @@ import {
   MAX_DURATION_MIN,
   MAX_LABEL_CHARS,
   MAX_PEOPLE,
-  MAX_PM25_UGM3,
+  MAX_READING_PM25_UGM3,
   MAX_AQI,
   MAX_ROOM_M2,
   MAX_ROUTINE_PEOPLE,
@@ -135,12 +135,16 @@ export const placeSchema = z.strictObject({
 });
 export type Place = z.infer<typeof placeSchema>;
 
-/** A reading the family trusts more than the model: it sets the level, the forecast keeps the shape. */
-export const READING_SOURCES = ['cpcb-station', 'home-monitor', 'purifier-display'] as const;
+/**
+ * A reading the family trusts more than the model: it sets the level, the forecast keeps the shape.
+ * Outdoor readings only: a purifier display or any indoor monitor reads indoor air, a different
+ * quantity (research 01 §3.2), so it is not a source here and the form asks "measured outside?".
+ */
+export const READING_SOURCES = ['cpcb-station', 'outdoor-monitor'] as const;
 export const readingSchema = z.discriminatedUnion('kind', [
   z.strictObject({
     kind: z.literal('pm25'),
-    value: z.number().min(1).max(MAX_PM25_UGM3),
+    value: z.number().min(1).max(MAX_READING_PM25_UGM3),
     at: hhmmSchema,
     source: z.enum(READING_SOURCES),
   }),

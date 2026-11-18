@@ -48,6 +48,8 @@ export const MAX_CADR_M3H = 2000;
 
 /** Delhi's worst hourly PM2.5 readings have crossed 1,000 µg/m³; 2,000 rejects typos only. */
 export const MAX_PM25_UGM3 = 2000;
+/** CPCB analysers drop values above 999 µg/m³ (research 01 §3.2), so a typed reading above it is a typo. */
+export const MAX_READING_PM25_UGM3 = 999;
 /** The Indian AQI scale stops at 500. */
 export const MAX_AQI = 500;
 /** The plan covers today and tomorrow, hour by hour. */
