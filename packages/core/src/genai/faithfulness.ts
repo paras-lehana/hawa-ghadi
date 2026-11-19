@@ -11,7 +11,13 @@ import type { PlanFacts } from '../engine/facts.js';
 import { foldForMatch } from '../security/normalise.js';
 
 /** Pollutant and mask names carry digits that are labels, not figures ("PM2.5", "N95"). */
-const LABEL_WITH_DIGITS = /\b(?:pm ?2\.5|pm10|no2|so2|co2|n95|ffp2)\b/g;
+const LATIN_LABELS = String.raw`\b(?:pm ?2\.5|pm ?10|no2|so2|co2|n95|ffp2)\b`;
+/**
+ * The same labels as a model writes them in Hindi: पीएम 2.5, पीएम 10, एन95, एनओ2, एसओ2, सीओ2.
+ * `\b` does not see Devanagari, so the digits are fenced with a lookahead instead.
+ */
+const DEVANAGARI_LABELS = String.raw`(?:पी ?एम ?(?:2\.5|10)|एन ?95|एनओ ?2|एसओ ?2|सीओ ?2)(?!\d)`;
+const LABEL_WITH_DIGITS = new RegExp(`${LATIN_LABELS}|${DEVANAGARI_LABELS}`, 'gu');
 /** Digit groups: 1,234 and the Indian 1,00,000. */
 const GROUPED = /\d{1,3}(?:,\d{2,3})+(?!\d)/g;
 /** A figure: whole, decimal or a clock time (07:30). */
