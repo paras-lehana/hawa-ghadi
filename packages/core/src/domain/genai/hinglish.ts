@@ -138,7 +138,7 @@ export const SEAL_WORDS: Lexicon<WindowSeal> = [
 
 /** An outing the family says can move; anything else is read as fixed, so no move is suggested on a guess. */
 export const FLEXIBLE_WORDS =
-  /flexible|any ?time|kabhi bhi|jab chahe|jab bhi|whenever|लचीला|कभी भी/;
+  /flexible|any ?time|kabhi bhi|jab chahe|jab bhi|whenever|time badal sak|badal sakt|kisi bhi time|koi bhi time|लचीला|कभी भी|बदल सकत|किसी भी समय|कोई भी समय/;
 
 export const PURIFIER_WORD = /purifier|प्यूरीफायर/;
 /** Words that turn "purifier" into "no purifier". */

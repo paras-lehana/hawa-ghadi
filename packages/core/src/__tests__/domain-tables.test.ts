@@ -12,6 +12,7 @@ import {
   AGE_BAND_UPPER,
   BUDGET_WORDS,
   CONDITION_WORDS,
+  FLEXIBLE_WORDS,
   FUEL_WORDS,
   HABIT_WORDS,
   KIN_WORDS,
@@ -180,6 +181,18 @@ describe('the Hinglish table', () => {
       true,
       true,
     ]);
+  });
+
+  it.each([
+    ['woh shaam 6 baje jaati hain, time flexible hai', true],
+    ['unka time badal sakta hai', true],
+    ['kisi bhi time ja sakti hain', true],
+    ['वह कभी भी जा सकती हैं', true],
+    ['समय बदल सकता है', true],
+    ['mausam badal gaya, woh shaam 6 baje jaati hain', false],
+    ['school bus subah 7:15 pe', false],
+  ])('reads "%s" as flexible: %s', (text, flexible) => {
+    expect(FLEXIBLE_WORDS.test(foldForMatch(text))).toBe(flexible);
   });
 
   it('keeps window-seal and budget words inside their vocabularies', () => {
