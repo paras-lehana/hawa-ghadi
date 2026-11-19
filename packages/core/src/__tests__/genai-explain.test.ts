@@ -7,7 +7,7 @@
  * carries the schema. Facts come from a derived sample plan. Boundary: pure.
  */
 import { describe, expect, it } from 'vitest';
-import { DISCLAIMER } from '../domain/copy.js';
+import { DISCLAIMER, EMERGENCY_NUMBER } from '../domain/copy.js';
 import { planFacts } from '../engine/plan-facts.js';
 import { explainOffline, explainPrompt, isExplainFaithful } from '../genai/index.js';
 import { statedFigures } from '../genai/faithfulness.js';
@@ -55,6 +55,13 @@ describe('isExplainFaithful', () => {
   );
 
   it('needs at least one paragraph', () => expect(isExplainFaithful([], facts)).toBe(false));
+
+  it('lets the emergency number through, because the prompts tell the model to give it, and no other', () => {
+    const safety = `If anyone feels breathless, call ${EMERGENCY_NUMBER}.`;
+    expect(isExplainFaithful([facts.lines[0] ?? '', safety], facts)).toBe(true);
+    const wrong = String(Number(EMERGENCY_NUMBER) + 1);
+    expect(isExplainFaithful([facts.lines[0] ?? '', `Call ${wrong}.`], facts)).toBe(false);
+  });
 });
 
 describe('explainOffline', () => {

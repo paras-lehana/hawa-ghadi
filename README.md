@@ -46,7 +46,7 @@ The model reads, writes and explains; code decides. Tested engines compute every
 from sourced tables (each row has a source and an A–D grade, rendered on the About page). Impact numbers are ranges,
 because the factors behind them are ranges, and each carries its rule, inputs, formula and sources under **Why this?**.
 Masks are advised beside the numbers and never counted in the savings. Gemini sees only the plan's own facts, and an
-answer containing a number that is not among them is replaced by the offline text. Every AI feature has a labelled
+answer containing a number that is not among them (the emergency number 112 is the one safety constant allowed) is replaced by the offline text. Every AI feature has a labelled
 offline twin, so the app works with no key and never shows an error page when the model is busy.
 
 ## How the Solution Works

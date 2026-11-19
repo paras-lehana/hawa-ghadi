@@ -48,5 +48,5 @@ trust. A test compares the server's plan with a direct engine call.
 
 ## Evaluation
 
-An offline battery runs in CI: every number in an explanation must exist in the engine output (faithfulness), refusals
+An offline battery runs in CI: every number in an explanation must exist in the engine output (faithfulness; the emergency number 112 is the one allowed constant), refusals
 must fire for diagnosis and medicine questions, and the profile reader must drop a field whose quote is not in the text.

@@ -6,6 +6,7 @@
  * invents "40%" or "16:00" is rejected and the labelled offline twin answers instead. Boundary:
  * pure; it never edits a number, only says whether the text is grounded.
  */
+import { EMERGENCY_NUMBER } from '../domain/copy.js';
 import type { PlanFacts } from '../engine/facts.js';
 import { foldForMatch } from '../security/normalise.js';
 
@@ -35,14 +36,15 @@ export function statedFigures(text: string): string[] {
 }
 
 /**
- * True when every figure in the texts occurs in some fact line.
+ * True when every figure in the texts occurs in some fact line, or is the emergency number the
+ * prompts tell the model to give (a safety constant of the product, not a computed figure).
  * @example
  * figuresGrounded(['About 62 in the evening'], ['PM2.5 is 62 µg/m³ at 18:00']); // true
  * figuresGrounded(['About 40 in the evening'], ['PM2.5 is 62 µg/m³ at 18:00']); // false
  */
 export function figuresGrounded(texts: readonly string[], lines: readonly string[]): boolean {
   // Efficiency: the facts are scanned once into a set; each paragraph is one linear pass.
-  const allowed = new Set(lines.flatMap(statedFigures));
+  const allowed = new Set([...lines.flatMap(statedFigures), EMERGENCY_NUMBER]);
   return texts.every((text) => statedFigures(text).every((figure) => allowed.has(figure)));
 }
 
