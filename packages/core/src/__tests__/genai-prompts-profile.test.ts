@@ -26,6 +26,7 @@ describe('profilePrompt', () => {
     expect(prompt.system).toContain('61-plus');
     expect(prompt.system).toContain('coal-angithi');
     expect(prompt.system).toContain('copied exactly from the text');
+    expect(prompt.system).toContain('exactly as the family wrote it');
     expect(prompt.system).toContain('Devanagari');
     expect(prompt.system).toContain('"quotes"');
     expect(prompt.system).not.toMatch(/minItems|maxItems|additionalProperties/);

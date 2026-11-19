@@ -28,5 +28,5 @@ First release, built for PromptWars Virtual Challenge 6 (Urban Air Quality Assis
 
 ### Quality
 
-- 1001 tests (684 core, 135 server, 182 web) with coverage above the gates; Playwright journeys and axe on
+- 1007 tests (690 core, 135 server, 182 web) with coverage above the gates; Playwright journeys and axe on
   every screen at 390×844 and 1440×900; a docs-consistency test keeps these figures identical across the documents.
