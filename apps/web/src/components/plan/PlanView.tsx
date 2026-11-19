@@ -5,7 +5,7 @@
  * it (a status while the forecast loads, an alert with a retry if it cannot be used, focus on the
  * title when the plan appears). Boundary: no plan content; `PlanTabs` draws it.
  */
-import { type ReactElement, useEffect, useRef } from 'react';
+import { type ReactElement, useLayoutEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import type { Household } from '@hawa-ghadi/core/schemas';
 import type { saveHousehold } from '../../lib/household-state';
@@ -29,8 +29,9 @@ export function PlanView({ household, version, save, linkError }: PlanViewProps)
   useCategoryColours(root);
   const ready = state.status === 'ready';
 
-  // Landing on the title when the plan first appears lets a screen reader announce the result.
-  useEffect(() => {
+  // Landing on the title when the plan first appears lets a screen reader announce the result; a
+  // layout effect does it in the same commit that shows the plan, so focus is never a beat behind.
+  useLayoutEffect(() => {
     if (ready) focusPlanHeading();
   }, [ready]);
 
