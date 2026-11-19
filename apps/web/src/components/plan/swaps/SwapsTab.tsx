@@ -7,16 +7,35 @@
  * the engine's weekly ranges added up; no swap's figures are recomputed.
  */
 import { type ReactElement, useMemo, useState } from 'react';
-import type { HouseholdPlan } from '@hawa-ghadi/core/schemas';
+import type { Budget, HouseholdPlan } from '@hawa-ghadi/core/schemas';
+import { BUDGET_LABELS } from '../../../lib/labels';
 import { rankSwaps, swapTotals, toggleSwap } from '../../../lib/plan/swap-totals';
 import { LedgerList } from './LedgerList';
 import { SwapRow } from './SwapRow';
 
 export interface SwapsTabProps {
   readonly plan: HouseholdPlan;
+  /** The household's budget: with nothing to spend, swaps that cost money are hidden, and the empty state says so. */
+  readonly budget?: Budget | undefined;
 }
 
-export function SwapsTab({ plan }: SwapsTabProps): ReactElement {
+/** Why no swap is listed: a budget of nothing hides every swap with a price, which is most of them. */
+function EmptySwaps({ budget }: { readonly budget: Budget | undefined }): ReactElement {
+  if (budget === 'no-spend') {
+    return (
+      <p className="notice">
+        No free swaps apply to your household yet. Swaps that cost money are hidden because “What
+        you can spend on cleaner air” is set to “{BUDGET_LABELS['no-spend']}”. Change it in your
+        family’s details to see them.
+      </p>
+    );
+  }
+  return (
+    <p className="notice">No swaps apply to your household yet. Add outings or home details.</p>
+  );
+}
+
+export function SwapsTab({ plan, budget }: SwapsTabProps): ReactElement {
   const swaps = useMemo(() => rankSwaps(plan.swaps), [plan.swaps]);
   const [ticked, setTicked] = useState<ReadonlySet<string>>(new Set());
   const totals = swapTotals(swaps, ticked);
@@ -50,7 +69,7 @@ export function SwapsTab({ plan }: SwapsTabProps): ReactElement {
         </div>
       </section>
       {swaps.length === 0 ? (
-        <p className="notice">No swaps apply to your household yet. Add outings or home details.</p>
+        <EmptySwaps budget={budget} />
       ) : (
         <ul className="plain-list swaps__list" role="list">
           {swaps.map((swap) => (

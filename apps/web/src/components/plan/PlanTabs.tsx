@@ -83,7 +83,11 @@ export function PlanTabs({
             ),
           },
           { id: 'indoor', label: 'Indoor', panel: <IndoorTab plan={plan} /> },
-          { id: 'swaps', label: 'Swaps', panel: <SwapsTab plan={plan} /> },
+          {
+            id: 'swaps',
+            label: 'Swaps',
+            panel: <SwapsTab plan={plan} budget={household.home.budget} />,
+          },
           {
             id: 'community',
             label: 'Community',

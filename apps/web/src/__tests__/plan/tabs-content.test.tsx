@@ -68,6 +68,19 @@ describe('Swaps tab', () => {
     expect(screen.getByRole('heading', { name: /whole plan, per week/i })).toBeVisible();
   });
 
+  it('explains an empty list: with nothing to spend, swaps that cost money are hidden', () => {
+    const none = { ...plan, swaps: [] };
+    renderAt(<SwapsTab plan={none} budget="no-spend" />);
+    expect(screen.getByText(/swaps that cost money are hidden/i)).toBeVisible();
+    expect(screen.getByText(/What you can spend on cleaner air/)).toBeVisible();
+  });
+
+  it('keeps the plain message for an empty list when money is not the reason', () => {
+    renderAt(<SwapsTab plan={{ ...plan, swaps: [] }} budget="any" />);
+    expect(screen.getByText(/No swaps apply to your household yet/i)).toBeVisible();
+    expect(screen.queryByText(/cost money are hidden/i)).not.toBeInTheDocument();
+  });
+
   it('updates the announced weekly totals as swaps are ticked and cleared', async () => {
     renderAt(<SwapsTab plan={plan} />);
     const status = screen.getByRole('status');

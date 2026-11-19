@@ -24,6 +24,12 @@ the AI, and never show a number the engine did not compute.
 | 14  | Clickjacking, downgrade, cross-origin leaks              | Two-year HSTS with preload, COOP and CORP `same-origin`, `strict-origin-when-cross-origin`, a Permissions-Policy that turns off camera, microphone, payment and USB; API responses `Cache-Control: no-store`                                                                                                                        |
 | 15  | Supply chain                                             | Lockfile and `npm ci`; `npm audit` in CI; Actions pinned to commit SHAs with a read-only token; multi-stage image, production dependencies only, non-root user                                                                                                                                                                      |
 
+## Notes on the hosting layer
+
+The public domain sits behind Cloudflare, which can inject its own web-analytics script into pages. The strict CSP
+(`script-src 'self'`) blocks it, so a browser console on that domain may show one blocked-script message from Cloudflare;
+the app itself ships no analytics and loads nothing from another origin.
+
 ## Data handling
 
 Nothing about a family is stored on the server. The household lives in the browser (session storage and the share link
