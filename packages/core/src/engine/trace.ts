@@ -15,9 +15,12 @@ const MAX_ENTRIES = 120;
 const MAX_INPUTS = 12;
 const MAX_SOURCES = 6;
 
+/** What an engine hands in: a trace entry whose source list may be a shared read-only table row. */
+export type TraceInput = Omit<TraceEntry, 'sourceIds'> & { readonly sourceIds: readonly string[] };
+
 export interface TraceLog {
   /** Adds an entry (clipped to the contract) and returns its id. */
-  add(entry: TraceEntry): string;
+  add(entry: TraceInput): string;
   /** The entries so far, in the order added. */
   entries(): TraceEntry[];
 }

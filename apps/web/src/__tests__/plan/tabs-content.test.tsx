@@ -23,10 +23,14 @@ describe('Indoor tab', () => {
     expect(screen.getByRole('heading', { level: 2, name: 'Indoor air' })).toBeVisible();
     expect(screen.getByText(AIRING_NOTE)).toBeVisible();
     expect(
-      screen.getByText(new RegExp(PURIFIER_WORDS[plan.indoor.purifierStatus]), { selector: 'strong' }),
+      screen.getByText(new RegExp(PURIFIER_WORDS[plan.indoor.purifierStatus]), {
+        selector: 'strong',
+      }),
     ).toBeVisible();
     const filter = screen.getByRole('link', { name: /how to build one/i });
-    expect(filter.getAttribute('href')).toMatch(/^https:\/\/www\.youtube\.com\/results\?search_query=/);
+    expect(filter.getAttribute('href')).toMatch(
+      /^https:\/\/www\.youtube\.com\/results\?search_query=/,
+    );
     expect(filter).toHaveAttribute('rel', 'noreferrer noopener');
   });
 
@@ -36,9 +40,14 @@ describe('Indoor tab', () => {
   });
 
   it('puts a carbon-monoxide warning first when the family burns coal indoors', () => {
-    const burning = { ...household, home: { ...household.home, habits: ['coal-angithi' as const] } };
+    const burning = {
+      ...household,
+      home: { ...household.home, habits: ['coal-angithi' as const] },
+    };
     renderAt(<IndoorTab plan={planFor(burning)} />);
-    const warning = screen.getByText(/carbon monoxide warning: coal angithi/i).closest('[role="note"]');
+    const warning = screen
+      .getByText(/carbon monoxide warning: coal angithi/i)
+      .closest('[role="note"]');
     if (!(warning instanceof HTMLElement)) throw new Error('the warning is a labelled note');
     expect(warning).toHaveClass('notice--error');
     expect(within(warning).getByText(/carbon monoxide can kill/i)).toBeVisible();

@@ -29,7 +29,13 @@ const TRIM_RATIO = 0.9;
 const ELLIPSIS = '…';
 
 /** Travel modes the Maps URLs API accepts; two-wheeler suits most Indian trips. */
-export const MAPS_TRAVEL_MODES = ['driving', 'walking', 'bicycling', 'two-wheeler', 'transit'] as const;
+export const MAPS_TRAVEL_MODES = [
+  'driving',
+  'walking',
+  'bicycling',
+  'two-wheeler',
+  'transit',
+] as const;
 export type MapsTravelMode = (typeof MAPS_TRAVEL_MODES)[number];
 
 export interface CalendarEventInput {
@@ -71,7 +77,12 @@ function eventRange(input: CalendarEventInput): string | undefined {
   const day = compactDate(input.isoDate);
   if (day === undefined) return undefined;
   const { start, end } = input;
-  if (start !== undefined && end !== undefined && hhmmSchema.safeParse(start).success && hhmmSchema.safeParse(end).success) {
+  if (
+    start !== undefined &&
+    end !== undefined &&
+    hhmmSchema.safeParse(start).success &&
+    hhmmSchema.safeParse(end).success
+  ) {
     return `${compactTime(day, start)}/${compactTime(day, end)}&ctz=${CALENDAR_ZONE}`;
   }
   const next = new Date(`${input.isoDate}T00:00:00Z`);
@@ -140,7 +151,8 @@ export function mapsDirectionsLink(destination: string, travelMode?: MapsTravelM
  * // 'https://mail.google.com/mail/?view=cm&fs=1&su=Smog%20advisory&body=Namaste'
  */
 export function gmailComposeLink(input: MailInput): string {
-  const to = input.to === undefined ? '' : `&to=${encodeURIComponent(clip(input.to, MAX_TITLE_CHARS))}`;
+  const to =
+    input.to === undefined ? '' : `&to=${encodeURIComponent(clip(input.to, MAX_TITLE_CHARS))}`;
   const subject = `&su=${encodeURIComponent(clip(input.subject, MAX_TITLE_CHARS))}`;
   return fitLink(`${GMAIL_BASE}?view=cm&fs=1${to}${subject}&body=`, '', input.body);
 }

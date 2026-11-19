@@ -80,7 +80,9 @@ function column(hours: readonly AirHour[], key: Exclude<keyof AirHour, 't'>): Co
 export function toPlanHours(air: AirSeries, today: string): Result<PlanSeries, AppError> {
   const start = air.hours.findIndex((hour) => hour.t === `${today}T00:00`);
   if (start < 0) {
-    return err(appError('VALIDATION_FAILED', undefined, 'air series does not start at local midnight today'));
+    return err(
+      appError('VALIDATION_FAILED', undefined, 'air series does not start at local midnight today'),
+    );
   }
   const from = Math.max(0, start - HOURS_PER_DAY);
   const slice = air.hours.slice(from, start + PLAN_HOURS);

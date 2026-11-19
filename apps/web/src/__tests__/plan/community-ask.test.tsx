@@ -14,6 +14,11 @@ import { COPIED_MESSAGE } from '../../components/plan/community/NoticeSheet';
 import { GEMINI_PROVENANCE, jsonResponse, renderAt, stubFetch } from '../helpers';
 import { TODAY, planFor, sampleHousehold } from './plan-fixture';
 
+/** The written conversation only: the live region repeats each answer for screen readers, on purpose. */
+async function conversation(): Promise<ReturnType<typeof within>> {
+  return within(await screen.findByRole('list', { name: /conversation/i }));
+}
+
 const household = sampleHousehold();
 const plan = planFor(household);
 const routine = household.routines[0];
@@ -41,13 +46,19 @@ describe('Community tab', () => {
     expect(advisory.querySelector('#advisory-heading')).toHaveFocus();
     expect(within(advisory).getByText(/together, per week/i)).toBeVisible();
     expect(within(advisory).getByText(/one family is a small share/i)).toBeVisible();
-    expect(within(advisory).getByRole('link', { name: /open in gmail/i }).getAttribute('href')).toMatch(
-      /^https:\/\/mail\.google\.com\/mail\//,
-    );
-    expect(within(advisory).getByRole('link', { name: /share on whatsapp/i }).getAttribute('href')).toMatch(
-      /^https:\/\/wa\.me\//,
-    );
-    expect(within(advisory).getAllByRole('link', { name: /add to google calendar/i }).length).toBeGreaterThan(0);
+    expect(
+      within(advisory)
+        .getByRole('link', { name: /open in gmail/i })
+        .getAttribute('href'),
+    ).toMatch(/^https:\/\/mail\.google\.com\/mail\//);
+    expect(
+      within(advisory)
+        .getByRole('link', { name: /share on whatsapp/i })
+        .getAttribute('href'),
+    ).toMatch(/^https:\/\/wa\.me\//);
+    expect(
+      within(advisory).getAllByRole('link', { name: /add to google calendar/i }).length,
+    ).toBeGreaterThan(0);
   });
 
   it('prints only the notice and clears the mark afterwards', async () => {
@@ -76,7 +87,11 @@ describe('Community tab', () => {
 });
 
 describe('Ask tab', () => {
-  const proposal = { summary: 'Move the walk to 15:00', routineId: routine?.id ?? '', start: '15:00' };
+  const proposal = {
+    summary: 'Move the walk to 15:00',
+    routineId: routine?.id ?? '',
+    start: '15:00',
+  };
 
   it('answers from the plan and labels who answered', async () => {
     stubFetch(
@@ -85,8 +100,8 @@ describe('Ask tab', () => {
     renderAt(<AskTab household={household} today={TODAY} onApply={() => undefined} />);
     await userEvent.type(screen.getByLabelText('Your question'), 'Is 6 pm fine?');
     await userEvent.click(screen.getByRole('button', { name: 'Ask' }));
-    expect(await screen.findByText('Later is cleaner.')).toBeVisible();
-    expect(screen.getByText('Is 6 pm fine?')).toBeVisible();
+    expect(await (await conversation()).findByText('Later is cleaner.')).toBeVisible();
+    expect((await conversation()).getByText('Is 6 pm fine?')).toBeVisible();
     expect(screen.getByText(/gemini-3\.5-flash-lite/)).toBeVisible();
   });
 
@@ -101,14 +116,23 @@ describe('Ask tab', () => {
     renderAt(<AskTab household={household} today={TODAY} onApply={() => undefined} />);
     await userEvent.type(screen.getByLabelText('Your question'), 'What medicine should she take?');
     await userEvent.click(screen.getByRole('button', { name: 'Ask' }));
-    const answer = (await screen.findByText(/ask a doctor/i)).closest('.ask__answer');
+    const answer = (await (await conversation()).findByText(/ask a doctor/i)).closest(
+      '.ask__answer',
+    );
     if (!(answer instanceof HTMLElement)) throw new Error('an answer is boxed');
     expect(answer).toHaveClass('ask__answer--refusal');
     expect(within(answer).getByText(/can’t help with that here/i)).toBeVisible();
   });
 
   it('changes nothing until Apply, then hands the proposal over once', async () => {
-    stubFetch(jsonResponse({ kind: 'proposal', answer: 'This is cleaner.', proposal, provenance: GEMINI_PROVENANCE }));
+    stubFetch(
+      jsonResponse({
+        kind: 'proposal',
+        answer: 'This is cleaner.',
+        proposal,
+        provenance: GEMINI_PROVENANCE,
+      }),
+    );
     const onApply = vi.fn().mockReturnValue(undefined);
     renderAt(<AskTab household={household} today={TODAY} onApply={onApply} />);
     await userEvent.type(screen.getByLabelText('Your question'), 'Move the walk to 3 pm');
@@ -122,7 +146,14 @@ describe('Ask tab', () => {
   });
 
   it('keeps the proposal and says why when it cannot be applied, and lets it be dismissed', async () => {
-    stubFetch(jsonResponse({ kind: 'proposal', answer: 'Try this.', proposal, provenance: GEMINI_PROVENANCE }));
+    stubFetch(
+      jsonResponse({
+        kind: 'proposal',
+        answer: 'Try this.',
+        proposal,
+        provenance: GEMINI_PROVENANCE,
+      }),
+    );
     renderAt(<AskTab household={household} today={TODAY} onApply={() => 'That outing is gone.'} />);
     await userEvent.type(screen.getByLabelText('Your question'), 'Move it');
     await userEvent.click(screen.getByRole('button', { name: 'Ask' }));
@@ -143,10 +174,10 @@ describe('Ask tab', () => {
     expect(screen.getByLabelText('Your question')).toHaveFocus();
     await userEvent.type(screen.getByLabelText('Your question'), 'One?');
     await userEvent.click(screen.getByRole('button', { name: 'Ask' }));
-    await screen.findByText('First answer.');
+    await (await conversation()).findByText('First answer.');
     await userEvent.type(screen.getByLabelText('Your question'), 'Two?');
     await userEvent.click(screen.getByRole('button', { name: 'Ask' }));
-    await screen.findByText('Second answer.');
+    await (await conversation()).findByText('Second answer.');
     const second = JSON.parse(String(fetchMock.mock.calls[1]?.[1]?.body));
     expect(second.history).toEqual([
       { role: 'user', text: 'One?' },

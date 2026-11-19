@@ -29,8 +29,20 @@ export const ROUTINE_KIND_DEFAULTS: Readonly<Record<RoutineKind, RoutineKindProf
   errand: { trip: true, level: 'light', durationMin: 25, mode: 'on-foot', daysPerWeek: 3 },
   walk: { trip: false, level: 'light', durationMin: 30, mode: 'on-foot', daysPerWeek: 7 },
   exercise: { trip: false, level: 'high', durationMin: 45, mode: 'on-foot', daysPerWeek: 5 },
-  'outdoor-play': { trip: false, level: 'moderate', durationMin: 60, mode: 'on-foot', daysPerWeek: 7 },
-  'outdoor-work': { trip: false, level: 'moderate', durationMin: 240, mode: 'on-foot', daysPerWeek: 6 },
+  'outdoor-play': {
+    trip: false,
+    level: 'moderate',
+    durationMin: 60,
+    mode: 'on-foot',
+    daysPerWeek: 7,
+  },
+  'outdoor-work': {
+    trip: false,
+    level: 'moderate',
+    durationMin: 240,
+    mode: 'on-foot',
+    daysPerWeek: 6,
+  },
 };
 
 /** Modes the planner may propose; the school bus is a service the family cannot simply choose. */

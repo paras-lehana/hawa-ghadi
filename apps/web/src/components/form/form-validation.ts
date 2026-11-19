@@ -8,6 +8,7 @@
  * on the first invalid field. Boundary: no React; the form renders the messages.
  */
 import type { Result } from '@hawa-ghadi/core';
+import { isInsideIndia } from '@hawa-ghadi/core/domain';
 import {
   type Household,
   MAX_AQI,
@@ -23,7 +24,7 @@ import {
   minutesOfDay,
 } from '@hawa-ghadi/core/schemas';
 import { clockTime, toIsoDay } from '../../lib/format';
-import { OUTSIDE_INDIA_MESSAGE, isInIndia } from '../../lib/geo';
+import { FORM_OUTSIDE_INDIA_MESSAGE } from '../../lib/geo';
 import type { FormState } from './form-state';
 
 /** Field id → message, in the order the fields appear. */
@@ -101,8 +102,8 @@ export function validateForm(
   now: Date = new Date(),
 ): Result<Household, FieldErrors> {
   const errors: Record<string, string> = {};
-  if (state.place !== undefined && !isInIndia(state.place.lat, state.place.lon)) {
-    errors['place'] = OUTSIDE_INDIA_MESSAGE;
+  if (state.place !== undefined && !isInsideIndia(state.place.lat, state.place.lon)) {
+    errors['place'] = FORM_OUTSIDE_INDIA_MESSAGE;
   }
   const parsed = householdSchema.safeParse(state);
   if (!parsed.success) {

@@ -13,7 +13,6 @@ import {
   midWithRange,
   negateRange,
   rangeSpan,
-  sumRanges,
 } from '../../lib/plan/numbers';
 import { formatShortDate, hourStart, planDayDate, spanWords } from '../../lib/plan/time';
 
@@ -41,15 +40,6 @@ describe('number words', () => {
     expect(ledgerWords({ low: 8, mid: 12, high: 16 }, 'g', 'saves')).toBe('saves 12 g (8–16)');
     expect(ledgerWords({ low: -4, mid: -3, high: -1 }, 'kg', 'saves')).toBe('adds 3 kg (1–4)');
     expect(negateRange({ low: -4, mid: -3, high: -1 })).toEqual({ low: 1, mid: 3, high: 4 });
-  });
-
-  it('adds ranges end to end', () => {
-    expect(sumRanges([RANGE, { low: 5, mid: 10, high: 20 }])).toEqual({
-      low: 100,
-      mid: 130,
-      high: 170,
-    });
-    expect(sumRanges([])).toEqual({ low: 0, mid: 0, high: 0 });
   });
 
   it.each([

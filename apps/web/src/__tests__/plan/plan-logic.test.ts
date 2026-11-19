@@ -5,7 +5,11 @@
  * Boundary: pure functions; the components that use them are tested separately.
  */
 import { describe, expect, it } from 'vitest';
-import { COMMUNITY_FIELDS, COMMUNITY_DEFAULTS, parseCommunityDraft } from '../../lib/plan/community-form';
+import {
+  COMMUNITY_FIELDS,
+  COMMUNITY_DEFAULTS,
+  parseCommunityDraft,
+} from '../../lib/plan/community-form';
 import {
   PROPOSAL_INVALID_MESSAGE,
   PROPOSAL_STALE_MESSAGE,
@@ -21,7 +25,11 @@ const plan = planFor(household);
 describe('applyProposal', () => {
   it('changes only the named outing and keeps the household valid', () => {
     if (routine === undefined) throw new Error('the sample has no outing');
-    const result = applyProposal(household, { summary: 'Walk at 15:00', routineId: routine.id, start: '15:00' });
+    const result = applyProposal(household, {
+      summary: 'Walk at 15:00',
+      routineId: routine.id,
+      start: '15:00',
+    });
     expect(result.ok).toBe(true);
     if (!result.ok) return;
     const changed = result.value.routines.find((item) => item.id === routine.id);
@@ -34,13 +42,27 @@ describe('applyProposal', () => {
 
   it('can change the travel mode alone', () => {
     if (routine === undefined) throw new Error('the sample has no outing');
-    const result = applyProposal(household, { summary: 'Cycle', routineId: routine.id, mode: 'cycle' });
-    expect(result.ok && result.value.routines.find((item) => item.id === routine.id)?.mode).toBe('cycle');
+    const result = applyProposal(household, {
+      summary: 'Cycle',
+      routineId: routine.id,
+      mode: 'cycle',
+    });
+    expect(result.ok && result.value.routines.find((item) => item.id === routine.id)?.mode).toBe(
+      'cycle',
+    );
   });
 
   it.each([
-    ['an outing that is no longer there', { routineId: 'gone', start: '15:00' }, PROPOSAL_STALE_MESSAGE],
-    ['a start that runs past midnight', { routineId: routine?.id ?? '', start: '23:59' }, PROPOSAL_INVALID_MESSAGE],
+    [
+      'an outing that is no longer there',
+      { routineId: 'gone', start: '15:00' },
+      PROPOSAL_STALE_MESSAGE,
+    ],
+    [
+      'a start that runs past midnight',
+      { routineId: routine?.id ?? '', start: '23:59' },
+      PROPOSAL_INVALID_MESSAGE,
+    ],
   ])('refuses %s with a plain message and changes nothing', (_name, change, message) => {
     const result = applyProposal(household, { summary: 'x', ...change });
     expect(result.ok).toBe(false);

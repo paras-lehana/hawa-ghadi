@@ -8,9 +8,10 @@
  * Boundary: the chosen place is the form's; Enter here searches and never submits the household form.
  */
 import { type KeyboardEvent, type ReactElement, useEffect, useState } from 'react';
+import { isInsideIndia } from '@hawa-ghadi/core/domain';
 import type { Place, PlaceResult } from '@hawa-ghadi/core/schemas';
 import { searchPlaces } from '../../lib/api';
-import { OUTSIDE_INDIA_MESSAGE, isInIndia, roundCoord } from '../../lib/geo';
+import { FORM_OUTSIDE_INDIA_MESSAGE, roundCoord } from '../../lib/geo';
 import { Icon } from '../ui/Icon';
 import { LiveRegion } from '../ui/LiveRegion';
 import { Field } from './Field';
@@ -79,8 +80,8 @@ export function PlaceField({ place, onChoose, suggestedQuery }: PlaceFieldProps)
       ({ coords }) => {
         const lat = roundCoord(coords.latitude);
         const lon = roundCoord(coords.longitude);
-        if (!isInIndia(lat, lon)) {
-          setStatus(OUTSIDE_INDIA_MESSAGE);
+        if (!isInsideIndia(lat, lon)) {
+          setStatus(FORM_OUTSIDE_INDIA_MESSAGE);
           return;
         }
         choose({ name: 'My location', region: `${lat}, ${lon}`, countryCode: 'IN', lat, lon });

@@ -6,8 +6,8 @@
  * weekly ledger counting a change twice. Totals add the engine's weekly ranges end to end.
  * Boundary: no markup; every figure is the engine's, summed.
  */
+import { sumRanges } from '@hawa-ghadi/core/engine';
 import type { Range, Swap } from '@hawa-ghadi/core/schemas';
-import { sumRanges } from './numbers';
 
 export interface SwapTotals {
   readonly breatheLessUg: Range;

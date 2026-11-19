@@ -12,15 +12,13 @@ import {
   type PlaceResult,
   type PlaceResults,
   type Result,
-  appError,
   clipText,
-  err,
   isInsideIndia,
   ok,
   placeResultSchema,
 } from '@hawa-ghadi/core';
 import { z } from 'zod';
-import { fetchUpstreamJson } from './upstream.js';
+import { fetchUpstreamReply } from './upstream.js';
 
 /** The contract allows ten hits; a chooser needs them, since "Dwarka" alone names six Indian places. */
 const PLACE_RESULTS = '10';
@@ -59,7 +57,6 @@ export async function searchPlaces(
   deps: { readonly fetch: typeof fetch; readonly url: string },
   query: string,
 ): Promise<Result<PlaceResults>> {
-  const url = new URL(deps.url);
   const params = {
     name: query,
     count: PLACE_RESULTS,
@@ -67,10 +64,7 @@ export async function searchPlaces(
     language: 'en',
     format: 'json',
   };
-  Object.entries(params).forEach(([name, value]) => url.searchParams.set(name, value));
-  const body = await fetchUpstreamJson(deps.fetch, url);
-  if (!body.ok) return body;
-  const reply = replySchema.safeParse(body.value);
-  if (!reply.success) return err(appError('UPSTREAM_FAILURE', undefined, 'places reply invalid'));
-  return ok({ results: reply.data.results.flatMap(toPlace) });
+  const reply = await fetchUpstreamReply(deps.fetch, deps.url, params, replySchema, 'places');
+  if (!reply.ok) return reply;
+  return ok({ results: reply.value.results.flatMap(toPlace) });
 }

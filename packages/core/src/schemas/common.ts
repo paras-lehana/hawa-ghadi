@@ -14,9 +14,9 @@ import { MAX_ID_CHARS, MAX_LABEL_CHARS, MAX_LINE_CHARS, MAX_TRACE_REFS } from '.
 export const idSchema = z.string().trim().min(1).max(MAX_ID_CHARS);
 
 /** A calendar date (YYYY-MM-DD); the browser or server passes "today" in, core never reads a clock. */
-export const isoDateSchema = z
-  .string()
-  .regex(/^\d{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\d|3[01])$/, { error: 'Use the YYYY-MM-DD date format.' });
+export const isoDateSchema = z.string().regex(/^\d{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\d|3[01])$/, {
+  error: 'Use the YYYY-MM-DD date format.',
+});
 
 /** 24-hour clock time, 00:00–23:59. */
 export const hhmmSchema = z
@@ -46,6 +46,13 @@ export const PLAN_DAYS = ['today', 'tomorrow'] as const;
 export type PlanDay = (typeof PLAN_DAYS)[number];
 export const planDaySchema = z.enum(PLAN_DAYS);
 
+/** The position fields every place shape shares: a two-letter country code and WGS84 coordinates. */
+export const placePositionFields = {
+  countryCode: z.string().regex(/^[A-Z]{2}$/),
+  lat: z.number().min(-90).max(90),
+  lon: z.number().min(-180).max(180),
+};
+
 /** A short title: a person, a routine, a swap. */
 export const labelSchema = z.string().trim().min(1).max(MAX_LABEL_CHARS);
 
@@ -67,7 +74,9 @@ export const shareSchema = z.number().min(0).max(1);
  */
 export const rangeSchema = z
   .strictObject({ low: z.number(), mid: z.number(), high: z.number() })
-  .refine((r) => r.low <= r.mid && r.mid <= r.high, { error: 'A range must be ordered low ≤ mid ≤ high.' });
+  .refine((r) => r.low <= r.mid && r.mid <= r.high, {
+    error: 'A range must be ordered low ≤ mid ≤ high.',
+  });
 
 export type Range = z.infer<typeof rangeSchema>;
 

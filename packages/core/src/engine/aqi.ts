@@ -9,11 +9,7 @@
  * (CPCB's bulletin hour) over PM2.5, PM10, NO2, SO2 and CO (8 h). Boundary: pure arithmetic over
  * the domain table; every value is labelled an estimate by whoever shows it.
  */
-import {
-  BULLETIN_HOUR,
-  CO_AVERAGE_HOURS,
-  MIN_AVERAGE_HOURS,
-} from '../domain/air/calibration.js';
+import { BULLETIN_HOUR, CO_AVERAGE_HOURS, MIN_AVERAGE_HOURS } from '../domain/air/calibration.js';
 import { CO_MG_PER_UG, NAQI_INDEX_UPPER, NAQI_UPPER } from '../domain/air/naqi.js';
 import { HOURS_PER_DAY } from '../dates.js';
 import { POLLUTANTS, type Pollutant } from '../schemas/air.js';
@@ -125,10 +121,16 @@ export function dailyAqi(window: readonly SeriesHour[]): AqiResult | undefined {
   const needed = Math.min(MIN_AVERAGE_HOURS, window.length);
   const concentrations: Concentrations = {};
   for (const key of ['pm25', 'pm10', 'no2', 'so2'] as const) {
-    const mean = meanOfAtLeast(window.map((hour) => hour[key]), needed);
+    const mean = meanOfAtLeast(
+      window.map((hour) => hour[key]),
+      needed,
+    );
     if (mean !== undefined) concentrations[key] = mean;
   }
-  const co = meanOfAtLeast(window.slice(-CO_AVERAGE_HOURS).map((hour) => hour.co), 1);
+  const co = meanOfAtLeast(
+    window.slice(-CO_AVERAGE_HOURS).map((hour) => hour.co),
+    1,
+  );
   if (co !== undefined) concentrations.co = co;
   return aqiFromConcentrations(concentrations);
 }

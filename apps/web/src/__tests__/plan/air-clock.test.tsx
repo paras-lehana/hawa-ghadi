@@ -34,10 +34,14 @@ describe('Air clock tab', () => {
   it('opens on today with the headline, the estimate in words and the dial', () => {
     renderClock();
     const summary = plan.days[0];
-    expect(screen.getByRole('heading', { level: 2, name: `Today in ${plan.placeName}` })).toBeVisible();
+    expect(
+      screen.getByRole('heading', { level: 2, name: `Today in ${plan.placeName}` }),
+    ).toBeVisible();
     expect(screen.getByText(summary?.headline ?? '')).toBeVisible();
     expect(screen.getByText(/AQI estimate \(CPCB scale\)/)).toBeVisible();
-    expect(screen.getAllByText(CATEGORY_WORDS[summary?.category ?? 'good']).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(CATEGORY_WORDS[summary?.category ?? 'good']).length).toBeGreaterThan(
+      0,
+    );
     const dial = screen.getByRole('img', { name: /Air clock/ });
     expect(dial).toHaveAccessibleName(new RegExp(`${summary?.aqi}`));
     expect(screen.getByRole('button', { name: /today/i })).toHaveAttribute('aria-pressed', 'true');
@@ -46,20 +50,29 @@ describe('Air clock tab', () => {
   it('switches to tomorrow and back', async () => {
     renderClock();
     await userEvent.click(screen.getByRole('button', { name: /tomorrow/i }));
-    expect(screen.getByRole('heading', { level: 2, name: `Tomorrow in ${plan.placeName}` })).toBeVisible();
-    expect(screen.getByRole('button', { name: /tomorrow/i })).toHaveAttribute('aria-pressed', 'true');
+    expect(
+      screen.getByRole('heading', { level: 2, name: `Tomorrow in ${plan.placeName}` }),
+    ).toBeVisible();
+    expect(screen.getByRole('button', { name: /tomorrow/i })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
     expect(screen.getByRole('button', { name: /today/i })).toHaveAttribute('aria-pressed', 'false');
   });
 
   it('keeps the hour table closed until asked, then lists every hour of the day', async () => {
     renderClock();
-    expect(screen.queryByRole('table')).not.toBeInTheDocument();
+    // The hour table only: "Other options we weighed" tables inside open cards are separate tables.
+    expect(screen.queryByRole('table', { name: /hour by hour/i })).not.toBeInTheDocument();
     const toggle = screen.getByRole('button', { name: 'Show as table' });
     expect(toggle).toHaveAttribute('aria-expanded', 'false');
     await userEvent.click(toggle);
     const table = screen.getByRole('table', { name: /hour by hour/i });
     expect(within(table).getAllByRole('row')).toHaveLength(hoursOf(plan, 'today').length + 1);
-    expect(screen.getByRole('button', { name: 'Hide the table' })).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByRole('button', { name: 'Hide the table' })).toHaveAttribute(
+      'aria-expanded',
+      'true',
+    );
   });
 
   it('gives each outing a numbered card with both ledgers and a "Why this?" that opens', async () => {
@@ -71,7 +84,8 @@ describe('Air clock tab', () => {
     if (card === undefined) throw new Error('the sample plans an outing today');
     expect(within(card).getByRole('region', { name: 'Breathe less' })).toBeVisible();
     expect(within(card).getByRole('region', { name: 'Emit less' })).toBeVisible();
-    expect(within(card).getByText(decisions[0]?.reason ?? '')).toBeVisible();
+    // The reason is also the first line of the opened "Why this?" trace, so take the first match.
+    expect(within(card).getAllByText(decisions[0]?.reason ?? '')[0]).toBeVisible();
     await userEvent.click(within(card).getByText('Why this?'));
     const details = card.querySelector('details');
     expect(details).toHaveAttribute('open');
@@ -107,7 +121,10 @@ describe('Air clock tab', () => {
 describe('Explain this plan', () => {
   it('asks only when pressed and shows the paragraphs with who wrote them', async () => {
     const fetchMock = stubFetch(
-      jsonResponse({ paragraphs: ['Keep the walk for the afternoon.'], provenance: GEMINI_PROVENANCE }),
+      jsonResponse({
+        paragraphs: ['Keep the walk for the afternoon.'],
+        provenance: GEMINI_PROVENANCE,
+      }),
     );
     renderClock();
     expect(fetchMock).not.toHaveBeenCalled();
@@ -127,7 +144,9 @@ describe('Explain this plan', () => {
     );
     renderClock();
     await userEvent.click(screen.getByRole('button', { name: 'Explain this plan' }));
-    expect(await screen.findByText(/offline helper \(today’s free AI limit is used up\)/i)).toBeVisible();
+    expect(
+      await screen.findByText(/offline helper \(today’s free AI limit is used up\)/i),
+    ).toBeVisible();
   });
 
   it('tells the family when the explanation could not be made', async () => {

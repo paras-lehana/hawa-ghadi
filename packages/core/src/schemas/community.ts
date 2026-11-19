@@ -6,9 +6,21 @@
  * whole group keeps off the street if some households switch. Boundary: shape only.
  */
 import { z } from 'zod';
-import { lineSchema, planDaySchema, rangeSchema, shareSchema, traceIdsSchema, userTextFieldSchema } from './common.js';
+import {
+  lineSchema,
+  planDaySchema,
+  rangeSchema,
+  shareSchema,
+  traceIdsSchema,
+  userTextFieldSchema,
+} from './common.js';
 import { TRAVEL_MODES } from './household.js';
-import { MAX_COMMUNITY_HOUSEHOLDS, MAX_DISTANCE_KM, MAX_LABEL_CHARS, MAX_NOTICE_LINES } from './limits.js';
+import {
+  MAX_COMMUNITY_HOUSEHOLDS,
+  MAX_DISTANCE_KM,
+  MAX_LABEL_CHARS,
+  MAX_NOTICE_LINES,
+} from './limits.js';
 import { grapSchema, windowSchema } from './plan.js';
 
 export const COMMUNITY_KINDS = ['society', 'school', 'office'] as const;

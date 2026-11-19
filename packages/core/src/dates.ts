@@ -13,6 +13,15 @@ const MS_PER_DAY = 86_400_000;
 const TWO_DIGITS = 2;
 
 /**
+ * A whole number as at least two digits, for dates and clock times.
+ * @example
+ * twoDigits(7); // '07'
+ */
+export function twoDigits(n: number): string {
+  return String(n).padStart(TWO_DIGITS, '0');
+}
+
+/**
  * The date `days` after (or before, if negative) a YYYY-MM-DD date.
  * @example
  * addDaysIso('2026-11-30', 1); // '2026-12-01'
@@ -28,7 +37,7 @@ export function addDaysIso(isoDate: string, days: number): string {
  * hourStamp('2026-11-19', 7); // '2026-11-19T07:00'
  */
 export function hourStamp(isoDate: string, hour: number): string {
-  return `${isoDate}T${String(hour).padStart(TWO_DIGITS, '0')}:00`;
+  return `${isoDate}T${twoDigits(hour)}:00`;
 }
 
 /**
@@ -38,5 +47,5 @@ export function hourStamp(isoDate: string, hour: number): string {
  */
 export function clockOf(minutes: number): string {
   const hours = Math.floor(minutes / 60);
-  return `${String(hours).padStart(TWO_DIGITS, '0')}:${String(minutes % 60).padStart(TWO_DIGITS, '0')}`;
+  return `${twoDigits(hours)}:${twoDigits(minutes % 60)}`;
 }

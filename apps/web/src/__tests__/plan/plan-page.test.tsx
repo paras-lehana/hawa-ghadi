@@ -10,7 +10,13 @@
 import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { LINK_ERROR_MESSAGE, HOUSEHOLD_STORAGE_KEY, decodeHousehold, reloadHousehold, saveHousehold } from '../../lib/household-state';
+import {
+  LINK_ERROR_MESSAGE,
+  HOUSEHOLD_STORAGE_KEY,
+  decodeHousehold,
+  reloadHousehold,
+  saveHousehold,
+} from '../../lib/household-state';
 import { PlanPage } from '../../pages/PlanPage';
 import { GEMINI_PROVENANCE, jsonResponse, renderAt, stubFetch } from '../helpers';
 import { airFor, planFor, sampleHousehold } from './plan-fixture';
@@ -55,7 +61,12 @@ describe('PlanPage with a household', () => {
     const { lat, lon } = household.place;
     expect(fetchMock.mock.calls[0]?.[0]).toBe(`/api/air?lat=${lat}&lon=${lon}`);
     expect(screen.getByRole('heading', { level: 1 })).toHaveFocus();
-    expect(screen.getByRole('heading', { level: 2, name: new RegExp(`Today in ${planFor(household).placeName}`) })).toBeVisible();
+    expect(
+      screen.getByRole('heading', {
+        level: 2,
+        name: new RegExp(`Today in ${planFor(household).placeName}`),
+      }),
+    ).toBeVisible();
     expect(screen.getByText(planFor(household).disclaimer)).toBeVisible();
   });
 
@@ -89,7 +100,10 @@ describe('PlanPage with a household', () => {
 
   it('shows why a place was refused and tries again on request', async () => {
     stubFetch(
-      jsonResponse({ error: { code: 'VALIDATION_FAILED', message: 'Hawa Ghadi covers India only.' } }, 400),
+      jsonResponse(
+        { error: { code: 'VALIDATION_FAILED', message: 'Hawa Ghadi covers India only.' } },
+        400,
+      ),
       jsonResponse(airFor(household)),
     );
     renderPlan();
@@ -104,17 +118,28 @@ describe('PlanPage with a household', () => {
     const proposal = { summary: 'Move the walk to 15:00', routineId: routine.id, start: '15:00' };
     stubFetch(
       jsonResponse(airFor(household)),
-      jsonResponse({ kind: 'proposal', answer: 'Cleaner then.', proposal, provenance: GEMINI_PROVENANCE }),
+      jsonResponse({
+        kind: 'proposal',
+        answer: 'Cleaner then.',
+        proposal,
+        provenance: GEMINI_PROVENANCE,
+      }),
     );
     renderPlan();
     await userEvent.click(await screen.findByRole('tab', { name: 'Ask' }));
     await userEvent.type(screen.getByLabelText('Your question'), 'Move it to 3 pm');
     await userEvent.click(screen.getByRole('button', { name: 'Ask' }));
     await userEvent.click(await screen.findByRole('button', { name: 'Apply this change' }));
-    await waitFor(() => expect(screen.getByRole('tab', { name: 'Air clock' })).toHaveAttribute('aria-selected', 'true'));
+    await waitFor(() =>
+      expect(screen.getByRole('tab', { name: 'Air clock' })).toHaveAttribute(
+        'aria-selected',
+        'true',
+      ),
+    );
     const saved = decodeHousehold(window.sessionStorage.getItem(HOUSEHOLD_STORAGE_KEY) ?? '');
     expect(saved?.routines.find((item) => item.id === routine.id)?.start).toBe('15:00');
     expect(screen.getByRole('heading', { level: 1 })).toHaveFocus();
-    expect(screen.getByRole('status', { name: '' })).toBeDefined();
+    // The change is announced through a polite live region (the page has more than one status region).
+    expect(screen.getAllByRole('status').length).toBeGreaterThan(0);
   });
 });

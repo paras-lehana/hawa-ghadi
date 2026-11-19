@@ -35,7 +35,8 @@ function busyMinutes(outings: readonly PersonOuting[], hour: number): number {
   const to = from + MINUTES_PER_HOUR;
   return outings.reduce(
     (sum, outing) =>
-      sum + Math.max(0, Math.min(to, outing.startMin + outing.minutes) - Math.max(from, outing.startMin)),
+      sum +
+      Math.max(0, Math.min(to, outing.startMin + outing.minutes) - Math.max(from, outing.startMin)),
     0,
   );
 }
@@ -54,15 +55,22 @@ export function dayExposure(
   const offset = dayOffsetHours(day);
   const homeHours = Array.from({ length: HOURS_PER_DAY }, (_unused, hour) => ({
     hour,
-    at: (MINUTES_PER_HOUR - busyMinutes(outings, hour)) / MINUTES_PER_HOUR,
+    // Two outings of one person can overlap; the hour at home never goes below nothing.
+    at: Math.max(0, MINUTES_PER_HOUR - busyMinutes(outings, hour)) / MINUTES_PER_HOUR,
   }));
   const home = (pick: RangePick): number =>
     homeHours.reduce((sum, { hour, at }) => {
-      const rate = isNightHour(hour) ? breathingRate(ageBand, 'sleep', pick) : backgroundRate(ageBand, pick);
+      const rate = isNightHour(hour)
+        ? breathingRate(ageBand, 'sleep', pick)
+        : backgroundRate(ageBand, pick);
       return sum + (indoor[pick][offset + hour] ?? 0) * rate * at;
     }, 0);
-  const outDose = (pick: RangePick): number => outings.reduce((sum, o) => sum + o.exposure.dose[pick], 0);
-  const homeExpo = homeHours.reduce((sum, { hour, at }) => sum + (indoor.mid[offset + hour] ?? 0) * at, 0);
+  const outDose = (pick: RangePick): number =>
+    outings.reduce((sum, o) => sum + o.exposure.dose[pick], 0);
+  const homeExpo = homeHours.reduce(
+    (sum, { hour, at }) => sum + (indoor.mid[offset + hour] ?? 0) * at,
+    0,
+  );
   const expo = outings.reduce((sum, o) => sum + o.exposure.expo, 0) + homeExpo;
   return { dose: rangeOf((pick) => outDose(pick) + home(pick)), twa: expo / HOURS_PER_DAY };
 }
@@ -86,7 +94,10 @@ export function doseLine(input: DoseLineInput): DoseLine {
   const { person, day, trace } = input;
   const now = dayExposure(person.ageBand, day, input.current, input.indoorNow);
   const plan = dayExposure(person.ageBand, day, input.planned, input.indoorPlan);
-  const savedPct = now.dose.mid > 0 ? Math.min(PCT, Math.max(0, ((now.dose.mid - plan.dose.mid) / now.dose.mid) * PCT)) : 0;
+  const savedPct =
+    now.dose.mid > 0
+      ? Math.min(PCT, Math.max(0, ((now.dose.mid - plan.dose.mid) / now.dose.mid) * PCT))
+      : 0;
   const cigarettes = (twa: number): number => roundTo(twa / CIGARETTE_UGM3, 1);
   const id = trace.add({
     id: `dose-${person.id}-${day}`,
@@ -94,9 +105,13 @@ export function doseLine(input: DoseLineInput): DoseLine {
     inputs: [
       { label: 'Age band', value: person.ageBand },
       { label: 'Indoor hours', value: 'every hour not on an outing, at the home concentration' },
-      { label: '24-hour exposure', value: `${roundTo(now.twa, 0)} to ${roundTo(plan.twa, 0)} µg/m³ time-weighted` },
+      {
+        label: '24-hour exposure',
+        value: `${roundTo(now.twa, 0)} to ${roundTo(plan.twa, 0)} µg/m³ time-weighted`,
+      },
     ],
-    formula: 'dose = outings + Σ hours at home × C_in × breathing rate; cigarettes = 24-hour average / 22',
+    formula:
+      'dose = outings + Σ hours at home × C_in × breathing rate; cigarettes = 24-hour average / 22',
     sourceIds: ['epa-efh', 'goel-2015', 'liao-2019', 'berkeley-earth'],
     grade: 'B',
   });

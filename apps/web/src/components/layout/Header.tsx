@@ -25,7 +25,7 @@ export function Header(): ReactElement {
         <Link to="/" className="brand">
           <BrandMark />
           <span className="brand__text">
-            <span className="brand__name">Hawa Ghadi</span>
+            <span className="brand__name">Hawa Ghadi</span>{' '}
             <span className="brand__hindi" lang="hi">
               हवा घड़ी
             </span>

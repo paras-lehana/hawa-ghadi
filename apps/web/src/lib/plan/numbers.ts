@@ -94,18 +94,6 @@ export function ledgerWords(range: Range, unit: string, gain: string): string {
     : `adds ${midWithRange(negateRange(range), unit)}`;
 }
 
-/** Component-wise sum of ranges: ranges of independent weekly lines add end to end. */
-export function sumRanges(ranges: readonly Range[]): Range {
-  return ranges.reduce(
-    (total, range) => ({
-      low: total.low + range.low,
-      mid: total.mid + range.mid,
-      high: total.high + range.high,
-    }),
-    { low: 0, mid: 0, high: 0 },
-  );
-}
-
 /**
  * Rupees with Indian digit grouping, whole rupees, a real minus sign for savings.
  * @example

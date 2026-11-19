@@ -127,7 +127,10 @@ export const explainResponseSchema = z.strictObject({
 /* ---------- POST /api/ai/ask ---------- */
 export const askTurnSchema = z.strictObject({
   role: z.enum(['user', 'assistant']),
-  text: z.string().min(1).max(MAX_LINE_CHARS * 2),
+  text: z
+    .string()
+    .min(1)
+    .max(MAX_LINE_CHARS * 2),
 });
 export const askRequestSchema = z.strictObject({
   household: householdSchema,
@@ -138,7 +141,10 @@ export const askRequestSchema = z.strictObject({
 export const ASK_KINDS = ['answer', 'refusal', 'proposal'] as const;
 export const askResponseSchema = z.strictObject({
   kind: z.enum(ASK_KINDS),
-  answer: z.string().min(1).max(MAX_LINE_CHARS * 3),
+  answer: z
+    .string()
+    .min(1)
+    .max(MAX_LINE_CHARS * 3),
   /** For a proposal: a one-line summary of the change; the web applies it only on Apply. */
   proposal: z
     .strictObject({

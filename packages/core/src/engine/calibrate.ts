@@ -43,7 +43,10 @@ export interface Calibrated {
   readonly calibration: Calibration;
 }
 
-const SOURCE_LABEL = { 'cpcb-station': 'CPCB station', 'outdoor-monitor': 'outdoor monitor' } as const;
+const SOURCE_LABEL = {
+  'cpcb-station': 'CPCB station',
+  'outdoor-monitor': 'outdoor monitor',
+} as const;
 const NO_READING =
   'Forecast model values, not adjusted. Add a reading from an outdoor monitor or a CPCB station to match your area.';
 
@@ -62,7 +65,9 @@ function meanPm25(hours: readonly SeriesHour[]): number {
 
 /** `HH:MM`, or `HH:MM tomorrow` past midnight. */
 function clockAfter(minutes: number): string {
-  return minutes >= MINUTES_PER_DAY ? `${clockOf(minutes - MINUTES_PER_DAY)} tomorrow` : clockOf(minutes);
+  return minutes >= MINUTES_PER_DAY
+    ? `${clockOf(minutes - MINUTES_PER_DAY)} tomorrow`
+    : clockOf(minutes);
 }
 
 /** The model level to compare the reading with, or undefined when the forecast cannot supply one. */
@@ -83,17 +88,31 @@ function modelLevel(series: PlanSeries, reading: Reading, hourIndex: number): nu
  * const result = calibrate(planSeries, { kind: 'pm25', value: 150, date: today, at: '07:30', source: 'cpcb-station' }, today);
  * result.calibration.note; // 'Adjusted to your reading: model × 1.6 from PM2.5 150 µg/m³ at 07:30 (CPCB station). …'
  */
-export function calibrate(series: PlanSeries, reading: Reading | undefined, today: string): Calibrated {
+export function calibrate(
+  series: PlanSeries,
+  reading: Reading | undefined,
+  today: string,
+): Calibrated {
   if (reading === undefined) return untouched(series, NO_READING);
   if (reading.date !== today) {
-    return untouched(series, 'Your reading is from another day, so it was not used. Enter today’s reading to adjust the forecast.');
+    return untouched(
+      series,
+      'Your reading is from another day, so it was not used. Enter today’s reading to adjust the forecast.',
+    );
   }
   const readingMin = minutesOfDay(reading.at);
   const hourIndex = Math.min(series.hours.length - 1, Math.round(readingMin / MINUTES_PER_HOUR));
   const model = modelLevel(series, reading, hourIndex);
-  if (model === undefined) return untouched(series, 'The forecast is too short to compare with an AQI reading, so it was not used.');
+  if (model === undefined)
+    return untouched(
+      series,
+      'The forecast is too short to compare with an AQI reading, so it was not used.',
+    );
   if (model < CAL_MODEL_FLOOR_UGM3) {
-    return untouched(series, `The model reads under ${CAL_MODEL_FLOOR_UGM3} µg/m³ there, too low to scale, so your reading was not used.`);
+    return untouched(
+      series,
+      `The model reads under ${CAL_MODEL_FLOOR_UGM3} µg/m³ there, too low to scale, so your reading was not used.`,
+    );
   }
   const level = reading.kind === 'pm25' ? reading.value : pm25ForAqi(reading.value);
   const raw = level / model;
@@ -101,16 +120,24 @@ export function calibrate(series: PlanSeries, reading: Reading | undefined, toda
   const holdEnd = readingMin + CAL_HOLD_HOURS * MINUTES_PER_HOUR;
   // Efficiency: one weight per hour, applied to PM2.5 and PM10 in the same pass.
   const weight = (minutes: number): number =>
-    minutes <= holdEnd ? 1 : 0.5 ** ((minutes - holdEnd) / (CAL_HALF_LIFE_HOURS * MINUTES_PER_HOUR));
+    minutes <= holdEnd
+      ? 1
+      : 0.5 ** ((minutes - holdEnd) / (CAL_HALF_LIFE_HOURS * MINUTES_PER_HOUR));
   const scale = (hour: SeriesHour, minutes: number): CalHour => {
     const factor = 1 + (ratio - 1) * weight(minutes);
-    return { ...hour, pm25Model: hour.pm25, pm25: hour.pm25 * factor, pm10: hour.pm10 === null ? null : hour.pm10 * factor };
+    return {
+      ...hour,
+      pm25Model: hour.pm25,
+      pm25: hour.pm25 * factor,
+      pm10: hour.pm10 === null ? null : hour.pm10 * factor,
+    };
   };
   const what =
     reading.kind === 'pm25'
       ? `PM2.5 ${reading.value} µg/m³`
       : `AQI ${reading.value} (about PM2.5 ${Math.round(level)} µg/m³ over 24 h, assuming PM2.5 was the main pollutant)`;
-  const limited = raw === ratio ? '' : ` Limited to the ${CAL_RATIO_MIN} to ${CAL_RATIO_MAX} range.`;
+  const limited =
+    raw === ratio ? '' : ` Limited to the ${CAL_RATIO_MIN} to ${CAL_RATIO_MAX} range.`;
   const note = `Adjusted to your reading: model × ${roundTo(ratio, 1)} from ${what} at ${reading.at} (${SOURCE_LABEL[reading.source]}). Full strength until ${clockAfter(holdEnd)}, fading after.${limited} ${ESTIMATE_NOTE}`;
   return {
     lead: series.lead.map((hour) => scale(hour, -MINUTES_PER_HOUR)),

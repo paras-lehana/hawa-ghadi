@@ -84,7 +84,8 @@ const COOKING_SWAPS: readonly HomeSwapSpec[] = [
 function cookingEffect(from: Home['cooking'], to: Home['cooking']): HomeSwapEffect {
   const now = COOKING_FUEL_PROFILE[from];
   const next = COOKING_FUEL_PROFILE[to];
-  const saved = now.inrPerDay !== null && next.inrPerDay !== null ? now.inrPerDay - next.inrPerDay : null;
+  const saved =
+    now.inrPerDay !== null && next.inrPerDay !== null ? now.inrPerDay - next.inrPerDay : null;
   return {
     pm25G: scaleRange(savingRange(now.mgPerDay, next.mgPerDay), G_PER_MG),
     co2Kg: savingRange(now.co2KgPerDay, next.co2KgPerDay),
@@ -95,25 +96,27 @@ function cookingEffect(from: Home['cooking'], to: Home['cooking']): HomeSwapEffe
 /** Running the purifier costs electricity and a little CO2 at the grid's factor. */
 function purifierEffect(powerW: number): HomeSwapEffect {
   const kwh = (powerW * PURIFIER_RUN_HOURS) / 1000;
-  return { pm25G: pointRange(0), co2Kg: pointRange(-kwh * GRID_CO2_KG_PER_KWH), inr: -kwh * ELECTRICITY_INR_PER_KWH };
+  return {
+    pm25G: pointRange(0),
+    co2Kg: pointRange(-kwh * GRID_CO2_KG_PER_KWH),
+    inr: -kwh * ELECTRICITY_INR_PER_KWH,
+  };
 }
 
 const PURIFIER_SWAPS: readonly HomeSwapSpec[] = [
-  ...DIY_FILTERS.map(
-    (filter): HomeSwapSpec => ({
-      id: `purifier-diy-${filter.id}`,
-      group: 'home:purifier',
-      title: `Build a filter: ${filter.name.toLowerCase()}`,
-      detail: () =>
-        `Measured about ${filter.cadrM3h} m³/h of smoke cleaning for parts of about ₹${filter.costInr}. Change the filters when they turn grey (a smoke-loaded filter loses almost all of its cleaning) and never leave it running unattended.`,
-      effort: 'medium',
-      capexInr: filter.costInr,
-      applies: (home) => home.purifierCadrM3h < Math.min(filter.cadrM3h, neededCadrM3h(home)),
-      apply: (home) => ({ ...home, purifierCadrM3h: Math.max(home.purifierCadrM3h, filter.cadrM3h) }),
-      effect: () => purifierEffect(filter.powerW),
-      sourceIds: ['holder-2022', 'aham', 'chen-2015', 'vyas-2016'],
-    }),
-  ),
+  ...DIY_FILTERS.map((filter): HomeSwapSpec => ({
+    id: `purifier-diy-${filter.id}`,
+    group: 'home:purifier',
+    title: `Build a filter: ${filter.name.toLowerCase()}`,
+    detail: () =>
+      `Measured about ${filter.cadrM3h} m³/h of smoke cleaning for parts of about ₹${filter.costInr}. Change the filters when they turn grey (a smoke-loaded filter loses almost all of its cleaning) and never leave it running unattended.`,
+    effort: 'medium',
+    capexInr: filter.costInr,
+    applies: (home) => home.purifierCadrM3h < Math.min(filter.cadrM3h, neededCadrM3h(home)),
+    apply: (home) => ({ ...home, purifierCadrM3h: Math.max(home.purifierCadrM3h, filter.cadrM3h) }),
+    effect: () => purifierEffect(filter.powerW),
+    sourceIds: ['holder-2022', 'aham', 'chen-2015', 'vyas-2016'],
+  })),
   {
     id: 'purifier-buy',
     group: 'home:purifier',

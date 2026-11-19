@@ -6,8 +6,13 @@
  * Boundary: shape only; fetching and caching are the server's job.
  */
 import { z } from 'zod';
-import { localHourSchema } from './common.js';
-import { MAX_HOURLY_CONC_UGM3, MAX_LABEL_CHARS, MAX_LINE_CHARS, MAX_SERIES_HOURS } from './limits.js';
+import { localHourSchema, placePositionFields } from './common.js';
+import {
+  MAX_HOURLY_CONC_UGM3,
+  MAX_LABEL_CHARS,
+  MAX_LINE_CHARS,
+  MAX_SERIES_HOURS,
+} from './limits.js';
 
 /** Pollutants the Indian AQI uses that the forecast provides; all in µg/m³ (CO too: core converts to mg/m³). */
 export const POLLUTANTS = ['pm25', 'pm10', 'no2', 'o3', 'co', 'so2'] as const;
@@ -53,9 +58,7 @@ export type AirSeries = z.infer<typeof airSeriesSchema>;
 export const placeResultSchema = z.strictObject({
   name: z.string().min(1).max(MAX_LABEL_CHARS),
   region: z.string().max(MAX_LABEL_CHARS).optional(),
-  countryCode: z.string().regex(/^[A-Z]{2}$/),
-  lat: z.number().min(-90).max(90),
-  lon: z.number().min(-180).max(180),
+  ...placePositionFields,
 });
 export type PlaceResult = z.infer<typeof placeResultSchema>;
 

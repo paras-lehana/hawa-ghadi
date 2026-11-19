@@ -20,7 +20,7 @@ import {
 } from '@hawa-ghadi/core';
 import { z } from 'zod';
 import { isTimeZone, localDate } from '../time.js';
-import { fetchUpstreamJson } from './upstream.js';
+import { fetchUpstreamReply } from './upstream.js';
 
 /**
  * Open-Meteo's "today" can lag the place's local midnight: the same query returned 17 Nov 00:00
@@ -36,7 +36,7 @@ const QUERY = {
 } as const;
 
 /** Credit line required by Open-Meteo (CC BY 4.0) and by Copernicus for CAMS data. */
-const ATTRIBUTION =
+const CAMS_ATTRIBUTION =
   'Air-quality forecast by Open-Meteo.com (CC BY 4.0) from Copernicus Atmosphere Monitoring Service (CAMS) information.';
 
 const values = z.array(z.number().nullable());
@@ -86,20 +86,22 @@ export async function fetchCamsSeries(
   deps: { readonly fetch: typeof fetch; readonly url: string; readonly now: () => number },
   cell: { readonly lat: number; readonly lon: number },
 ): Promise<Result<AirSeries>> {
-  const url = new URL(deps.url);
-  const params = { latitude: String(cell.lat), longitude: String(cell.lon), ...QUERY };
-  Object.entries(params).forEach(([name, value]) => url.searchParams.set(name, value));
-  const body = await fetchUpstreamJson(deps.fetch, url);
-  if (!body.ok) return body;
-  const reply = replySchema.safeParse(body.value);
-  if (!reply.success) return err(appError('UPSTREAM_FAILURE', undefined, 'air reply invalid'));
-  const { timezone, hourly } = reply.data;
+  const params = { latitude: cell.lat, longitude: cell.lon, ...QUERY };
+  const reply = await fetchUpstreamReply(deps.fetch, deps.url, params, replySchema, 'air');
+  if (!reply.ok) return reply;
+  const { timezone, hourly } = reply.value;
   const today = localDate(deps.now(), timezone);
   const [from, to] = [`${addDaysIso(today, -1)}T00:00`, `${addDaysIso(today, 1)}T23:00`];
   // Efficiency: the day after tomorrow is dropped; nothing plans or averages over it.
   const hours = hourly.time.flatMap((t, i) => (t >= from && t <= to ? [toHour(hourly, i)] : []));
   const usable = hours.filter((hour) => hour.t >= `${today}T00:00`).length >= DAY_HOURS;
-  const series = { source: 'cams-forecast', timezone, ...cell, hours, attribution: ATTRIBUTION };
+  const series = {
+    source: 'cams-forecast',
+    timezone,
+    ...cell,
+    hours,
+    attribution: CAMS_ATTRIBUTION,
+  };
   const parsed = airSeriesSchema.safeParse(series);
   if (parsed.success && usable) return ok(parsed.data);
   return err(appError('UPSTREAM_FAILURE', undefined, 'forecast invalid or not covering today'));

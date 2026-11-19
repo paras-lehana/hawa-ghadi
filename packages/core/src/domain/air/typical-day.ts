@@ -36,7 +36,7 @@ const DAYS = 2;
 
 const SHAPE_MEAN = DIURNAL_SHAPE.reduce((sum, value) => sum + value, 0) / DIURNAL_SHAPE.length;
 
-const ATTRIBUTION =
+const TYPICAL_DAY_ATTRIBUTION =
   'Typical winter-day pattern (Delhi supersite daily cycle, model-scale level for the region). A pattern, not a forecast.';
 
 /**
@@ -62,6 +62,6 @@ export function typicalWinterDay(lat: number, lon: number, today: string): AirSe
     lat,
     lon,
     hours,
-    attribution: ATTRIBUTION,
+    attribution: TYPICAL_DAY_ATTRIBUTION,
   };
 }

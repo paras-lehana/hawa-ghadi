@@ -76,8 +76,20 @@ export interface DiyFilter {
 
 /** The two builds the swap offers; four filters give about 3.6 times one filter's CADR at the same power. */
 export const DIY_FILTERS: readonly DiyFilter[] = [
-  { id: 'single-filter-fan', name: 'Fan with one filter taped on', cadrM3h: 189, powerW: 77, costInr: 4500 },
-  { id: 'corsi-rosenthal', name: 'Corsi-Rosenthal box (four filters)', cadrM3h: 681, powerW: 76, costInr: 6000 },
+  {
+    id: 'single-filter-fan',
+    name: 'Fan with one filter taped on',
+    cadrM3h: 189,
+    powerW: 77,
+    costInr: 4500,
+  },
+  {
+    id: 'corsi-rosenthal',
+    name: 'Corsi-Rosenthal box (four filters)',
+    cadrM3h: 681,
+    powerW: 76,
+    costInr: 6000,
+  },
 ];
 
 /** Most a family will spend once, by budget band (₹); `no-spend` allows only free changes. */

@@ -12,7 +12,7 @@ import {
   fieldId,
   validateForm,
 } from '../../components/form/form-validation';
-import { OUTSIDE_INDIA_MESSAGE } from '../../lib/geo';
+import { FORM_OUTSIDE_INDIA_MESSAGE } from '../../lib/geo';
 import { sampleHousehold } from '../helpers';
 
 const DRAFT: ProfileDraft = {
@@ -174,7 +174,7 @@ describe('validateForm: rules the schema states about a whole outing or the prod
     const london = { ...base.place, lat: 51.5, lon: -0.12 };
     const errors = errorsOf({ ...withOuting({}), place: london, people: [] });
     expect(Object.keys(errors)[0]).toBe('place');
-    expect(errors['place']).toBe(OUTSIDE_INDIA_MESSAGE);
+    expect(errors['place']).toBe(FORM_OUTSIDE_INDIA_MESSAGE);
   });
 
   it.each([

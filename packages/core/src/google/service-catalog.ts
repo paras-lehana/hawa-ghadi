@@ -20,7 +20,7 @@ export const GOOGLE_SERVICES: readonly GoogleServiceEntry[] = [
     name: 'Google Gemini API (gemini-3.5-flash-lite, failing over to gemini-3.1-flash-lite)',
     status: 'implemented',
     purpose:
-      "Reads a family's own words (English, Hindi or Hinglish) into a draft household, explains the day's plan in plain language and answers questions about it, server-side on the free tier through an OpenAI-compatible gateway. Code checks every reply and every number; an offline reader and writer take over when no model answers.",
+      "Reads a family's own words (English, Hindi or Hinglish) into a draft household, explains the day's plan in plain language and answers questions about it, server-side on the free tier. Code checks every reply and number; offline twins take over when no model answers.",
     codePaths: [
       'packages/core/src/genai/prompts-profile.ts',
       'packages/core/src/genai/prompts-explain.ts',

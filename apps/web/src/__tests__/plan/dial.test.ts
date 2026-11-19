@@ -57,22 +57,27 @@ describe('dial model', () => {
   const household = sampleHousehold();
   const plan = planFor(household);
 
-  it.each(['today', 'tomorrow'] as const)('draws one bar per %s hour with its text label', (day) => {
-    const model = buildDialModel(plan, household, day);
-    const hours = hoursOf(plan, day);
-    expect(model.bars).toHaveLength(hours.length);
-    for (const [index, bar] of model.bars.entries()) {
-      const hour = hours[index];
-      expect(bar.category).toBe(hour?.category);
-      expect(bar.label).toContain(`${String(hour?.hour).padStart(2, '0')}:00`);
-      expect(bar.path.startsWith('M ')).toBe(true);
-    }
-  });
+  it.each(['today', 'tomorrow'] as const)(
+    'draws one bar per %s hour with its text label',
+    (day) => {
+      const model = buildDialModel(plan, household, day);
+      const hours = hoursOf(plan, day);
+      expect(model.bars).toHaveLength(hours.length);
+      for (const [index, bar] of model.bars.entries()) {
+        const hour = hours[index];
+        expect(bar.category).toBe(hour?.category);
+        expect(bar.label).toContain(`${String(hour?.hour).padStart(2, '0')}:00`);
+        expect(bar.path.startsWith('M ')).toBe(true);
+      }
+    },
+  );
 
   it('numbers the outings like the cards and links only the ones that move', () => {
     const model = buildDialModel(plan, household, 'today');
     const decisions = decisionsOf(plan, 'today');
-    expect(model.outings.map((outing) => outing.n)).toEqual(decisions.map((_d, index) => index + 1));
+    expect(model.outings.map((outing) => outing.n)).toEqual(
+      decisions.map((_d, index) => index + 1),
+    );
     for (const [index, outing] of model.outings.entries()) {
       expect(outing.unchanged).toBe(decisions[index]?.unchanged);
       expect(outing.linkArc === undefined).toBe(outing.unchanged);
@@ -84,15 +89,15 @@ describe('dial model', () => {
     const model = buildDialModel(plan, household, 'today');
     const kinds = new Set(model.rails.map((rail) => rail.kind));
     expect(kinds.has('cleanest')).toBe(true);
-    expect(model.rails.every((rail) => /^(Cleanest|Worst) window \d\d:\d\d–\d\d:\d\d$/.test(rail.label))).toBe(
-      true,
-    );
+    expect(
+      model.rails.every((rail) => /^(Cleanest|Worst) window \d\d:\d\d–\d\d:\d\d$/.test(rail.label)),
+    ).toBe(true);
   });
 
   it('draws the raw forecast outline only where a reading moved the hour', () => {
-    expect(buildDialModel(plan, household, 'today').bars.every((bar) => bar.modelPath === undefined)).toBe(
-      true,
-    );
+    expect(
+      buildDialModel(plan, household, 'today').bars.every((bar) => bar.modelPath === undefined),
+    ).toBe(true);
     const calibrated = { ...household, reading: READING };
     const model = buildDialModel(planFor(calibrated), calibrated, 'today');
     expect(model.bars.some((bar) => bar.modelPath !== undefined)).toBe(true);

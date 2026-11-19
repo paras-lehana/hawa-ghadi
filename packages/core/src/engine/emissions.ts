@@ -41,7 +41,9 @@ export function tripEmission(mode: TravelMode, km: number, people: number): Trip
   const factors = MODE_EMISSION[mode];
   const share = shareOf(mode, people);
   const pm25PerKm = (pick: RangePick): number =>
-    factors.exhaustG[pick] + factors.tyreBrakeG + (ROAD_DUST_G_PER_VKM[pick] * factors.massT) / FLEET_MEAN_MASS_T;
+    factors.exhaustG[pick] +
+    factors.tyreBrakeG +
+    (ROAD_DUST_G_PER_VKM[pick] * factors.massT) / FLEET_MEAN_MASS_T;
   return {
     pm25G: rangeOf((pick) => km * pm25PerKm(pick) * share),
     co2Kg: rangeOf((pick) => (km * factors.co2G[pick] * share) / G_PER_KG),
@@ -66,6 +68,9 @@ export function travelMinutes(mode: TravelMode, km: number): number {
 export function tripFareInr(mode: TravelMode, km: number, people: number): number | null {
   const fare = MODE_EMISSION[mode].fare;
   if (fare === null) return null;
-  const amount = Math.min(fare.max ?? Number.POSITIVE_INFINITY, fare.base + Math.max(0, km - fare.baseKm) * fare.perKm);
+  const amount = Math.min(
+    fare.max ?? Number.POSITIVE_INFINITY,
+    fare.base + Math.max(0, km - fare.baseKm) * fare.perKm,
+  );
   return fare.perPerson === true ? amount * people : amount;
 }

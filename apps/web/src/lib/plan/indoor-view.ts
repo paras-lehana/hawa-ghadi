@@ -5,11 +5,7 @@
  * Boundary: pure; the hours come from the plan, and no number is invented.
  */
 import { clockOf } from '@hawa-ghadi/core';
-import {
-  MINUTES_PER_DAY,
-  MINUTES_PER_HOUR,
-  minutesOfDay,
-} from '@hawa-ghadi/core/schemas';
+import { MINUTES_PER_DAY, MINUTES_PER_HOUR, minutesOfDay } from '@hawa-ghadi/core/schemas';
 
 /**
  * Hour starts merged into runs, in clock order. A run that crosses midnight appears as two runs,

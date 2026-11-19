@@ -3,9 +3,11 @@
  *
  * Responsibility: refuse any URL off the upstream allow-list (HTTPS to the two Open-Meteo hosts,
  * no credentials or custom port), bound each call with a 5-second timeout and type the failures.
- * Boundary: returns JSON as `unknown` for the caller's zod schema; errors carry a status, no body.
+ * Boundary: `fetchUpstreamJson` returns JSON as `unknown`; `fetchUpstreamReply` adds the query string
+ * and the caller's zod schema; errors carry a status, no body.
  */
 import { type Result, appError, err, ok } from '@hawa-ghadi/core';
+import type { z } from 'zod';
 
 /** The only hosts the server fetches air data from. */
 const ALLOWED_UPSTREAM_HOSTS: readonly string[] = [
@@ -47,4 +49,25 @@ export async function fetchUpstreamJson(fetchFn: typeof fetch, url: URL): Promis
     const code = signal.aborted ? 'UPSTREAM_TIMEOUT' : 'UPSTREAM_FAILURE';
     return err(appError(code, undefined, 'upstream unreachable or timed out'));
   }
+}
+
+/**
+ * GETs `base` with its query parameters and returns the reply only if it matches `schema`.
+ * @example
+ * await fetchUpstreamReply(fetch, 'https://geocoding-api.open-meteo.com/v1/search', { name: 'Pune' }, schema, 'places');
+ */
+export async function fetchUpstreamReply<S extends z.ZodType>(
+  fetchFn: typeof fetch,
+  base: string,
+  params: Readonly<Record<string, string | number>>,
+  schema: S,
+  what: string,
+): Promise<Result<z.infer<S>>> {
+  const url = new URL(base);
+  Object.entries(params).forEach(([name, value]) => url.searchParams.set(name, String(value)));
+  const body = await fetchUpstreamJson(fetchFn, url);
+  if (!body.ok) return body;
+  const reply = schema.safeParse(body.value);
+  if (reply.success) return ok(reply.data);
+  return err(appError('UPSTREAM_FAILURE', undefined, `${what} reply invalid`));
 }

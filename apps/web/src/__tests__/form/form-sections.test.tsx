@@ -11,7 +11,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { ROUTINE_KIND_DEFAULTS } from '@hawa-ghadi/core/domain';
 import type { Provenance } from '@hawa-ghadi/core/schemas';
 import { provenanceWords } from '../../components/ui/ProvenanceBadge';
-import { OUTSIDE_INDIA_MESSAGE } from '../../lib/geo';
+import { FORM_OUTSIDE_INDIA_MESSAGE } from '../../lib/geo';
 import { saveHousehold } from '../../lib/household-state';
 import { HomePage } from '../../pages/HomePage';
 import { jsonResponse, renderAt, sampleHousehold, stubFetch } from '../helpers';
@@ -198,7 +198,7 @@ describe('place search and location', () => {
     await withLocation(51.50735, -0.12776, async () => {
       renderAt(<HomePage />);
       await userEvent.click(screen.getByRole('button', { name: /use my location/i }));
-      expect(screen.getByText(OUTSIDE_INDIA_MESSAGE)).toBeInTheDocument();
+      expect(screen.getByText(FORM_OUTSIDE_INDIA_MESSAGE)).toBeInTheDocument();
       expect(screen.queryByText(/^Place:/)).not.toBeInTheDocument();
     });
   });

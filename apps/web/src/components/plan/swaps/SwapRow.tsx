@@ -25,8 +25,9 @@ export function SwapRow({ swap, checked, onChange }: SwapRowProps): ReactElement
           checked={checked}
           onChange={(event) => onChange(event.target.checked)}
         />
-        <span>
-          <strong>{swap.title}</strong> <span className="muted">· {EFFORT_WORDS[swap.effort]}</span>
+        {/* The title is a direct child of the span: jsx-a11y looks two levels down for label text. */}
+        <span className="swap__title">
+          {swap.title} <span className="swap__effort">· {EFFORT_WORDS[swap.effort]}</span>
         </span>
       </label>
       <p>{swap.detail}</p>

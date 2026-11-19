@@ -14,6 +14,7 @@ import {
   isoDateSchema,
   languageSchema,
   minutesOfDay,
+  placePositionFields,
   userTextFieldSchema,
 } from './common.js';
 import {
@@ -103,9 +104,13 @@ export const routineSchema = z
   .refine((r) => minutesOfDay(r.start) + r.durationMin <= MINUTES_PER_DAY, {
     error: 'An outing must end before midnight; split it into two outings.',
   })
-  .refine((r) => r.timing.kind === 'fixed' || minutesOfDay(r.timing.earliest) <= minutesOfDay(r.timing.latest), {
-    error: 'The earliest start must not be after the latest start.',
-  })
+  .refine(
+    (r) =>
+      r.timing.kind === 'fixed' || minutesOfDay(r.timing.earliest) <= minutesOfDay(r.timing.latest),
+    {
+      error: 'The earliest start must not be after the latest start.',
+    },
+  )
   .refine((r) => new Set(r.personIds).size === r.personIds.length, {
     error: 'List each person once per outing.',
   });
@@ -153,9 +158,7 @@ export type Home = z.infer<typeof homeSchema>;
 export const placeSchema = z.strictObject({
   name: userTextFieldSchema(MAX_LABEL_CHARS),
   region: userTextFieldSchema(MAX_LABEL_CHARS).optional(),
-  countryCode: z.string().regex(/^[A-Z]{2}$/),
-  lat: z.number().min(-90).max(90),
-  lon: z.number().min(-180).max(180),
+  ...placePositionFields,
 });
 export type Place = z.infer<typeof placeSchema>;
 
@@ -194,9 +197,12 @@ export const householdSchema = z
     reading: readingSchema.optional(),
     language: languageSchema,
   })
-  .refine((h) => h.routines.every((r) => r.personIds.every((id) => h.people.some((p) => p.id === id))), {
-    error: 'Every routine must name people from the household.',
-  })
+  .refine(
+    (h) => h.routines.every((r) => r.personIds.every((id) => h.people.some((p) => p.id === id))),
+    {
+      error: 'Every routine must name people from the household.',
+    },
+  )
   // Plan items are keyed by person and routine id, so a repeated id would merge two outings.
   .refine(
     (h) =>

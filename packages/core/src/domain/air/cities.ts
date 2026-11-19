@@ -72,7 +72,9 @@ export function greatCircleKm(lat1: number, lon1: number, lat2: number, lon2: nu
   const dLon = (lon2 - lon1) * RADIANS_PER_DEGREE;
   const a =
     Math.sin(dLat / 2) ** 2 +
-    Math.cos(lat1 * RADIANS_PER_DEGREE) * Math.cos(lat2 * RADIANS_PER_DEGREE) * Math.sin(dLon / 2) ** 2;
+    Math.cos(lat1 * RADIANS_PER_DEGREE) *
+      Math.cos(lat2 * RADIANS_PER_DEGREE) *
+      Math.sin(dLon / 2) ** 2;
   return 2 * EARTH_RADIUS_KM * Math.asin(Math.sqrt(a));
 }
 

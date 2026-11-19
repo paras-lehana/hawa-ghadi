@@ -28,7 +28,7 @@ const METHOD = [
   ],
   [
     'Gemini reads and explains',
-    'Gemini turns your own words into the form for you to check, explains the plan and answers questions. It never makes a number: any number not in the plan is rejected, and a labelled offline helper answers when the model cannot.',
+    'Gemini turns your own words into the form for you to check, explains the plan and answers questions. It never makes a number: a figure that is not in the plan is rejected, and a labelled offline helper answers when the model cannot.',
   ],
 ] as const;
 

@@ -41,7 +41,11 @@ import { cleanestWindow } from './windows.js';
 /** Hourly PM2.5 above this (NAQI 200 on the PM2.5 scale) is when the purifier runs on high. */
 const RUN_ON_HIGH_PM25 = pm25ForAqi(MASK_AQI_STEPS[0]);
 /** A purifier performs worst when its field factor is lowest, so the scenarios pair opposite ends. */
-const PURIFIER_PICK: Readonly<Record<RangePick, RangePick>> = { low: 'high', mid: 'mid', high: 'low' };
+const PURIFIER_PICK: Readonly<Record<RangePick, RangePick>> = {
+  low: 'high',
+  mid: 'mid',
+  high: 'low',
+};
 const UG_PER_MG = 1000;
 
 /**
@@ -70,7 +74,8 @@ function sourceMgPerDay(home: Home, pick: RangePick): number {
 /** What a source of `mgPerDay` adds to the home's 24-hour PM2.5 with air exchange `a` (µg/m³), capped. */
 function addedPm25(home: Home, mgPerDay: number, exchange: number): number {
   const homeVolume = roomVolumeM3(home) * HOME_VOLUME_PER_BEDROOM;
-  const steady = (mgPerDay * UG_PER_MG) / HOURS_PER_DAY / homeVolume / (exchange + DEPOSITION_PER_H);
+  const steady =
+    (mgPerDay * UG_PER_MG) / HOURS_PER_DAY / homeVolume / (exchange + DEPOSITION_PER_H);
   return Math.min(SOURCE_ADD_CAP_UGM3, steady);
 }
 
@@ -167,7 +172,15 @@ export function buildIndoor({ home, hours, daysAqi, trace }: IndoorInput): Indoo
   const bedroom = (on: boolean): IndoorPlan['bedroomPm25With'] =>
     roundRange(
       rangeOf((pick) =>
-        meanNight(indoorSeries(outdoor, home, pick, outdoor.map(() => on)))),
+        meanNight(
+          indoorSeries(
+            outdoor,
+            home,
+            pick,
+            outdoor.map(() => on),
+          ),
+        ),
+      ),
       1,
     );
   const without = bedroom(false);
@@ -178,12 +191,19 @@ export function buildIndoor({ home, hours, daysAqi, trace }: IndoorInput): Indoo
     id: 'indoor',
     rule: `Overnight the bedroom is about ${roundTo(without.mid, 0)} µg/m³ without the purifier and ${roundTo(withPlan.mid, 0)} µg/m³ with it.`,
     inputs: [
-      { label: 'Air exchange, windows shut', value: `${seal.low} to ${seal.high} per hour (middle ${seal.mid})` },
+      {
+        label: 'Air exchange, windows shut',
+        value: `${seal.low} to ${seal.high} per hour (middle ${seal.mid})`,
+      },
       { label: 'Bedroom volume', value: `${roundTo(volume, 1)} m³` },
       { label: 'Purifier rated CADR', value: `${home.purifierCadrM3h} m³/h` },
-      { label: 'Share of rated CADR delivered', value: `${PURIFIER_FIELD_FACTOR.low} to ${PURIFIER_FIELD_FACTOR.high}` },
+      {
+        label: 'Share of rated CADR delivered',
+        value: `${PURIFIER_FIELD_FACTOR.low} to ${PURIFIER_FIELD_FACTOR.high}`,
+      },
     ],
-    formula: 'C_in = (P·a·C_out + S/V) / (a + k + CADR_eff/V), the cut capped at 80%, sources capped at 609 µg/m³',
+    formula:
+      'C_in = (P·a·C_out + S/V) / (a + k + CADR_eff/V), the cut capped at 80%, sources capped at 609 µg/m³',
     sourceIds: ['liao-2019', 'aham', 'vyas-2016', 'chen-2015', 'epic-delhi-homes'],
     grade: 'D',
   });
@@ -196,7 +216,12 @@ export function buildIndoor({ home, hours, daysAqi, trace }: IndoorInput): Indoo
     const id = trace.add({
       id: `habit-${habit}`,
       rule: `${profile.cutTitle}: this habit adds about ${roundTo(addsPm25.mid, 0)} µg/m³ to the home's 24-hour PM2.5.`,
-      inputs: [{ label: 'Released per day', value: `${profile.mgPerDay.low} to ${profile.mgPerDay.high} mg` }],
+      inputs: [
+        {
+          label: 'Released per day',
+          value: `${profile.mgPerDay.low} to ${profile.mgPerDay.high} mg`,
+        },
+      ],
       formula: 'added PM2.5 = M / (V × (a + k) × 24), capped at 609 µg/m³',
       sourceIds: profile.sourceIds,
       grade: 'D',

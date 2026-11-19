@@ -12,23 +12,16 @@
  * what was weighed, and the same table feeds the swap catalogue.
  */
 import { MODE_EMISSION } from '../domain/emissions/modes.js';
-import {
-  MASK_AQI_STEPS,
-  MASK_LEVELS,
-  SENSITIVE_BANDS,
-  UNMASKABLE_BANDS,
-  type MaskAdvice,
-} from '../domain/exposure/masks.js';
-import {
-  CANDIDATE_MODES,
-  CYCLE_AGE_BANDS,
-  MODE_MAX_KM,
-  ROUTINE_KIND_DEFAULTS,
-  TWO_WHEELER_EXCLUDED_BANDS,
-} from '../domain/exposure/routine-kinds.js';
+import { ROUTINE_KIND_DEFAULTS } from '../domain/exposure/routine-kinds.js';
 import { clockOf } from '../dates.js';
 import { roundTo } from '../format.js';
-import { MINUTES_PER_DAY, MINUTES_PER_HOUR, minutesOfDay, type PlanDay, type Range } from '../schemas/common.js';
+import {
+  MINUTES_PER_DAY,
+  MINUTES_PER_HOUR,
+  minutesOfDay,
+  type PlanDay,
+  type Range,
+} from '../schemas/common.js';
 import type { Person, Routine, TravelMode } from '../schemas/household.js';
 import { MIN_DURATION_MIN } from '../schemas/limits.js';
 import type { Decision, RoutineOption } from '../schemas/plan.js';
@@ -36,6 +29,7 @@ import { tripEmission, tripFareInr, travelMinutes, type TripEmission } from './e
 import { outingExposure } from './exposure.js';
 import type { PersonOuting } from './doses.js';
 import { roundRange, sumRanges } from '../range.js';
+import { feasibleModes, maskFor, startTimes } from './routine-options.js';
 import type { TraceLog } from './trace.js';
 import { dayOffsetHours, meanOver } from './windows.js';
 
@@ -43,8 +37,6 @@ import { dayOffsetHours, meanOver } from './windows.js';
 const MAX_EXTRA_MIN = 20;
 /** A saving below this share of the dose is within the forecast's own error: leave the outing alone. */
 const MIN_GAIN = 0.02;
-/** Candidate starts step by this many minutes. */
-const START_STEP_MIN = 30;
 const EPS = 1e-9;
 const PCT = 100;
 
@@ -81,52 +73,36 @@ export interface RoutineDayResult {
   readonly byMode: readonly Candidate[];
 }
 
-/** Whether one mode suits the distance, the people and the city. */
-function modeAllowed(mode: TravelMode, distanceKm: number, people: readonly Person[], metro: boolean): boolean {
-  if (distanceKm > (MODE_MAX_KM[mode] ?? Number.POSITIVE_INFINITY)) return false;
-  if (mode === 'metro') return metro;
-  if (mode === 'cycle') return people.every((p) => CYCLE_AGE_BANDS.includes(p.ageBand));
-  if (mode === 'two-wheeler') return people.every((p) => !TWO_WHEELER_EXCLUDED_BANDS.includes(p.ageBand));
-  return true;
-}
-
-/**
- * Modes the planner may use for an outing: only the current one when the family cannot change it,
- * it is not a trip, or it has no distance; otherwise every feasible mode.
- * @example
- * feasibleModes(routine, people, true); // ['on-foot', 'two-wheeler', 'bus', 'metro', …]
- */
-export function feasibleModes(routine: Routine, people: readonly Person[], metro: boolean): TravelMode[] {
-  const fixed = !routine.modeCanChange || routine.distanceKm <= 0 || !ROUTINE_KIND_DEFAULTS[routine.kind].trip;
-  if (fixed) return [routine.mode];
-  const allowed = CANDIDATE_MODES.filter((mode) => modeAllowed(mode, routine.distanceKm, people, metro));
-  return allowed.includes(routine.mode) ? allowed : [routine.mode, ...allowed];
-}
-
-/** Start minutes to try: the current one, plus every 30 minutes across a flexible window. */
-function startTimes(routine: Routine): number[] {
-  const current = minutesOfDay(routine.start);
-  if (routine.timing.kind === 'fixed') return [current];
-  const starts = new Set([current]);
-  for (let at = minutesOfDay(routine.timing.earliest); at <= minutesOfDay(routine.timing.latest); at += START_STEP_MIN) {
-    starts.add(at);
-  }
-  return [...starts].sort((a, b) => a - b);
-}
-
 /** Prices one start and mode, or undefined when it leaves the day or the forecast. */
-function evaluate(input: RoutineDayInput, startMin: number, mode: TravelMode): Candidate | undefined {
+function evaluate(
+  input: RoutineDayInput,
+  startMin: number,
+  mode: TravelMode,
+): Candidate | undefined {
   const { routine, people } = input;
-  const extra = mode === routine.mode ? 0 : Math.round(travelMinutes(mode, routine.distanceKm) - travelMinutes(routine.mode, routine.distanceKm));
+  const extra =
+    mode === routine.mode
+      ? 0
+      : Math.round(
+          travelMinutes(mode, routine.distanceKm) - travelMinutes(routine.mode, routine.distanceKm),
+        );
   const minutes = routine.durationMin + extra;
   if (minutes < MIN_DURATION_MIN || startMin + minutes > MINUTES_PER_DAY) return undefined;
-  const ambient = meanOver(input.pm, dayOffsetHours(input.day) * MINUTES_PER_HOUR + startMin, minutes);
+  const ambient = meanOver(
+    input.pm,
+    dayOffsetHours(input.day) * MINUTES_PER_HOUR + startMin,
+    minutes,
+  );
   if (ambient === undefined) return undefined;
   const profile = ROUTINE_KIND_DEFAULTS[routine.kind];
   const stayLevel = profile.trip ? null : profile.level;
   const shares = people.map((person) => ({
     personId: person.id,
-    outing: { startMin, minutes, exposure: outingExposure({ mode, minutes, stayLevel, ageBand: person.ageBand, ambient }) },
+    outing: {
+      startMin,
+      minutes,
+      exposure: outingExposure({ mode, minutes, stayLevel, ageBand: person.ageBand, ambient }),
+    },
   }));
   return {
     startMin,
@@ -160,18 +136,6 @@ function pickBest(candidates: readonly Candidate[], currentStart: number): Candi
   );
 }
 
-/** Mask advice for the people on an outing at the mean hourly AQI over it. */
-function maskFor(people: readonly Person[], aqiMean: number, mode: TravelMode): MaskAdvice {
-  const steps = MASK_AQI_STEPS.filter((limit) => aqiMean > limit).length;
-  const sensitive = people.some((p) => SENSITIVE_BANDS.includes(p.ageBand) || p.conditions.length > 0);
-  const advice = MASK_LEVELS[sensitive ? 'sensitive' : 'general'][steps] ?? 'avoid-outing';
-  const noRespirator = people.some((p) => UNMASKABLE_BANDS.includes(p.ageBand));
-  if (advice !== 'n95-recommended' && advice !== 'n95-strongly') return advice;
-  // A shut car with the AC on recirculation is the protection (NCDC); otherwise a child no respirator fits stays in.
-  if (mode === 'car-closed-ac') return 'none-needed';
-  return noRespirator ? 'avoid-outing' : advice;
-}
-
 function toOption(candidate: Candidate): RoutineOption {
   const { emission } = candidate;
   return {
@@ -192,7 +156,10 @@ function reasonOf(routine: Routine, current: Candidate, suggested: Candidate): s
   }
   const moved = suggested.startMin !== current.startMin;
   const changed = suggested.mode !== current.mode;
-  const how = [moved ? `moving to ${clockOf(suggested.startMin)}` : '', changed ? `going ${MODE_EMISSION[suggested.mode].label}` : '']
+  const how = [
+    moved ? `moving to ${clockOf(suggested.startMin)}` : '',
+    changed ? `going ${MODE_EMISSION[suggested.mode].label}` : '',
+  ]
     .filter((part) => part !== '')
     .join(' and ');
   const pct = Math.round(((current.dose.mid - suggested.dose.mid) / current.dose.mid) * PCT);
@@ -222,16 +189,30 @@ export function planRoutineDay(input: RoutineDayInput): RoutineDayResult | undef
   const worthIt = best !== undefined && best.dose.mid <= current.dose.mid * (1 - MIN_GAIN);
   const suggested = worthIt ? best : current;
   const byMode = [...new Set(all.map((c) => c.mode))]
-    .flatMap((mode) => pickBest(all.filter((c) => c.mode === mode), currentStart) ?? [])
+    .flatMap(
+      (mode) =>
+        pickBest(
+          all.filter((c) => c.mode === mode),
+          currentStart,
+        ) ?? [],
+    )
     .sort((a, b) => a.dose.mid - b.dose.mid);
-  const aqiMean = meanOver(input.aqi, dayOffsetHours(day) * MINUTES_PER_HOUR + suggested.startMin, suggested.minutes) ?? 0;
+  const aqiMean =
+    meanOver(
+      input.aqi,
+      dayOffsetHours(day) * MINUTES_PER_HOUR + suggested.startMin,
+      suggested.minutes,
+    ) ?? 0;
   const reason = reasonOf(routine, current, suggested);
   const id = trace.add({
     id: `d-${routine.id}-${day}`,
     rule: reason,
     inputs: [
       { label: 'Outing', value: routine.label },
-      { label: 'PM2.5 over the outing, now and suggested', value: `${roundTo(current.ambient, 0)} and ${roundTo(suggested.ambient, 0)} µg/m³ (calibrated)` },
+      {
+        label: 'PM2.5 over the outing, now and suggested',
+        value: `${roundTo(current.ambient, 0)} and ${roundTo(suggested.ambient, 0)} µg/m³ (calibrated)`,
+      },
       { label: 'Extra minutes', value: String(suggested.extraMinutes) },
       { label: 'Street PM2.5 added', value: `${roundTo(suggested.emission.pm25G.mid, 2)} g` },
       { label: 'People', value: String(people.length) },
@@ -241,7 +222,10 @@ export function planRoutineDay(input: RoutineDayInput): RoutineDayResult | undef
     grade: 'B',
   });
   const personDose = (candidate: Candidate, personId: string): Range =>
-    roundRange(candidate.people.find((p) => p.personId === personId)?.outing.exposure.dose ?? candidate.dose, 0);
+    roundRange(
+      candidate.people.find((p) => p.personId === personId)?.outing.exposure.dose ?? candidate.dose,
+      0,
+    );
   const decision: Decision = {
     routineId: routine.id,
     day,
@@ -252,7 +236,10 @@ export function planRoutineDay(input: RoutineDayInput): RoutineDayResult | undef
       currentUg: personDose(current, person.id),
       suggestedUg: personDose(suggested, person.id),
     })),
-    alternatives: byMode.filter((c) => c.mode !== suggested.mode).slice(0, 4).map(toOption),
+    alternatives: byMode
+      .filter((c) => c.mode !== suggested.mode)
+      .slice(0, 4)
+      .map(toOption),
     unchanged: suggested === current,
     mask: maskFor(people, aqiMean, suggested.mode),
     reason,
