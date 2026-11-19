@@ -5,6 +5,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { profilePrompt } from '../genai/index.js';
+import { quotedFieldSchema } from '../schemas/api.js';
 import { NONCE } from './genai-fixtures.js';
 
 describe('profilePrompt', () => {
@@ -29,5 +30,22 @@ describe('profilePrompt', () => {
     expect(prompt.system).toContain('"quotes"');
     expect(prompt.system).not.toMatch(/minItems|maxItems|additionalProperties/);
     expect(Object.keys(prompt.schema)).toContain('properties');
+  });
+
+  it('asks for a quote per person and per outing, with a worked example that is itself valid', () => {
+    expect(prompt.system).toContain('one entry per outing');
+    expect(prompt.system).toContain('one entry per person');
+    const found = /Example of the quotes list for "([^"]+)": (\[.*\])/.exec(prompt.system);
+    const [, sentence = '', json = '[]'] = found ?? [];
+    const quotes: unknown[] = JSON.parse(json);
+    const parsed = quotes.map((quote) => quotedFieldSchema.parse(quote));
+    expect(parsed.map((quote) => quote.field)).toEqual([
+      'place',
+      'person:Mummy',
+      'routine:Mummy walk',
+      'person:Me',
+      'routine:Work drive',
+    ]);
+    expect(parsed.every((quote) => sentence.includes(quote.quote))).toBe(true);
   });
 });
