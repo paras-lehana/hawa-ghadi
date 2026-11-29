@@ -12,9 +12,10 @@
  * what was weighed, and the same table feeds the swap catalogue.
  */
 import { MODE_EMISSION, TRIP_SOURCE_IDS } from '../domain/emissions/modes.js';
-import { PERCENT } from '../domain/units.js';
 import { ROUTINE_KIND_DEFAULTS } from '../domain/exposure/routine-kinds.js';
+import { PERCENT } from '../domain/units.js';
 import { roundTo } from '../format.js';
+import { roundRange, sumRanges } from '../range.js';
 import {
   clockOf,
   MINUTES_PER_DAY,
@@ -26,10 +27,9 @@ import {
 import type { Person, Routine, TravelMode } from '../schemas/household.js';
 import { MIN_DURATION_MIN } from '../schemas/limits.js';
 import type { Decision, RoutineOption } from '../schemas/plan.js';
+import type { PersonOuting } from './doses.js';
 import { tripEmission, tripFareInr, travelMinutes, type TripEmission } from './emissions.js';
 import { outingExposure } from './exposure.js';
-import type { PersonOuting } from './doses.js';
-import { roundRange, sumRanges } from '../range.js';
 import { feasibleModes, maskFor, startTimes } from './routine-options.js';
 import type { TraceLog } from './trace.js';
 import { dayOffsetHours, meanOver } from './windows.js';

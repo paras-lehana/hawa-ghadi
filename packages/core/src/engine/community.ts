@@ -11,8 +11,6 @@
  * engines did not compute. The totals say "more" when a switch emits more.
  */
 import { GRAP_STAGES } from '../domain/air/grap.js';
-import { TRACE_IDS } from './trace.js';
-import { AQI_CATEGORY_INFO } from '../domain/air/naqi.js';
 import { DISCLAIMER, GROUP_ACTIVITY_PROFILE, type GroupActivityProfile } from '../domain/copy.js';
 import { MODE_EMISSION } from '../domain/emissions/modes.js';
 import { roundRange, savingRange, scaleRange } from '../range.js';
@@ -21,7 +19,8 @@ import { MAX_NOTICE_LINES, MAX_TRACE_REFS } from '../schemas/limits.js';
 import type { AirWindow, AqiCategory, HouseholdPlan } from '../schemas/plan.js';
 import { tripEmission } from './emissions.js';
 import { lessOrMore } from './impact/words.js';
-import { cleanestWindow } from './windows.js';
+import { TRACE_IDS } from './trace.js';
+import { cleanestWindow, windowPhrase } from './windows.js';
 
 /** A household makes the trip twice a day (there and back) on five days a week: a school or office week. */
 const TRIPS_PER_DAY = 2;
@@ -42,8 +41,7 @@ const SLOT_ADVICE: Readonly<Record<AqiCategory, string>> = {
 };
 
 function slotLine(profile: GroupActivityProfile, day: string, window: AirWindow): string {
-  const { meanPm25, meanAqi, category, start, end } = window;
-  return `${profile.label}, ${day}: ${start} to ${end}, PM2.5 about ${meanPm25} µg/m³ (AQI estimate ${meanAqi}, ${AQI_CATEGORY_INFO[category].label.en.toLowerCase()}). ${SLOT_ADVICE[category]}`;
+  return `${profile.label}, ${day}: ${windowPhrase(window)}. ${SLOT_ADVICE[window.category]}`;
 }
 
 /**

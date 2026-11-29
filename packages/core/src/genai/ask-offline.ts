@@ -7,7 +7,7 @@
  * the user applies; nothing changes by itself. Health questions never reach this twin (they are
  * refused first by `classifyQuestion`). Boundary: pure; no model, no forecast fetch, no clock.
  */
-import { AQI_CATEGORY_INFO } from '../domain/air/naqi.js';
+import { categoryLabel } from '../domain/air/naqi.js';
 import { ROUTINE_WORDS } from '../domain/genai/hinglish.js';
 import type { AskReply } from '../schemas/api.js';
 import {
@@ -18,14 +18,27 @@ import {
   minutesOfDay,
 } from '../schemas/common.js';
 import type { Household, Routine } from '../schemas/household.js';
-import type { AqiCategory, HouseholdPlan } from '../schemas/plan.js';
+import type { Decision, HouseholdPlan, IndoorPlan } from '../schemas/plan.js';
 import { foldForMatch } from '../security/normalise.js';
 import { clockTimesIn, lookup, quoteKey } from './readers.js';
 
 type Values = Readonly<Record<string, string | number | undefined>>;
+/** Every sentence the twin can say; a mask or purifier sentence per value the plan can hold. */
+type TextKey =
+  | 'none'
+  | 'window'
+  | 'keep'
+  | 'better'
+  | 'move'
+  | 'compare'
+  | 'summary'
+  | 'air'
+  | 'why'
+  | 'night'
+  | `mask:${Decision['mask']}`
+  | `purifier:${IndoorPlan['purifierStatus']}`;
 
 interface Ask {
-  readonly folded: string;
   readonly question: string;
   readonly plan: HouseholdPlan;
   readonly household: Household;
@@ -40,8 +53,11 @@ const PURIFIER = /purifier|air cleaner|प्यूरीफायर/;
 const WHY = /\bwhy\b|\bky[uo]n?\b|क्यों/;
 const TOMORROW = /tomorrow|\bkal\b|कल/;
 
+/** At most this many outings are listed in a mask answer, so the reply stays short. */
+const MAX_MASK_LINES = 3;
+
 /** Sentences by language; `{name}` is filled from the plan's own values. */
-const TEXT: Readonly<Record<Language, Readonly<Record<string, string>>>> = {
+const TEXT: Readonly<Record<Language, Readonly<Record<TextKey, string>>>> = {
   en: {
     none: 'There is no forecast for {day}.',
     window:
@@ -88,21 +104,18 @@ const TEXT: Readonly<Record<Language, Readonly<Record<string, string>>>> = {
 const DAY_HI: Readonly<Record<PlanDay, string>> = { today: 'आज', tomorrow: 'कल' };
 
 /** Fills a sentence template; the day word follows the language. */
-function tell(ask: Ask, key: string, values: Values = {}): string {
+function tell(ask: Ask, key: TextKey, values: Values = {}): string {
   const day = ask.language === 'hi' ? DAY_HI[ask.day] : ask.day;
   const all: Values = { day, ...values };
-  return (TEXT[ask.language][key] ?? '').replace(/\{(\w+)\}/g, (_hole, name: string) =>
+  return TEXT[ask.language][key].replace(/\{(\w+)\}/g, (_hole, name: string) =>
     String(all[name] ?? ''),
   );
 }
 
-const categoryOf = (ask: Ask, category: AqiCategory): string =>
-  AQI_CATEGORY_INFO[category].label[ask.language].toLowerCase();
-
 function bestWindow(ask: Ask): string {
   const w = ask.plan.cleanest.find((entry) => entry.day === ask.day);
   if (w === undefined) return tell(ask, 'none');
-  const category = categoryOf(ask, w.category);
+  const category = categoryLabel(w.category, ask.language);
   return tell(ask, 'window', {
     start: w.start,
     end: w.end,
@@ -114,7 +127,7 @@ function bestWindow(ask: Ask): string {
 
 const hourPm25 = (ask: Ask, clock: string): number | undefined =>
   ask.plan.hours.find(
-    (h) => h.day === 'today' && h.hour === Math.floor(minutesOfDay(clock) / MINUTES_PER_HOUR),
+    (h) => h.day === ask.day && h.hour === Math.floor(minutesOfDay(clock) / MINUTES_PER_HOUR),
   )?.pm25;
 
 /** "Move the walk to 3 pm": a proposal when the outing and a different, valid start are named. */
@@ -152,12 +165,15 @@ function maskReply(ask: Ask): string {
   const air =
     summary === undefined
       ? ''
-      : tell(ask, 'air', { category: categoryOf(ask, summary.category), aqi: summary.aqi });
+      : tell(ask, 'air', {
+          category: categoryLabel(summary.category, ask.language),
+          aqi: summary.aqi,
+        });
   const lines = ask.plan.decisions
     .filter(
       (d) => d.day === ask.day && (ask.routine === undefined || d.routineId === ask.routine.id),
     )
-    .slice(0, 3)
+    .slice(0, MAX_MASK_LINES)
     .map((d) => {
       const label = ask.household.routines.find((r) => r.id === d.routineId)?.label ?? d.routineId;
       return tell(ask, `mask:${d.mask}`, { label });
@@ -197,7 +213,6 @@ export function askOffline(question: string, plan: HouseholdPlan, household: Hou
   const key = quoteKey(question);
   const kind = lookup(ROUTINE_WORDS, folded);
   const ask: Ask = {
-    folded,
     question,
     plan,
     household,

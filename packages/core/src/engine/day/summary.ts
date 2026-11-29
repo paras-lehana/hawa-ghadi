@@ -7,9 +7,9 @@
  * runs on high, what the implied GRAP stage restricts. Boundary: pure; most important action first,
  * at most six, and every number printed here is the number the screen prints.
  */
+import { categoryLabel } from '../../domain/air/naqi.js';
 import { AIRING_MINUTES, NCDC_AIRING_HOURS } from '../../domain/exposure/indoor-model.js';
 import { MASK_AQI_STEPS } from '../../domain/exposure/masks.js';
-import { AQI_CATEGORY_INFO } from '../../domain/air/naqi.js';
 import { clipText } from '../../format.js';
 import type { Pollutant } from '../../schemas/air.js';
 import { clockOf, MINUTES_PER_HOUR, type PlanDay } from '../../schemas/common.js';
@@ -71,7 +71,7 @@ export function daySummary(input: DaySummaryInput): DaySummary {
   const poor = AQI_CATEGORIES.indexOf(day.category) >= POOR_FROM;
   const best =
     cleanest === undefined ? '' : ` Best two hours outside: ${cleanest.start} to ${cleanest.end}.`;
-  const headline = `${DAY_WORD[day.day]}: ${AQI_CATEGORY_INFO[day.category].label.en.toLowerCase()} air. AQI estimate ${day.aqi} (mainly ${POLLUTANT_LABEL[day.dominant]}), 24-hour mean PM2.5 ${day.meanPm25} µg/m³.${best}`;
+  const headline = `${DAY_WORD[day.day]}: ${categoryLabel(day.category)} air. AQI estimate ${day.aqi} (mainly ${POLLUTANT_LABEL[day.dominant]}), 24-hour mean PM2.5 ${day.meanPm25} µg/m³.${best}`;
   const stay = labelsWith(input, ['avoid-outing']);
   const masks = labelsWith(input, ['n95-recommended', 'n95-strongly']);
   const slot = poor

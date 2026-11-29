@@ -11,14 +11,14 @@
 import { CIGARETTE_UGM3 } from '../domain/exposure/inhalation.js';
 import { PERCENT } from '../domain/units.js';
 import { roundTo } from '../format.js';
+import { rangeOf, roundRange, type RangePick } from '../range.js';
 import { HOURS_PER_DAY, MINUTES_PER_HOUR, type PlanDay, type Range } from '../schemas/common.js';
 import type { AgeBand, Person } from '../schemas/household.js';
 import type { DoseLine } from '../schemas/plan.js';
 import { backgroundRate, breathingRate, type Exposure } from './exposure.js';
 import { isNightHour, type IndoorByPick } from './indoor.js';
-import { dayOffsetHours } from './windows.js';
-import { rangeOf, roundRange, type RangePick } from '../range.js';
 import type { TraceLog } from './trace.js';
+import { dayOffsetHours } from './windows.js';
 
 /** One outing of one person on one day. */
 export interface PersonOuting {

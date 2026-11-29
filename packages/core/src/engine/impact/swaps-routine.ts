@@ -11,9 +11,9 @@
  */
 import { MODE_EMISSION, TRIP_SOURCE_IDS } from '../../domain/emissions/modes.js';
 import { ROUTINE_KIND_DEFAULTS } from '../../domain/exposure/routine-kinds.js';
-import { clockOf } from '../../schemas/common.js';
 import { clipText, formatInr, roundTo } from '../../format.js';
 import { roundRange, savingRange, scaleRange, sumRanges } from '../../range.js';
+import { clockOf } from '../../schemas/common.js';
 import type { Range } from '../../schemas/common.js';
 import type { Routine, TravelMode } from '../../schemas/household.js';
 import { MAX_LABEL_CHARS, MAX_LINE_CHARS } from '../../schemas/limits.js';

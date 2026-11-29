@@ -11,8 +11,8 @@
  */
 import { addDaysIso, hourStamp } from '../../dates.js';
 import { roundTo } from '../../format.js';
-import { HOURS_PER_DAY } from '../../schemas/common.js';
 import type { AirSeries } from '../../schemas/air.js';
+import { HOURS_PER_DAY } from '../../schemas/common.js';
 import { regionOf, type Region } from './cities.js';
 
 /** Relative winter PM2.5 by local hour 00-23 before normalising to a mean of 1. */

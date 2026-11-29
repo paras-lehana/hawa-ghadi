@@ -10,8 +10,8 @@
  * forbid health advice.
  */
 import { EMERGENCY_NUMBER } from '../domain/copy.js';
-import type { Language } from '../schemas/common.js';
 import type { AskReply } from '../schemas/api.js';
+import type { Language } from '../schemas/common.js';
 import { foldForMatch } from '../security/normalise.js';
 
 type RefusalKind = 'emergency' | 'medicine' | 'diagnosis';

@@ -14,9 +14,9 @@ import {
   ROAD_DUST_G_PER_VKM,
 } from '../domain/emissions/modes.js';
 import { G_PER_KG } from '../domain/units.js';
+import { rangeOf, type RangePick } from '../range.js';
 import { MINUTES_PER_HOUR, type Range } from '../schemas/common.js';
 import type { TravelMode } from '../schemas/household.js';
-import { rangeOf, type RangePick } from '../range.js';
 
 export interface TripEmission {
   /** PM2.5 added to the street (g), exhaust plus road dust and wear. */

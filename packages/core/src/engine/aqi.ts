@@ -12,8 +12,8 @@
 import { BULLETIN_HOUR, CO_AVERAGE_HOURS, MIN_AVERAGE_HOURS } from '../domain/air/calibration.js';
 import { NAQI_INDEX_UPPER, NAQI_UPPER } from '../domain/air/naqi.js';
 import { MG_PER_UG } from '../domain/units.js';
-import { HOURS_PER_DAY } from '../schemas/common.js';
 import { POLLUTANTS, type Pollutant } from '../schemas/air.js';
+import { HOURS_PER_DAY } from '../schemas/common.js';
 import { MAX_AQI } from '../schemas/limits.js';
 import { AQI_CATEGORIES, type AqiCategory } from '../schemas/plan.js';
 import type { SeriesHour } from './series.js';

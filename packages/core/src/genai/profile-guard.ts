@@ -8,6 +8,7 @@
  * presses Apply. Quote fields are named `place`, `person:<label>`, `routine:<label>`,
  * `home.cooking`, `home.windowSeal`, `home.purifier`, `home.budget` and `home.habits`.
  */
+import { ROUTINE_KIND_DEFAULTS } from '../domain/exposure/routine-kinds.js';
 import {
   CONDITION_WORDS,
   FLEXIBLE_WORDS,
@@ -18,13 +19,12 @@ import {
   PURIFIER_WORD,
   SEAL_WORDS,
 } from '../domain/genai/hinglish.js';
-import { ROUTINE_KIND_DEFAULTS } from '../domain/exposure/routine-kinds.js';
 import { clipText } from '../format.js';
+import { withoutUndefined } from '../objects.js';
 import type { HomeDraft, ProfileDraft, ProfileQuote } from '../schemas/api.js';
 import { MINUTES_PER_DAY, minutesOfDay } from '../schemas/common.js';
 import { MAX_LINE_CHARS, MIN_DURATION_MIN } from '../schemas/limits.js';
 import { foldForMatch } from '../security/normalise.js';
-import { withoutUndefined } from '../objects.js';
 import {
   ageBandIn,
   budgetIn,

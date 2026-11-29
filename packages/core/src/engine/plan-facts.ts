@@ -9,17 +9,18 @@
  * indoor plan, GRAP, safety notes, the top three swaps and the weekly ledger. Boundary: pure; a
  * type lives in facts.ts, the words here.
  */
-import { AQI_CATEGORY_INFO } from '../domain/air/naqi.js';
-import { HABIT_PROFILE } from '../domain/home/habits.js';
+import { categoryLabel } from '../domain/air/naqi.js';
 import { MODE_EMISSION } from '../domain/emissions/modes.js';
 import type { MaskAdvice } from '../domain/exposure/masks.js';
+import { HABIT_PROFILE } from '../domain/home/habits.js';
 import { savingRange } from '../range.js';
 import { clockOf, MINUTES_PER_HOUR, type PlanDay, type Range } from '../schemas/common.js';
-import type { AirWindow, AqiCategory, Decision, HouseholdPlan, Swap } from '../schemas/plan.js';
+import type { AirWindow, Decision, HouseholdPlan, Swap } from '../schemas/plan.js';
 import { DAY_WORD, POLLUTANT_LABEL } from './day/summary.js';
 import type { PlanFacts } from './facts.js';
 import { orderSwaps } from './impact/rank.js';
 import { lessOrMore } from './impact/words.js';
+import { windowPhrase } from './windows.js';
 
 /** The swaps the model sees: the same top three the Swaps tab starts with. */
 const TOP_SWAPS = 3;
@@ -31,13 +32,11 @@ const MASK_TEXT: Readonly<Record<MaskAdvice, string>> = {
   'avoid-outing': 'avoid the outing',
 };
 
-const categoryWord = (category: AqiCategory): string =>
-  AQI_CATEGORY_INFO[category].label.en.toLowerCase();
 const spread = (range: Range, unit: string): string =>
   `${range.mid} ${unit} (range ${range.low} to ${range.high})`;
 
 function windowLine(kind: string, window: AirWindow): string {
-  return `${kind} window on ${window.day}: ${window.start} to ${window.end}, PM2.5 about ${window.meanPm25} µg/m³ (AQI estimate ${window.meanAqi}, ${categoryWord(window.category)}).`;
+  return `${kind} window on ${window.day}: ${windowPhrase(window)}.`;
 }
 
 function decisionLine(decision: Decision): string {
@@ -93,7 +92,7 @@ export function planFacts(plan: HouseholdPlan, day: PlanDay): PlanFacts {
   const lines = [
     summary.headline,
     ...summary.actions,
-    `AQI estimate on ${day}: ${summary.aqi} (${categoryWord(summary.category)}), mainly ${POLLUTANT_LABEL[summary.dominant]}, from a 24-hour mean PM2.5 of ${summary.meanPm25} µg/m³ for the 24 hours ending 16:00.`,
+    `AQI estimate on ${day}: ${summary.aqi} (${categoryLabel(summary.category)}), mainly ${POLLUTANT_LABEL[summary.dominant]}, from a 24-hour mean PM2.5 of ${summary.meanPm25} µg/m³ for the 24 hours ending 16:00.`,
     `Hourly PM2.5 in µg/m³ on ${day} with the hourly AQI estimate: ${hourly}.`,
     ...plan.cleanest
       .filter((window) => window.day === day)

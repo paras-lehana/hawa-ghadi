@@ -20,9 +20,9 @@ import {
   HEAVY_SMOG_UGM3,
   MODE_EXPOSURE,
 } from '../domain/exposure/microenvironments.js';
+import { rangeOf, type RangePick } from '../range.js';
 import { HOURS_PER_DAY, MINUTES_PER_HOUR, type Range } from '../schemas/common.js';
 import type { AgeBand, TravelMode } from '../schemas/household.js';
-import { rangeOf, type RangePick } from '../range.js';
 
 export interface OutingInput {
   readonly mode: TravelMode;

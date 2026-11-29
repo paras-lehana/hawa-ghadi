@@ -5,8 +5,8 @@
  * model call with a fresh prompt nonce, run core's guard on the reply and fall back to the
  * labelled offline twin. Boundary: orchestration only; prompts, guards and twins live in core.
  */
-import { createHash, randomBytes } from 'node:crypto';
 import type { Provenance } from '@hawa-ghadi/core';
+import { createHash, randomBytes } from 'node:crypto';
 import type { z } from 'zod';
 import type { Logger } from '../logger.js';
 import { MINUTE_MS } from '../time.js';

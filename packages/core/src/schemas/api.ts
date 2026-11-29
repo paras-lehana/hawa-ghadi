@@ -5,6 +5,7 @@
  * client and the AI-output check. Boundary: shapes only; routes and services live in apps/server.
  */
 import { z } from 'zod';
+import { airSeriesSchema } from './air.js';
 import {
   hhmmSchema,
   idSchema,
@@ -14,7 +15,6 @@ import {
   planDaySchema,
   userTextFieldSchema,
 } from './common.js';
-import { airSeriesSchema } from './air.js';
 import {
   AGE_BANDS,
   BUDGETS,

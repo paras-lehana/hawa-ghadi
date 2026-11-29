@@ -9,6 +9,7 @@
  * convention (grade D); the index is capped at 500 either way.
  */
 import type { Pollutant } from '../../schemas/air.js';
+import type { Language } from '../../schemas/common.js';
 import type { AqiCategory } from '../../schemas/plan.js';
 
 /** Index at the top of each band: Good, Satisfactory, Moderate, Poor, Very Poor, Severe. */
@@ -77,3 +78,12 @@ export const AQI_CATEGORY_INFO: Readonly<Record<AqiCategory, AqiCategoryInfo>> =
     },
   },
 };
+
+/**
+ * A category's label as it reads inside a sentence, in the plan's language.
+ * @example
+ * categoryLabel('very-poor'); // 'very poor'
+ */
+export function categoryLabel(category: AqiCategory, language: Language = 'en'): string {
+  return AQI_CATEGORY_INFO[category].label[language].toLowerCase();
+}

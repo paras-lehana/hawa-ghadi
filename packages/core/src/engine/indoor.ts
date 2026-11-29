@@ -25,16 +25,16 @@ import {
   SLEEP_FROM_HOUR,
   SLEEP_TO_HOUR,
 } from '../domain/exposure/indoor-model.js';
-import { PERCENT, UG_PER_MG } from '../domain/units.js';
 import { MASK_AQI_STEPS } from '../domain/exposure/masks.js';
 import { COOKING_FUEL_PROFILE, SOURCE_ADD_CAP_UGM3 } from '../domain/home/fuels.js';
 import { HABIT_PROFILE } from '../domain/home/habits.js';
+import { PERCENT, UG_PER_MG } from '../domain/units.js';
 import { roundTo } from '../format.js';
+import { rangeOf, roundRange, type RangePick } from '../range.js';
 import { clockOf, HOURS_PER_DAY, MINUTES_PER_HOUR, PLAN_DAYS } from '../schemas/common.js';
 import type { Home } from '../schemas/household.js';
 import type { AirWindow, HourAir, IndoorPlan } from '../schemas/plan.js';
 import { pm25ForAqi } from './aqi.js';
-import { rangeOf, roundRange, type RangePick } from '../range.js';
 import { TRACE_IDS, type TraceLog } from './trace.js';
 import { cleanestWindow } from './windows.js';
 

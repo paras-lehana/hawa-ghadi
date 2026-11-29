@@ -7,10 +7,10 @@
  * Boundary: pure; rejects a series that does not reach today or has fewer than 24 usable PM2.5
  * hours, because a plan built on less would be a guess dressed as a forecast.
  */
-import { HOURS_PER_DAY } from '../schemas/common.js';
 import { appError, type AppError } from '../errors.js';
 import { err, ok, type Result } from '../result.js';
 import type { AirHour, AirSeries } from '../schemas/air.js';
+import { HOURS_PER_DAY } from '../schemas/common.js';
 import { PLAN_HOURS } from '../schemas/limits.js';
 
 /** Gaps up to this many hours are interpolated; longer ones take the nearest value (the model's own steps are hourly). */

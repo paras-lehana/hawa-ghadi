@@ -7,8 +7,8 @@
  * is capped at MAX_LINK_CHARS by trimming the free text, never by cutting an escape sequence.
  * Boundary: URL construction only; no network, no keys, and only the text the user chose to share.
  */
-import { hhmmSchema, isoDateSchema } from '../schemas/common.js';
 import { addDaysIso } from '../dates.js';
+import { hhmmSchema, isoDateSchema } from '../schemas/common.js';
 
 const CALENDAR_BASE = 'https://calendar.google.com/calendar/render';
 const MAPS_SEARCH_BASE = 'https://www.google.com/maps/search/';

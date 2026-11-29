@@ -7,22 +7,23 @@
  * with a "Why this?" trace entry behind every decision. Boundary: pure; "today" is passed in, no
  * clock, no I/O, no randomness; the model never touches a number here.
  */
-import { appError, type AppError } from '../errors.js';
 import {
   CAL_HALF_LIFE_HOURS,
   CAL_HOLD_HOURS,
   CAL_RATIO_MAX,
   CAL_RATIO_MIN,
 } from '../domain/air/calibration.js';
-import { clipText } from '../format.js';
-import { DISCLAIMER } from '../domain/copy.js';
 import { hasMetroNear, isInsideIndia } from '../domain/air/cities.js';
+import { DISCLAIMER } from '../domain/copy.js';
+import { appError, type AppError } from '../errors.js';
+import { clipText } from '../format.js';
 import { err, ok, type Result } from '../result.js';
 import type { AirSeries } from '../schemas/air.js';
 import type { PlanDay } from '../schemas/common.js';
 import type { Household, Reading } from '../schemas/household.js';
 import { MAX_LINE_CHARS } from '../schemas/limits.js';
 import type { HouseholdPlan, Swap } from '../schemas/plan.js';
+import { categoryOf } from './aqi.js';
 import { calibrate, type Calibrated } from './calibrate.js';
 import { dayAqis, plannedDays, toHourAir } from './day/hours.js';
 import { sensitiveNotes } from './day/sensitive.js';
@@ -34,7 +35,6 @@ import { orderSwaps } from './impact/rank.js';
 import { homeSwaps } from './impact/swaps-home.js';
 import { routineSwaps } from './impact/swaps-routine.js';
 import { buildIndoor, indoorByPick } from './indoor.js';
-import { categoryOf } from './aqi.js';
 import { planRoutineDay, type RoutineDayResult } from './routine.js';
 import { toPlanHours } from './series.js';
 import { createTrace, TRACE_IDS, type TraceLog } from './trace.js';

@@ -20,6 +20,7 @@ import type { HomeDraft, ProfileDraft, ProfileQuote } from '../schemas/api.js';
 import type { AgeBand, Condition, IndoorHabit, RoutineKind } from '../schemas/household.js';
 import { MAX_PEOPLE, MAX_ROUTINES, MAX_ROUTINE_PEOPLE } from '../schemas/limits.js';
 import { foldForMatch } from '../security/normalise.js';
+import { capitalise, placeIn, quoteOf, readHome } from './profile-offline-home.js';
 import {
   ageBandIn,
   clockTimesIn,
@@ -30,7 +31,6 @@ import {
   lookup,
   lookupAll,
 } from './readers.js';
-import { capitalise, placeIn, quoteOf, readHome } from './profile-offline-home.js';
 
 const KIN_GLOBAL = KIN_WORDS.map((entry) => ({
   ...entry,

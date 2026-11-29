@@ -21,8 +21,8 @@ import {
   neededCadrM3h,
   roomVolumeM3,
 } from '../exposure/indoor-model.js';
-import { COOKING_FUEL_PROFILE, GRID_CO2_KG_PER_KWH } from './fuels.js';
 import { G_PER_MG, W_PER_KW } from '../units.js';
+import { COOKING_FUEL_PROFILE, GRID_CO2_KG_PER_KWH } from './fuels.js';
 import { HABIT_PROFILE } from './habits.js';
 
 /** What a swap saves per day: street PM2.5 (g) and CO2 (kg), positive = less than now; running cost saved in ₹ (negative = costs more). */

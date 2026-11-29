@@ -6,6 +6,8 @@
  * and a length in minutes, each hour's value holding for its whole hour. Boundary: pure; ties go
  * to the earliest start; a window that runs past the data is not a candidate.
  */
+import { categoryLabel } from '../domain/air/naqi.js';
+import { roundTo } from '../format.js';
 import {
   clockOf,
   HOURS_PER_DAY,
@@ -13,7 +15,6 @@ import {
   MINUTES_PER_HOUR,
   type PlanDay,
 } from '../schemas/common.js';
-import { roundTo } from '../format.js';
 import type { AirWindow, HourAir } from '../schemas/plan.js';
 import { categoryOf } from './aqi.js';
 
@@ -124,4 +125,13 @@ export function worstWindow(
   span: WindowSpan,
 ): AirWindow | undefined {
   return extremeWindow(hours, day, span, false);
+}
+
+/**
+ * A window as one phrase: when it runs and how clean it is, for the facts and the notices.
+ * @example
+ * windowPhrase(window); // '14:00 to 16:00, PM2.5 about 48.2 µg/m³ (AQI estimate 80, satisfactory)'
+ */
+export function windowPhrase(window: AirWindow): string {
+  return `${window.start} to ${window.end}, PM2.5 about ${window.meanPm25} µg/m³ (AQI estimate ${window.meanAqi}, ${categoryLabel(window.category)})`;
 }
