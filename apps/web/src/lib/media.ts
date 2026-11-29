@@ -14,18 +14,29 @@ export interface DemoMedia {
   readonly captions: string;
 }
 
+/**
+ * Which cut of the media this build plays. Cloudflare keeps /media files for a day, so a new cut gets
+ * a new edition and its addresses change with it; the server ignores the query.
+ */
+const MEDIA_EDITION = '2';
+
+/** A media file's address for the current edition. */
+function mediaPath(file: string): string {
+  return `/media/${file}?v=${MEDIA_EDITION}`;
+}
+
 /** The two-minute launch video, 16:9. */
 export const DEMO_VIDEO: DemoMedia = {
-  video: '/media/hawa-ghadi-demo.mp4',
-  poster: '/media/hawa-ghadi-demo.jpg',
-  captions: '/media/hawa-ghadi-demo.vtt',
+  video: mediaPath('hawa-ghadi-demo.mp4'),
+  poster: mediaPath('hawa-ghadi-demo.jpg'),
+  captions: mediaPath('hawa-ghadi-demo.vtt'),
 };
 
 /** The 30-second Instagram reel, 9:16. */
 export const REEL_VIDEO: DemoMedia = {
-  video: '/media/hawa-ghadi-reel.mp4',
-  poster: '/media/hawa-ghadi-reel.jpg',
-  captions: '/media/hawa-ghadi-reel.vtt',
+  video: mediaPath('hawa-ghadi-reel.mp4'),
+  poster: mediaPath('hawa-ghadi-reel.jpg'),
+  captions: mediaPath('hawa-ghadi-reel.vtt'),
 };
 
 /** The reel's Instagram caption, exactly as it is posted (paragraphs apart by one blank line). */
