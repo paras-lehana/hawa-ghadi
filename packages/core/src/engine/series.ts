@@ -1,15 +1,11 @@
 /**
- * The 48 planning hours: today and tomorrow from local midnight, gaps filled.
- *
- * Responsibility: take the server's hourly series (which may start yesterday for the 24-hour
- * averages) and return the hours the engines plan on, with `null` gaps filled by linear
- * interpolation when short and by the nearest value when long, and the day before as `lead`.
- * Boundary: pure; rejects a series that does not reach today or has fewer than 24 usable PM2.5
- * hours, because a plan built on less would be a guess dressed as a forecast.
+ * The 48 planning hours: today and tomorrow from local midnight, with yesterday as `lead` and every
+ * gap filled. A series that does not reach today, or has fewer than 24 usable PM2.5 hours, is
+ * refused: a plan built on less would be a guess dressed as a forecast.
  */
 import { appError, type AppError } from '../errors.js';
 import { err, ok, type Result } from '../result.js';
-import type { AirHour, AirSeries } from '../schemas/air.js';
+import { type AirHour, type AirSeries, POLLUTANTS, type Pollutant } from '../schemas/air.js';
 import { HOURS_PER_DAY } from '../schemas/common.js';
 import { PLAN_HOURS } from '../schemas/limits.js';
 
@@ -66,7 +62,7 @@ function fillGaps(values: Column): (number | null)[] {
 }
 
 /** The hours of one pollutant as a column. */
-function column(hours: readonly AirHour[], key: Exclude<keyof AirHour, 't'>): Column {
+function column(hours: readonly AirHour[], key: Pollutant): Column {
   return hours.map((hour) => hour[key]);
 }
 
@@ -90,19 +86,17 @@ export function toPlanHours(air: AirSeries, today: string): Result<PlanSeries, A
   if (usable < MIN_USABLE_HOURS) {
     return err(appError('VALIDATION_FAILED', undefined, `only ${usable} usable PM2.5 hours`));
   }
-  // One fill pass per pollutant column over the whole slice, so the lead hours
-  // interpolate across midnight and every engine reads plain numbers afterwards.
-  const [pm25, pm10, no2, o3, co, so2] = (['pm25', 'pm10', 'no2', 'o3', 'co', 'so2'] as const).map(
-    (key) => fillGaps(column(slice, key)),
-  );
+  // One fill pass per pollutant over the whole slice, so the lead hours interpolate across midnight.
+  const filled = new Map(POLLUTANTS.map((key) => [key, fillGaps(column(slice, key))] as const));
+  const at = (key: Pollutant, index: number): number | null => filled.get(key)?.[index] ?? null;
   const hours = slice.map((hour, i): SeriesHour => ({
     t: hour.t,
-    pm25: pm25?.[i] ?? 0,
-    pm10: pm10?.[i] ?? null,
-    no2: no2?.[i] ?? null,
-    o3: o3?.[i] ?? null,
-    co: co?.[i] ?? null,
-    so2: so2?.[i] ?? null,
+    pm25: at('pm25', i) ?? 0,
+    pm10: at('pm10', i),
+    no2: at('no2', i),
+    o3: at('o3', i),
+    co: at('co', i),
+    so2: at('so2', i),
   }));
   return ok({ lead: hours.slice(0, start - from), hours: hours.slice(start - from) });
 }

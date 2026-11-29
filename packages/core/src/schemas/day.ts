@@ -1,10 +1,6 @@
 /**
  * The air of a planned day: AQI categories, an hour, a window of hours and the day's headline.
- *
- * Responsibility: the contract for what the engine says about the air itself (hourly values
- * after calibration, the cleanest and worst stretches, the day summary the explainer is grounded
- * in). Boundary: shape only; `plan.ts` re-exports these and joins them with the decisions,
- * ledgers and indoor plan.
+ * `plan.ts` re-exports these shapes and joins them with the decisions, ledgers and indoor plan.
  */
 import { z } from 'zod';
 import {
@@ -15,7 +11,7 @@ import {
   traceIdsSchema,
 } from './common.js';
 import { POLLUTANTS } from './air.js';
-import { MAX_AQI } from './limits.js';
+import { MAX_AQI, MAX_DAY_ACTIONS } from './limits.js';
 
 /** CPCB's six AQI categories. */
 export const AQI_CATEGORIES = [
@@ -67,7 +63,7 @@ export const daySummarySchema = z.strictObject({
   meanPm25: z.number().min(0),
   headline: lineSchema,
   /** Most important first: windows closed, when to air, who stays in, masks, what the stage restricts. */
-  actions: z.array(lineSchema).max(6),
+  actions: z.array(lineSchema).max(MAX_DAY_ACTIONS),
   traceIds: traceIdsSchema,
 });
 export type DaySummary = z.infer<typeof daySummarySchema>;

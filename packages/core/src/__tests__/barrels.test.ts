@@ -59,7 +59,7 @@ describe('barrels', () => {
     expect(Object.keys(barrel).filter((key) => !(key in root))).toEqual([]);
   });
 
-  it('carries the server-only helpers at the root and keeps GenAI helpers internal', () => {
+  it('carries the root-only helpers at the root and keeps GenAI helpers internal', () => {
     for (const name of words(
       'ok err appError redactPii sanitizeUserText foldForMatch GOOGLE_SERVICES formatInr',
     )) {

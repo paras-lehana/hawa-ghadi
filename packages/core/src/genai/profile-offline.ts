@@ -18,7 +18,13 @@ import {
 import { withoutUndefined } from '../objects.js';
 import type { HomeDraft, ProfileDraft, ProfileQuote } from '../schemas/api.js';
 import type { AgeBand, Condition, IndoorHabit, RoutineKind } from '../schemas/household.js';
-import { MAX_PEOPLE, MAX_ROUTINES, MAX_ROUTINE_PEOPLE } from '../schemas/limits.js';
+import {
+  MAX_MISSING,
+  MAX_PEOPLE,
+  MAX_PROFILE_QUOTES,
+  MAX_ROUTINES,
+  MAX_ROUTINE_PEOPLE,
+} from '../schemas/limits.js';
 import { foldForMatch } from '../security/normalise.js';
 import { capitalise, placeIn, quoteOf, readHome } from './profile-offline-home.js';
 import {
@@ -38,8 +44,6 @@ const KIN_GLOBAL = KIN_WORDS.map((entry) => ({
 }));
 /** The age the form asks about: a child named without one is read as school age. */
 const CHILD_DEFAULT: AgeBand = '6-10';
-const MAX_QUOTES = 40;
-const MAX_ASKED = 8;
 
 interface PersonNote {
   readonly label: string;
@@ -191,7 +195,7 @@ export function readProfileOffline(text: string): ProfileDraft {
       ...routine,
       peopleLabels: routine.peopleLabels.slice(0, MAX_ROUTINE_PEOPLE),
     })),
-    quotes: notes.quotes.slice(0, MAX_QUOTES),
-    missing: [...new Set(notes.asked)].slice(0, MAX_ASKED),
+    quotes: notes.quotes.slice(0, MAX_PROFILE_QUOTES),
+    missing: [...new Set(notes.asked)].slice(0, MAX_MISSING),
   };
 }

@@ -23,7 +23,7 @@ import { clipText } from '../format.js';
 import { withoutUndefined } from '../objects.js';
 import type { HomeDraft, ProfileDraft, ProfileQuote } from '../schemas/api.js';
 import { MINUTES_PER_DAY, minutesOfDay } from '../schemas/common.js';
-import { MAX_LINE_CHARS, MIN_DURATION_MIN } from '../schemas/limits.js';
+import { MAX_LINE_CHARS, MAX_MISSING, MIN_DURATION_MIN } from '../schemas/limits.js';
 import { foldForMatch } from '../security/normalise.js';
 import {
   ageBandIn,
@@ -42,7 +42,6 @@ type RoutineDraft = ProfileDraft['routines'][number];
 
 /** A one-character quote is found in any text, so it proves nothing. */
 const MIN_QUOTE_CHARS = 2;
-const MAX_MISSING = 8;
 
 /** The quotes the text really contains. */
 function groundedQuotes(draft: ProfileDraft, text: string): ProfileQuote[] {

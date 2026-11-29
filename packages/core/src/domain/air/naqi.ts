@@ -1,25 +1,24 @@
 /**
- * CPCB National Air Quality Index: breakpoints, categories and health statements.
- *
- * Responsibility: the published table the index engine interpolates over, one row per
- * pollutant, plus the six categories with their wording in English and Hindi. Source:
- * CPCB NAQI report (2014), Table 3.11 and 3.12; bands are written by their upper bound.
- * Boundary: data only; `engine/aqi.ts` does the arithmetic. Grade A except the Severe-band
- * upper bounds (marked) which CPCB does not print and we take from the common calculator
- * convention (grade D); the index is capped at 500 either way.
+ * CPCB National Air Quality Index: breakpoints, categories and health statements (CPCB NAQI report
+ * 2014, tables 3.11 and 3.12, grade A). Bands are written by their upper bound; CPCB does not print
+ * the Severe ceilings, which follow the common calculator convention (grade D). `engine/aqi.ts`
+ * does the arithmetic.
  */
 import type { Pollutant } from '../../schemas/air.js';
 import type { Language } from '../../schemas/common.js';
 import type { AqiCategory } from '../../schemas/plan.js';
 
-/** Index at the top of each band: Good, Satisfactory, Moderate, Poor, Very Poor, Severe. */
-export const NAQI_INDEX_UPPER = [50, 100, 200, 300, 400, 500] as const;
+/** One upper edge per band: Good, Satisfactory, Moderate, Poor, Very Poor, Severe. */
+export type BandEdges = readonly [number, number, number, number, number, number];
+
+/** Index at the top of each band. */
+export const NAQI_INDEX_UPPER = [50, 100, 200, 300, 400, 500] as const satisfies BandEdges;
 
 /**
  * Concentration at the top of each band. µg/m³ for every pollutant but CO (mg/m³). Averaging:
- * 24 h except O3 and CO (8 h). The sixth value of each row is the assumed Severe ceiling.
+ * 24 h except O3 and CO (8 h).
  */
-export const NAQI_UPPER: Readonly<Record<Pollutant, readonly number[]>> = {
+export const NAQI_UPPER: Readonly<Record<Pollutant, BandEdges>> = {
   pm25: [30, 60, 90, 120, 250, 380],
   pm10: [50, 100, 250, 350, 430, 510],
   no2: [40, 80, 180, 280, 400, 520],

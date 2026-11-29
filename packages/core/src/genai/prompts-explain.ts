@@ -1,12 +1,9 @@
 /**
- * Prompt for "Explain this plan": a few plain paragraphs for one planned day.
- *
- * Responsibility: show the model only the engine's plan facts for the day (inside the nonce fence,
- * because they carry the family's own labels) and ask for at most five short paragraphs that reuse
- * those numbers and no others. Boundary: strings only; `isExplainFaithful` rejects any paragraph
- * set with a number outside the facts, and the offline twin answers instead.
+ * Prompt for "Explain this plan": a few plain paragraphs for one planned day, from the plan facts
+ * alone. The facts travel inside the nonce fence because they carry the family's own labels;
+ * `isExplainFaithful` rejects any paragraph with a number outside them.
  */
-import type { PlanFacts } from '../engine/facts.js';
+import type { FactLines } from '../engine/facts.js';
 import { explainResponseSchema } from '../schemas/api.js';
 import type { Language } from '../schemas/common.js';
 import { MAX_EXPLAIN_PARAGRAPHS } from '../schemas/limits.js';
@@ -26,7 +23,7 @@ const EXPLAIN_RULES: readonly string[] = [
  * @example
  * explainPrompt({ day: 'today', lines: ['Poor air today.'] }, 'en', 'a1b2c3d4').user.includes('Poor air today.'); // true
  */
-export function explainPrompt(facts: PlanFacts, language: Language, nonce: string): Prompt {
+export function explainPrompt(facts: FactLines, language: Language, nonce: string): Prompt {
   const fenced = wrapUntrusted('FACTS', factsBlock(facts.lines), nonce);
   return buildPrompt(
     EXPLAIN_RULES,

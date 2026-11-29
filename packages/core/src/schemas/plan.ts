@@ -1,9 +1,6 @@
 /**
- * Plan — what the engines return for one household and one air series.
- *
- * Responsibility: the output contract the web renders, the server grounds AI answers in and the
- * tests check. Every number that reaches a family is here, with the trace ids that explain it.
- * Boundary: shape only; `engine/plan.ts` builds it.
+ * Plan: what the engines return for one household and one air series. Every number that reaches a
+ * family is here, with the trace ids that explain it; `engine/plan.ts` builds it.
  */
 import { z } from 'zod';
 import {
@@ -14,6 +11,7 @@ import {
   isoDateSchema,
   labelSchema,
   lineSchema,
+  PLAN_DAYS,
   planDaySchema,
   rangeSchema,
   traceIdsSchema,
@@ -21,7 +19,20 @@ import {
 import { AIR_SOURCES } from './air.js';
 import { daySummarySchema, hourAirSchema, windowSchema } from './day.js';
 import { AGE_BANDS, INDOOR_HABITS, TRAVEL_MODES } from './household.js';
-import { MAX_AQI, MAX_LINE_CHARS, MAX_ROUTINE_PEOPLE, MAX_ROUTINES, PLAN_HOURS } from './limits.js';
+import {
+  MAX_ALTERNATIVES,
+  MAX_AQI,
+  MAX_LINE_CHARS,
+  MAX_RESTRICTIONS,
+  MAX_ROUTINE_PEOPLE,
+  MAX_ROUTINES,
+  MAX_SENSITIVE_NOTES,
+  MAX_SWAPS,
+  MAX_TRACE_ENTRIES,
+  MAX_TRACE_INPUTS,
+  MAX_TRACE_SOURCES,
+  PLAN_HOURS,
+} from './limits.js';
 
 /** The air-of-the-day shapes live in day.ts; they are part of this contract and re-exported here. */
 export * from './day.js';
@@ -51,7 +62,7 @@ export const optionSchema = z.strictObject({
 });
 export type RoutineOption = z.infer<typeof optionSchema>;
 
-/** One person's dose for the outing the way it is done now and the way it is suggested (the D1 "dose saved on this move"). */
+/** One person's dose for the outing the way it is done now and the way it is suggested. */
 export const personDoseSchema = z.strictObject({
   personId: idSchema,
   currentUg: rangeSchema,
@@ -66,7 +77,7 @@ export const decisionSchema = z.strictObject({
   /** One entry per person on the outing; their sums are `current.doseUg` and `suggested.doseUg`. */
   perPerson: z.array(personDoseSchema).min(1).max(MAX_ROUTINE_PEOPLE),
   /** Other options the engine weighed, best first (for "Why this?"). */
-  alternatives: z.array(optionSchema).max(4),
+  alternatives: z.array(optionSchema).max(MAX_ALTERNATIVES),
   /** True when the suggestion is the current way (nothing better was feasible). */
   unchanged: z.boolean(),
   /** Mask advice for this outing at the suggested time. */
@@ -96,7 +107,7 @@ export const PURIFIER_STATUSES = ['none', 'undersized', 'right-sized'] as const;
 
 export const indoorPlanSchema = z.strictObject({
   /** Short airing slots in the cleanest daytime hour of each day. */
-  airing: z.array(windowSchema).max(2),
+  airing: z.array(windowSchema).max(PLAN_DAYS.length),
   airingMinutes: countSchema,
   roomVolumeM3: z.number().min(0),
   purifierStatus: z.enum(PURIFIER_STATUSES),
@@ -151,7 +162,7 @@ export const grapSchema = z.strictObject({
   /** Stage the forecast's worst 24-hour AQI implies; CAQM announces the actual stage. */
   impliedStage: z.union([z.literal(0), z.literal(1), z.literal(2), z.literal(3), z.literal(4)]),
   basisAqi: z.number().int().min(0).max(MAX_AQI),
-  restrictions: z.array(lineSchema).max(12),
+  restrictions: z.array(lineSchema).max(MAX_RESTRICTIONS),
   traceIds: traceIdsSchema,
 });
 export type Grap = z.infer<typeof grapSchema>;
@@ -163,9 +174,9 @@ export const traceEntrySchema = z.strictObject({
   /** The inputs used, as label → value (formatted). */
   inputs: z
     .array(z.strictObject({ label: labelSchema, value: z.string().max(MAX_LINE_CHARS) }))
-    .max(12),
+    .max(MAX_TRACE_INPUTS),
   formula: z.string().max(MAX_LINE_CHARS),
-  sourceIds: z.array(idSchema).max(6),
+  sourceIds: z.array(idSchema).max(MAX_TRACE_SOURCES),
   grade: gradeSchema,
 });
 export type TraceEntry = z.infer<typeof traceEntrySchema>;
@@ -176,14 +187,14 @@ export const householdPlanSchema = z.strictObject({
   airSource: z.enum(AIR_SOURCES),
   calibration: calibrationSchema,
   /** One summary per planned day (today first); fewer than two only when tomorrow's forecast is missing. */
-  days: z.array(daySummarySchema).min(1).max(2),
+  days: z.array(daySummarySchema).min(1).max(PLAN_DAYS.length),
   hours: z.array(hourAirSchema).max(PLAN_HOURS),
   cleanest: z.array(windowSchema).max(4),
   worst: z.array(windowSchema).max(4),
   decisions: z.array(decisionSchema).max(MAX_ROUTINES * 2),
   doses: z.array(doseLineSchema).max(48),
   indoor: indoorPlanSchema,
-  swaps: z.array(swapSchema).max(16),
+  swaps: z.array(swapSchema).max(MAX_SWAPS),
   /** Weekly totals if the family follows every suggestion and swap it can. */
   ledger: z.strictObject({
     breatheLessUgPerWeek: rangeSchema,
@@ -192,8 +203,8 @@ export const householdPlanSchema = z.strictObject({
   }),
   grap: grapSchema,
   /** Short safety notes for sensitive people (asthma, heart, pregnancy, children, elders). */
-  sensitiveNotes: z.array(lineSchema).max(8),
-  trace: z.array(traceEntrySchema).max(120),
+  sensitiveNotes: z.array(lineSchema).max(MAX_SENSITIVE_NOTES),
+  trace: z.array(traceEntrySchema).max(MAX_TRACE_ENTRIES),
   /** "Estimates from modelled air data; not medical advice." */
   disclaimer: z.string().min(1).max(MAX_LINE_CHARS),
 });

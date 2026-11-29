@@ -17,6 +17,7 @@ import { roundTo } from '../format.js';
 import { roundRange } from '../range.js';
 import { clockOf, MINUTES_PER_HOUR, minutesOfDay, type Range } from '../schemas/common.js';
 import type { Routine } from '../schemas/household.js';
+import { MAX_ALTERNATIVES } from '../schemas/limits.js';
 import type { Decision, RoutineOption } from '../schemas/plan.js';
 import {
   type Candidate,
@@ -79,9 +80,6 @@ function reasonOf(routine: Routine, current: Candidate, suggested: Candidate): s
   const pct = Math.round(((current.dose.mid - suggested.dose.mid) / current.dose.mid) * PERCENT);
   return `${routine.label}: ${how} breathes about ${pct}% less (dose ${Math.round(current.dose.mid)} → ${Math.round(suggested.dose.mid)} µg).`;
 }
-
-/** The contract lists at most four other ways to make the outing. */
-const MAX_ALTERNATIVES = 4;
 
 /**
  * The candidate to offer: the lowest dose with no more emissions and at most MAX_EXTRA_MIN extra

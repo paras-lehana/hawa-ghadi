@@ -2,12 +2,11 @@
  * Faithfulness: every number a model writes must already be in the plan facts it was shown.
  *
  * Responsibility: read the figures in a text (counts, percentages, decimals, clock times, in any
- * digit script) and compare them with the figures in the facts, so a paragraph or an answer that
- * invents "40%" or "16:00" is rejected and the labelled offline twin answers instead. Boundary:
- * pure; it never edits a number, only says whether the text is grounded.
+ * digit script) and compare them with the figures in the facts, so an answer that invents "40%" or
+ * "16:00" is rejected and the offline twin answers instead. Boundary: pure; it never edits a number.
  */
 import { EMERGENCY_NUMBER } from '../domain/copy.js';
-import type { PlanFacts } from '../engine/facts.js';
+import type { FactLines } from '../engine/facts.js';
 import { foldForMatch } from '../security/normalise.js';
 
 /** Pollutant and mask names carry digits that are labels, not figures ("PM2.5", "N95"). */
@@ -59,6 +58,6 @@ export function figuresGrounded(texts: readonly string[], lines: readonly string
  * @example
  * isExplainFaithful(['Walk at 14:00.'], { day: 'today', lines: ['Cleanest hour is 14:00.'] }); // true
  */
-export function isExplainFaithful(paragraphs: readonly string[], facts: PlanFacts): boolean {
+export function isExplainFaithful(paragraphs: readonly string[], facts: FactLines): boolean {
   return paragraphs.length > 0 && figuresGrounded(paragraphs, facts.lines);
 }

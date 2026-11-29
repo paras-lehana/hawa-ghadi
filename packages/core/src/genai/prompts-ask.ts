@@ -2,12 +2,10 @@
  * Prompt for Ask: answer one question about today's plan, or propose one change.
  *
  * Responsibility: ground the model in the plan facts, keep the question and the earlier turns
- * inside nonce fences (they are user text), and describe the three reply kinds: an answer from the
- * facts, a refusal for health questions, and a proposal that moves one outing's start or mode.
- * Boundary: strings only; code refuses health questions before any model call, `guardAskAnswer`
- * validates every reply, and a proposal changes nothing until the user presses Apply.
+ * inside nonce fences (they are user text), and describe the three reply kinds. Boundary: strings
+ * only; code refuses health questions before any model call and `guardAskAnswer` checks every reply.
  */
-import type { PlanFacts } from '../engine/facts.js';
+import type { FactLines } from '../engine/facts.js';
 import { askResponseSchema, type AskRequest } from '../schemas/api.js';
 import type { Language } from '../schemas/common.js';
 import { wrapUntrusted } from './prompt-boundary.js';
@@ -25,7 +23,7 @@ const ASK_RULES: readonly string[] = [
 export interface AskPromptInput {
   readonly question: string;
   readonly history: AskRequest['history'];
-  readonly facts: PlanFacts;
+  readonly facts: FactLines;
   readonly language: Language;
   readonly nonce: string;
 }

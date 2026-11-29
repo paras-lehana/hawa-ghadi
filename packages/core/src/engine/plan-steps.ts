@@ -15,6 +15,7 @@ import {
 import { hasMetroNear } from '../domain/air/cities.js';
 import type { PlanDay } from '../schemas/common.js';
 import type { Household, Reading, Routine } from '../schemas/household.js';
+import { MAX_SWAPS } from '../schemas/limits.js';
 import type { Decision, Grap, HouseholdPlan, IndoorPlan } from '../schemas/plan.js';
 import type { Calibrated } from './calibrate.js';
 import type { DayAqi } from './day/hours.js';
@@ -24,12 +25,10 @@ import { buildLedger } from './impact/ledger.js';
 import { orderSwaps } from './impact/rank.js';
 import { homeSwaps } from './impact/swaps-home.js';
 import { routineSwaps, type RoutineSwapInput } from './impact/swaps-routine.js';
+import { highHoursOn } from './indoor.js';
 import { indoorByPick } from './room-air.js';
 import { planRoutineDay, type RoutineDayResult } from './routine.js';
 import { TRACE_IDS, type TraceLog } from './trace.js';
-
-/** The contract shows at most 16 swaps. */
-const MAX_SWAPS = 16;
 
 interface DayOutings {
   readonly current: PersonOuting[];
@@ -196,7 +195,7 @@ export function summariseDays(input: SummariesInput): HouseholdPlan['days'] {
       airing: indoor.airing.find((window) => window.day === day.day),
       decisions: own,
       labelOf: (routineId) => labels.get(routineId) ?? routineId,
-      purifierHighHours: day.day === 'today' ? indoor.runOnHigh.length : 0,
+      purifierHighHours: highHoursOn(indoor, day.day),
       grap,
       traceIds: [
         ...new Set([

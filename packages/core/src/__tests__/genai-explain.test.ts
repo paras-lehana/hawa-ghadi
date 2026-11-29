@@ -8,16 +8,49 @@
  */
 import { describe, expect, it } from 'vitest';
 import { DISCLAIMER, EMERGENCY_NUMBER } from '../domain/copy.js';
+import type { PlanFacts } from '../engine/facts.js';
 import { planFacts } from '../engine/plan-facts.js';
 import { explainOffline, explainPrompt, isExplainFaithful } from '../genai/index.js';
 import { statedFigures } from '../genai/faithfulness.js';
 import { explainResponseSchema } from '../schemas/api.js';
 import { MAX_EXPLAIN_PARAGRAPHS, MAX_LINE_CHARS } from '../schemas/limits.js';
 import { NONCE } from './genai-fixtures.js';
-import { dwarka, planOf } from './helpers.js';
+import { dwarka, flatAir, planOf, withHome } from './helpers.js';
 
 const plan = planOf(dwarka());
 const facts = planFacts(plan, 'today');
+
+describe('explainOffline wording', () => {
+  // Pinned word for word on a sample home with a purifier: which sentences each paragraph takes,
+  // in which order, and where the 400-character packing stops.
+  const owned = planFacts(planOf(withHome(dwarka(), { purifierCadrM3h: 300 })), 'today');
+  const english = [
+    'Today: poor air. AQI estimate 215 (mainly PM2.5), 24-hour mean PM2.5 94.5 µg/m³. Best two hours outside: 14:00 to 16:00. Keep windows and doors shut except while airing. Air each room for 15 minutes at 15:00, between 12:00 and 16:00 (NCDC advice on days above AQI 200). Skip, shorten or move indoors: School bus.',
+    'Cleanest window on today: 14:00 to 16:00, PM2.5 about 56.5 µg/m³ (AQI estimate 95, satisfactory). Worst window on today: 21:00 to 23:00, PM2.5 about 133.2 µg/m³ (AQI estimate 310, very poor).',
+    'School bus: keep 07:15 by school bus; no cleaner start or mode fits within 20 extra minutes and no more emissions. Plan: by school bus at 07:15 now, by school bus at 07:15 suggested; dose saved about 0 µg (range 0 to 0); street PM2.5 0.208 g; mask: avoid the outing.',
+    'Air each room for 15 minutes at 15:00, between 12:00 and 16:00 (NCDC advice on days above AQI 200). Run the purifier on high for 17 hours today (night and the smoggiest hours). Bedroom PM2.5 overnight is about 107.2 µg/m³ without the purifier plan and 21.4 µg/m³ with it; the purifier is right-sized and the bedroom needs 190 m³/h. Air each room for 15 minutes at 15:00 on today.',
+    'GRAP (Delhi NCR): the forecast implies Stage 1 from a worst daily AQI estimate of 233; CAQM announces the actual stage. Dust rules apply at construction sites, and open burning of waste is banned. Strict pollution-certificate checks; visibly polluting and over-age vehicles are stopped. Older diesel generator sets need dual-fuel kits or retrofitted controls; small portable sets run only for…',
+  ];
+  const leads = ['आज की हवा:', 'सबसे साफ़ और सबसे खराब समय:', 'आपके आने-जाने के लिए:', 'घर के अंदर:'];
+
+  it('packs the same sentences into the same five paragraphs in English', () => {
+    expect(explainOffline(owned, 'en')).toEqual(english);
+  });
+
+  it('opens each Hindi paragraph with its lead-in before the same English sentences', () => {
+    expect(explainOffline(owned, 'hi')).toEqual([
+      ...leads.map((lead, index) => `${lead} ${english[index] ?? ''}`),
+      'सावधानी और पूरे हफ्ते का असर:',
+    ]);
+  });
+
+  it('says a day missing from the forecast in one paragraph', () => {
+    const short = planFacts(planOf(dwarka(), flatAir(150, { count: 30 })), 'tomorrow');
+    expect(explainOffline(short, 'hi')).toEqual([
+      'कल की हवा: Tomorrow is not in the forecast, so there is no plan for it.',
+    ]);
+  });
+});
 
 describe('statedFigures', () => {
   it.each([
@@ -91,11 +124,22 @@ describe('explainOffline', () => {
     );
   });
 
-  it('still answers when the lines are unrecognised or missing', () => {
-    expect(explainOffline({ day: 'today', lines: ['Something plain.'] }, 'en')).toEqual([
-      'Something plain.',
-    ]);
-    expect(explainOffline({ day: 'today', lines: [] }, 'en')).toEqual([DISCLAIMER]);
+  it('still answers from the lines, or with the disclaimer, when no section is filled', () => {
+    const bare = (lines: string[]): PlanFacts => ({
+      day: 'today',
+      lines,
+      sections: {
+        headline: [],
+        actions: [],
+        aqi: [],
+        windows: [],
+        outings: [],
+        home: [],
+        week: [],
+      },
+    });
+    expect(explainOffline(bare(['Something plain.']), 'en')).toEqual(['Something plain.']);
+    expect(explainOffline(bare([]), 'en')).toEqual([DISCLAIMER]);
   });
 });
 

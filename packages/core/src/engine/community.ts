@@ -3,20 +3,22 @@
  * what the implied GRAP stage restricts, and what the group keeps off the street if some
  * households switch how they travel.
  *
- * Responsibility: for each activity and planned day, the cleanest slot of the activity's own length
- * inside its allowed hours (from the shared table), advice by that slot's air category, the
- * collective weekly totals (switching households × 2 trips a day × 5 days × one household's
- * per-trip difference) and a ready-to-share notice of plain lines. Boundary: pure; it reads the
- * plan the household flow already built (same place, same calibrated hours) and adds no number the
- * engines did not compute. The totals say "more" when a switch emits more.
+ * Responsibility: the cleanest slot of each activity's own length inside its allowed hours, the
+ * group's weekly totals and a ready-to-share notice. Boundary: pure; it reads the plan already built
+ * for the same place and adds no number the engines did not compute.
  */
 import { GRAP_STAGES } from '../domain/air/grap.js';
-import { DISCLAIMER, GROUP_ACTIVITY_PROFILE, type GroupActivityProfile } from '../domain/copy.js';
+import {
+  DISCLAIMER,
+  GROUP_ACTIVITY_PROFILE,
+  type GroupActivityProfile,
+  SLOT_ADVICE,
+} from '../domain/copy.js';
 import { MODE_EMISSION } from '../domain/emissions/modes.js';
 import { roundRange, savingRange, scaleRange } from '../range.js';
 import type { CommunityAdvisory, CommunityInput } from '../schemas/community.js';
 import { MAX_NOTICE_LINES, MAX_TRACE_REFS } from '../schemas/limits.js';
-import type { AirWindow, AqiCategory, HouseholdPlan } from '../schemas/plan.js';
+import type { AirWindow, HouseholdPlan } from '../schemas/plan.js';
 import { tripEmission } from './emissions.js';
 import { lessOrMore } from './impact/words.js';
 import { TRACE_IDS } from './trace.js';
@@ -29,16 +31,6 @@ const WORKDAYS_PER_WEEK = 5;
 const ADVISORY_TRACE_IDS: ReadonlySet<string> = new Set([TRACE_IDS.calibration, TRACE_IDS.grap]);
 /** One traveller per switching household: the collective ledger counts households, not passengers. */
 const TRAVELLERS_PER_HOUSEHOLD = 1;
-
-/** What to do with a slot, by the air category of the cleanest slot found for the activity. */
-const SLOT_ADVICE: Readonly<Record<AqiCategory, string>> = {
-  good: 'Go ahead in this slot.',
-  satisfactory: 'Go ahead in this slot.',
-  moderate: 'Go ahead; keep it light for children and for people with asthma or heart disease.',
-  poor: 'Even the cleanest slot is poor: keep it short, skip hard exertion and let sensitive people stay in.',
-  'very-poor': 'Even the cleanest slot is very poor: hold it indoors or postpone it.',
-  severe: 'Even the cleanest slot is severe: hold it indoors or postpone it.',
-};
 
 function slotLine(profile: GroupActivityProfile, day: string, window: AirWindow): string {
   return `${profile.label}, ${day}: ${windowPhrase(window)}. ${SLOT_ADVICE[window.category]}`;

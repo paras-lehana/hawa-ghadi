@@ -1,16 +1,18 @@
 /**
- * Shared words: the boundary statement, honest-scale copy, group-activity timing and the safety
- * notes for sensitive people.
+ * Shared words: the disclaimer, honest-scale notes, day and pollutant names, mask and slot advice,
+ * group-activity timing and the safety notes for sensitive people.
  *
- * Responsibility: every sentence the engines and the UI share, so no screen invents its own
- * disclaimer or health note. Boundary: text and small tables only. The product gives information,
- * not medical advice: symptoms go to a doctor and emergencies to 112; every health note below is
- * the advice of MoHFW/NCDC or CPCB in plain words (grade A), never a diagnosis or a dose.
+ * Responsibility: every phrase the engines and the UI share, so no screen invents its own. Boundary:
+ * text and small tables only. Information, not medical advice: every health note is MoHFW/NCDC or
+ * CPCB advice in plain words (grade A), never a diagnosis or a dose.
  */
+import type { Pollutant } from '../schemas/air.js';
+import type { Language, PlanDay } from '../schemas/common.js';
 import type { GroupActivity } from '../schemas/community.js';
 import type { AgeBand, Condition } from '../schemas/household.js';
 import type { AqiCategory } from '../schemas/plan.js';
 import type { ActivityLevel } from './exposure/inhalation.js';
+import type { MaskAdvice } from './exposure/masks.js';
 
 /** India's single emergency number. */
 export const EMERGENCY_NUMBER = '112';
@@ -29,6 +31,40 @@ export const CIGARETTE_NOTE =
 /** Shown with the calibration chip. */
 export const ESTIMATE_NOTE =
   'An estimate from the model and your reading, not an official reading.';
+
+/** The two planned days as a sentence names them, in each language the app writes. */
+export const DAY_WORD_BY_LANGUAGE: Readonly<Record<Language, Readonly<Record<PlanDay, string>>>> = {
+  en: { today: 'Today', tomorrow: 'Tomorrow' },
+  hi: { today: 'आज', tomorrow: 'कल' },
+};
+
+/** How a pollutant is written for a family. */
+export const POLLUTANT_LABEL: Readonly<Record<Pollutant, string>> = {
+  pm25: 'PM2.5',
+  pm10: 'PM10',
+  no2: 'NO2',
+  o3: 'ozone',
+  co: 'CO',
+  so2: 'SO2',
+};
+
+/** A decision's mask advice inside a sentence. */
+export const MASK_TEXT: Readonly<Record<MaskAdvice, string>> = {
+  'none-needed': 'no mask needed',
+  'n95-recommended': 'a close-fitting N95 is recommended',
+  'n95-strongly': 'a close-fitting N95 is strongly advised',
+  'avoid-outing': 'avoid the outing',
+};
+
+/** What a group should do with an activity slot, by the air category of the cleanest slot found. */
+export const SLOT_ADVICE: Readonly<Record<AqiCategory, string>> = {
+  good: 'Go ahead in this slot.',
+  satisfactory: 'Go ahead in this slot.',
+  moderate: 'Go ahead; keep it light for children and for people with asthma or heart disease.',
+  poor: 'Even the cleanest slot is poor: keep it short, skip hard exertion and let sensitive people stay in.',
+  'very-poor': 'Even the cleanest slot is very poor: hold it indoors or postpone it.',
+  severe: 'Even the cleanest slot is severe: hold it indoors or postpone it.',
+};
 
 export interface GroupActivityProfile {
   readonly label: string;

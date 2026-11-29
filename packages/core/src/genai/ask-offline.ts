@@ -8,6 +8,7 @@
  * refused first by `classifyQuestion`). Boundary: pure; no model, no forecast fetch, no clock.
  */
 import { categoryLabel } from '../domain/air/naqi.js';
+import { DAY_WORD_BY_LANGUAGE } from '../domain/copy.js';
 import { ROUTINE_WORDS } from '../domain/genai/hinglish.js';
 import type { AskReply } from '../schemas/api.js';
 import {
@@ -101,11 +102,10 @@ const TEXT: Readonly<Record<Language, Readonly<Record<TextKey, string>>>> = {
     night: ' रात में बेडरूम का PM2.5 योजना के बिना लगभग {without} µg/m³ और योजना के साथ {with} µg/m³ है।',
   },
 };
-const DAY_HI: Readonly<Record<PlanDay, string>> = { today: 'आज', tomorrow: 'कल' };
 
-/** Fills a sentence template; the day word follows the language. */
+/** Fills a sentence template; `{day}` is the Hindi day word in Hindi and the plan's own word in English. */
 function tell(ask: Ask, key: TextKey, values: Values = {}): string {
-  const day = ask.language === 'hi' ? DAY_HI[ask.day] : ask.day;
+  const day = ask.language === 'hi' ? DAY_WORD_BY_LANGUAGE.hi[ask.day] : ask.day;
   const all: Values = { day, ...values };
   return TEXT[ask.language][key].replace(/\{(\w+)\}/g, (_hole, name: string) =>
     String(all[name] ?? ''),

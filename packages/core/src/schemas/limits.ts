@@ -1,8 +1,6 @@
 /**
- * Limits — every bound the contracts enforce, each with its reason.
- *
- * Responsibility: one place for sizes, counts and ranges, so a form, a schema, a prompt and a
- * test all agree. Boundary: numbers only; nothing else in the codebase hard-codes a limit.
+ * Every bound the contracts enforce, each with its reason, so a form, a schema, a prompt, an engine
+ * and a test agree. An engine that caps a list imports its bound from here instead of keeping a copy.
  */
 
 /** Ids are short slugs ("p1", "school-run-1"). */
@@ -31,6 +29,10 @@ export const MAX_QUESTION_CHARS = 500;
 export const MAX_PLACE_QUERY_CHARS = 80;
 /** Ask keeps this many earlier turns as context. */
 export const MAX_ASK_TURNS = 6;
+/** One quote per field the family reader filled: the largest household, its place and home fit. */
+export const MAX_PROFILE_QUOTES = 40;
+/** Questions a profile draft leaves for the form: a short list a family will answer. */
+export const MAX_MISSING = 8;
 
 /** One-way trip distance; longer trips are intercity travel, outside a daily routine. */
 export const MAX_DISTANCE_KM = 80;
@@ -48,7 +50,7 @@ export const MAX_CADR_M3H = 2000;
 
 /** Delhi's worst hourly PM2.5 readings have crossed 1,000 µg/m³; 2,000 rejects typos only. */
 export const MAX_PM25_UGM3 = 2000;
-/** CPCB analysers drop values above 999 µg/m³ (research 01 §3.2), so a typed reading above it is a typo. */
+/** CPCB analysers drop values above 999 µg/m³, so a typed reading above it is a typo. */
 export const MAX_READING_PM25_UGM3 = 999;
 /** The Indian AQI scale stops at 500. */
 export const MAX_AQI = 500;
@@ -68,6 +70,23 @@ export const INDIA_BOUNDS = { minLat: 6, maxLat: 37.5, minLon: 68, maxLon: 98 } 
 export const PLAN_HOURS = 48;
 /** Open-Meteo returns up to this many past and future hours in one call for our request. */
 export const MAX_SERIES_HOURS = 120;
+
+/** A day's to-do list, most important first: the six actions a day summary can name. */
+export const MAX_DAY_ACTIONS = 6;
+/** "Why this?" shows the best start of up to four other ways to travel: a short list to read. */
+export const MAX_ALTERNATIVES = 4;
+/** Swaps a plan lists, best first: every home change and the best mode swaps of the main outings. */
+export const MAX_SWAPS = 16;
+/** One safety note per sensitive group (seven groups), with room for one more. */
+export const MAX_SENSITIVE_NOTES = 8;
+/** What an implied GRAP stage restricts; each stage lists three lines today. */
+export const MAX_RESTRICTIONS = 12;
+/** "Why this?" entries per plan; later ones are dropped and their ids resolve to nothing. */
+export const MAX_TRACE_ENTRIES = 120;
+/** Inputs one "Why this?" entry lists. */
+export const MAX_TRACE_INPUTS = 12;
+/** Sources one "Why this?" entry cites. */
+export const MAX_TRACE_SOURCES = 6;
 
 /** A large housing society or school. */
 export const MAX_COMMUNITY_HOUSEHOLDS = 5000;

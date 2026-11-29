@@ -1,8 +1,6 @@
 /**
- * API — request and response bodies for every route, plus the lean shapes the model returns.
- *
- * Responsibility: one zod schema per wire contract, used by the server's validator, the web's
- * client and the AI-output check. Boundary: shapes only; routes and services live in apps/server.
+ * API: one zod schema per request and response body, plus the lean shapes the model returns. The
+ * server validates with them, the web's client parses with them and the AI-output check reuses them.
  */
 import { z } from 'zod';
 import { airSeriesSchema } from './air.js';
@@ -34,8 +32,10 @@ import {
   MAX_EXPLAIN_PARAGRAPHS,
   MAX_LABEL_CHARS,
   MAX_LINE_CHARS,
+  MAX_MISSING,
   MAX_PEOPLE,
   MAX_PLACE_QUERY_CHARS,
+  MAX_PROFILE_QUOTES,
   MAX_QUESTION_CHARS,
   MAX_ROUTINE_PEOPLE,
   MAX_ROUTINES,
@@ -101,9 +101,9 @@ export const profileDraftSchema = z.strictObject({
       budget: z.enum(BUDGETS).optional(),
     })
     .optional(),
-  quotes: z.array(quotedFieldSchema).max(40),
+  quotes: z.array(quotedFieldSchema).max(MAX_PROFILE_QUOTES),
   /** Details the reader could not find and the form should ask for. */
-  missing: z.array(lineSchema).max(8),
+  missing: z.array(lineSchema).max(MAX_MISSING),
 });
 export type ProfileDraft = z.infer<typeof profileDraftSchema>;
 /** One quoted field of a draft: the field, the value read and the words it was read from. */

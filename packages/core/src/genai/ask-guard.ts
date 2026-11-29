@@ -1,15 +1,13 @@
 /**
  * Ask guard: a model's reply is used only if it is grounded in the plan and changes nothing by itself.
  *
- * Responsibility: accept a reply when every number in it occurs in the plan facts, and when a
- * proposal names a routine of this household (by id, or by its label, which is mapped to the id)
- * and changes only that routine's start or travel mode to a valid, different value (a mode only
- * where the planner could change it too). The reply's kind is read from its content. The proposed
- * start is the one number code has validated itself, so it may be written even when the facts do
- * not print it. Boundary: pure; a rejected reply (undefined) sends the server to the offline twin,
- * and an accepted proposal still waits for the user's Apply.
+ * Responsibility: accept a reply when every number in it occurs in the plan facts, and a proposal
+ * only when it names a routine of this household (by id or label) and changes its start or mode to
+ * a valid, different value. The proposed start is the one number code validates itself, so it may
+ * be written even when the facts do not print it. Boundary: pure; undefined sends the server to the
+ * offline twin, and an accepted proposal still waits for the user's Apply.
  */
-import type { PlanFacts } from '../engine/facts.js';
+import type { FactLines } from '../engine/facts.js';
 import { canChangeMode } from '../engine/routine-options.js';
 import type { AskReply } from '../schemas/api.js';
 import { MINUTES_PER_DAY, hhmmSchema, minutesOfDay } from '../schemas/common.js';
@@ -55,7 +53,7 @@ function settledKind(reply: AskReply): AskReply['kind'] | undefined {
  */
 export function guardAskAnswer(
   reply: AskReply,
-  facts: PlanFacts,
+  facts: FactLines,
   household: Household,
 ): AskReply | undefined {
   const kind = settledKind(reply);

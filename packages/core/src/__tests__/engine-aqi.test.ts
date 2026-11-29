@@ -52,6 +52,40 @@ describe('subIndex', () => {
   });
 });
 
+describe('band edges, both directions', () => {
+  // Hand-checked against the CPCB table: an edge belongs to the band below it, the next value
+  // starts the band above, nothing goes below 0 and the top of the scale holds above it.
+  it.each([
+    ['pm25', -1, 0],
+    ['pm25', 30, 50],
+    ['pm25', 31, 50 + 50 / 30],
+    ['pm25', 120, 300],
+    ['pm25', 121, 300 + 100 / 130],
+    ['pm25', 380, 500],
+    ['pm25', 381, 500],
+    ['pm10', 100, 100],
+    ['pm10', 101, 100 + 100 / 150],
+    ['co', 2500, 100 + 100 * (0.5 / 8)],
+    ['co', 51_000, 500],
+  ] as const)('subIndex(%s, %d) is %d', (pollutant, value, index) => {
+    expect(subIndex(pollutant, value)).toBeCloseTo(index, 9);
+  });
+
+  it.each([
+    [-10, 0],
+    [50, 30],
+    [51, 30 + 30 / 50],
+    [100, 60],
+    [101, 60 + 30 / 100],
+    [400, 250],
+    [401, 250 + 130 / 100],
+    [500, 380],
+    [501, 380],
+  ])('pm25ForAqi(%d) is %d', (index, concentration) => {
+    expect(pm25ForAqi(index)).toBeCloseTo(concentration, 9);
+  });
+});
+
 describe('pm25ForAqi', () => {
   it.each([0, 25, 50, 150, 200, 250, 300, 400, 500])('inverts subIndex at %i', (index) => {
     expect(subIndex('pm25', pm25ForAqi(index))).toBeCloseTo(index, 6);

@@ -29,6 +29,7 @@ import {
   HOURS_PER_DAY,
   MINUTES_PER_HOUR,
   PLAN_DAYS,
+  type PlanDay,
   type Range,
 } from '../schemas/common.js';
 import type { Home } from '../schemas/household.js';
@@ -128,6 +129,15 @@ function sourceCutCards(home: Home, trace: TraceLog): IndoorPlan['sourceCuts'] {
     });
     return { habit, addsPm25, advice: profile.advice, traceIds: [id] };
   });
+}
+
+/**
+ * Hours the purifier runs on high on a planned day: the indoor plan schedules today only.
+ * @example
+ * highHoursOn(plan.indoor, 'tomorrow'); // 0
+ */
+export function highHoursOn(indoor: IndoorPlan, day: PlanDay): number {
+  return day === 'today' ? indoor.runOnHigh.length : 0;
 }
 
 /**
