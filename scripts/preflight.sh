@@ -60,10 +60,11 @@ fi
 echo "--> size budget (non-test source lines; breadth belongs in data tables)"
 SRC_LINES=$(git ls-files -- packages/core/src apps/server/src apps/web/src | grep -E '\.(ts|tsx|css)$' \
   | grep -vE '__tests__|\.test\.' | xargs cat | wc -l)
-# A ceiling, not a target: measured 2026-11-19 at 19.8k non-test lines (core 8.8k = domain tables 2.4k,
-# engine 2.7k, AI jobs 1.6k, schemas 1.1k; server 2.3k; web 8.7k incl. 1.8k CSS) for four engines, three
-# AI jobs and a five-tab app. Raise it only with a reason in the commit.
-BUDGET=20500
+# A ceiling, not a target: measured 2026-11-29 at 20.9k non-test lines (core 9.2k incl. 2.5k of domain
+# tables; server 2.7k; web 9.0k incl. 1.8k CSS) for four engines, three AI jobs and a five-tab app. The
+# rise from 19.8k (2026-11-19) is long functions split into small named modules, each with its header.
+# Raise it only with a reason in the commit.
+BUDGET=21000
 echo "    ${SRC_LINES} lines (budget ${BUDGET})"
 [ "${SRC_LINES}" -le "${BUDGET}" ] || fail "source is ${SRC_LINES} lines (budget ${BUDGET})"
 BIG_DIR=$(git ls-files -- packages/core/src apps/server/src apps/web/src | grep -vE '__tests__' \

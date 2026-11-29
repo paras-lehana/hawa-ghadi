@@ -1,6 +1,6 @@
 {
   "name": "@hawa-ghadi/web",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "description": "Accessible, mobile-first React SPA served by the server on the same origin.",
   "type": "module",
@@ -15,7 +15,7 @@
   "dependencies": {
     "@fontsource-variable/noto-sans-devanagari": "^5.3.0",
     "@fontsource-variable/outfit": "^5.3.0",
-    "@hawa-ghadi/core": "0.2.0",
+    "@hawa-ghadi/core": "0.3.0",
     "react": "^19.3.0",
     "react-dom": "^19.3.0",
     "react-router-dom": "^7.18.4",

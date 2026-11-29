@@ -3,13 +3,13 @@
 **Hawa Ghadi shows your family which hours of today and tomorrow have the cleanest air, moves your routines into them,
 and shows how much smoke each choice keeps out of your lungs and off your street.**
 
-Version 0.2.0 · live at **https://hawaghadi.lehana.in** · health: https://hawaghadi.lehana.in/api/health
+Version 0.3.0 · live at **https://hawaghadi.lehana.in** · health: https://hawaghadi.lehana.in/api/health
 
 ## 30-second check
 
 ```bash
 curl -s https://hawaghadi.lehana.in/api/health
-# {"status":"ok","version":"0.2.0","ai":{"configured":true,"models":["gemini-3.5-flash-lite","gemini-3.1-flash-lite"]},"air":{"source":"cams-forecast"}}
+# {"status":"ok","version":"0.3.0","ai":{"configured":true,"models":["gemini-3.5-flash-lite","gemini-3.1-flash-lite"]},"air":{"source":"cams-forecast"}}
 curl -s "https://hawaghadi.lehana.in/api/air?lat=28.6&lon=77.2" | head -c 300   # 72 hours of modelled air for Delhi
 ```
 

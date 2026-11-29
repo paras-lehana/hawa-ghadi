@@ -12,8 +12,8 @@ import viteConfig from './vite.config.ts';
 const TOKEN_SHEET = /styles[\\/]tokens\.css/;
 
 /**
- * The coverage floor `npm run test:coverage` enforces, just under the measured run (lines 97.5%,
- * statements 96.1%, functions 96.7%, branches 84.0%, TESTING.md): a real slide fails the build.
+ * The coverage floor `npm run test:coverage` enforces, under the measured run (lines 98.2%,
+ * statements 97.4%, functions 97.2%, branches 87.3%, TESTING.md): a real slide fails the build.
  * Branches sit lower because each JSX conditional counts both arms.
  */
 const COVERAGE_THRESHOLDS = { lines: 95, statements: 93, functions: 95, branches: 83 } as const;

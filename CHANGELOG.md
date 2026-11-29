@@ -2,6 +2,44 @@
 
 All notable changes to Hawa Ghadi. Dates are IST.
 
+## 0.3.0 — 2026-11-29
+
+### Security
+
+- The container image is built from a base image pinned by digest, so a rebuild never picks up a different image
+  under the same tag.
+
+### Fixed
+
+- Ask proposes a new way to travel only where the planner itself could change it, so a walk or a stay is never offered
+  a bus or the metro.
+- The offline answer to "move the walk to …" compares the air on the day the question asks about, not always today.
+- Text matching reads every Unicode digit set as ASCII (mathematical and other scripts' digits too), as the PII
+  redaction already did.
+
+### Changed
+
+- Each shared fact has one home in the core package: the clock (hours, minutes and clock times), the unit factors, the
+  zero range, the trip sources, the trace ids, the category label, the window phrase, the India and NCR box test and the
+  digit folding. The "Why this?" formulas print the constants they describe instead of copies of their values.
+- The planner reads as named steps: `buildPlan` runs the outing, dose, indoor, GRAP, swap and summary steps from one
+  context (`engine/plan-steps.ts`); the room air model (`engine/room-air.ts`) and candidate pricing
+  (`engine/routine-candidates.ts`) have their own modules; the Ask, quote and home-draft types are declared once.
+- Core: plan facts carry their sentences grouped by section, so the offline explainer no longer finds its paragraphs by
+  matching English text; one band walk serves the index and its inverse; the copy tables live in `domain/copy.ts`; the
+  contract bounds come from `schemas/limits.ts`. A dump of every public output for 360 plan variants is identical
+  before and after.
+- Server: the model transport returns a result instead of throwing an error with a status attached; services are
+  composed apart from the HTTP app (`services/compose.ts`); the startup self-test checks real settings only; each module
+  has its own test file.
+- Web: one select field and one number field for the whole form, one problems alert on a shared error notice, a place
+  search hook, one plan context instead of four levels of props, one latest-request hook for the plan, explain, ask,
+  profile and services calls, ledger lines and swap totals built in one place, and shared element ids, `ExternalLink`,
+  `IconToggle` and `PanelList`.
+- The community notice states the trips a day and days a week as numbers, from the same constants its totals use.
+- Root documents are wrapped at 120 columns; ARCHITECTURE.md describes how the web imports the core package, and
+  CONTRIBUTING.md and TESTING.md list what preflight checks.
+
 ## 0.2.0 — 2026-11-29
 
 ### Security
