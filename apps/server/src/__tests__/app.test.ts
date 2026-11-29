@@ -14,6 +14,7 @@ import { AI_REQUESTS_PER_MINUTE, assembleApp } from '../server.js';
 import { type HealthReport, createServices } from '../services/compose.js';
 import { type GenAiClient, createOfflineGenAiClient } from '../services/genai-client.js';
 import { MINUTE_MS } from '../time.js';
+import { GOOGLE_TEST_KEY, googleMaps } from './google-fakes.js';
 import {
   SECRETS,
   TEST_MODELS,
@@ -28,7 +29,7 @@ import {
 const OVERSIZE_CHARS = 70 * 1024;
 
 describe('health and catalog', () => {
-  it('reports status, version, offline AI and the primary air source', async () => {
+  it('reports status, version, offline AI, the primary air source and the basic maps', async () => {
     const res = await request(makeApp().app).get('/api/health');
     expect(res.status).toBe(200);
     expect(res.body).toEqual({
@@ -36,8 +37,19 @@ describe('health and catalog', () => {
       version: '9.9.9',
       ai: { configured: false, models: [] },
       air: { source: 'cams-forecast' },
+      maps: { places: 'basic', heatmap: false },
     });
     expect(res.headers['cache-control']).toBe('no-store');
+  });
+
+  it('reports Google place suggestions with a key, and heatmap tiles only when switched on too', async () => {
+    const health = async (google: ReturnType<typeof googleMaps>) =>
+      (await request(makeApp({ config: { googleMaps: google } }).app).get('/api/health')).body.maps;
+    expect(await health(googleMaps())).toEqual({ places: 'google', heatmap: false });
+    expect(await health(googleMaps({ heatmap: true }))).toEqual({
+      places: 'google',
+      heatmap: true,
+    });
   });
 
   it('names the models when the gateway client is configured', async () => {
@@ -51,6 +63,7 @@ describe('health and catalog', () => {
       version: '0.0.1-fake',
       ai: { configured: false, models: [] },
       air: { source: 'typical-winter-day' },
+      maps: { places: 'basic', heatmap: false },
     };
     const deps = {
       genai: createOfflineGenAiClient(),
@@ -64,11 +77,14 @@ describe('health and catalog', () => {
     expect(res.body).toEqual(report);
   });
 
-  it('serves the core catalog with variable names but no secret values', async () => {
-    const res = await request(makeApp({ script: replyWith({}) }).app).get('/api/google/services');
+  it('serves the core catalog and health with variable names but no secret values', async () => {
+    const { app } = makeApp({ script: replyWith({}), config: { googleMaps: googleMaps() } });
+    const res = await request(app).get('/api/google/services');
     expect(res.body).toEqual({ services: JSON.parse(JSON.stringify(GOOGLE_SERVICES)) });
-    expect(res.text).not.toContain(SECRETS.internalKey);
-    expect(res.text).not.toContain(SECRETS.upstreamKey);
+    const served = `${res.text}${(await request(app).get('/api/health')).text}`;
+    for (const secret of [...Object.values(SECRETS), GOOGLE_TEST_KEY]) {
+      expect(served).not.toContain(secret);
+    }
   });
 });
 
@@ -145,6 +161,11 @@ describe('security headers and request ids', () => {
     }
     expect(csp).not.toContain('unsafe-inline');
     expect(csp).not.toContain('upgrade-insecure-requests');
+    // The air map's CARTO base tiles are the one outside origin, and only as images.
+    const directives = csp.split(';').map((directive) => directive.trim());
+    expect(directives).toContain("img-src 'self' data: https://*.basemaps.cartocdn.com");
+    expect(directives).toContain("connect-src 'self'");
+    expect(csp.match(/cartocdn/g)).toHaveLength(1);
     expect(res.headers['cross-origin-opener-policy']).toBe('same-origin');
     expect(res.headers['strict-transport-security']).toContain('preload');
     expect(res.headers['referrer-policy']).toBe('strict-origin-when-cross-origin');

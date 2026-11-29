@@ -10,24 +10,26 @@
 import {
   type AirSeries,
   type AirSource,
+  type Cell,
   type PlaceResults,
   type Result,
   appError,
+  cellKey,
   err,
   isInsideIndia,
   ok,
   resolvePlaceAlias,
+  snapToCell,
   typicalWinterDay,
 } from '@hawa-ghadi/core';
 import type { Logger } from '../logger.js';
 import { createLruCache } from '../services/lru-cache.js';
+import { createSingleFlight } from '../services/single-flight.js';
 import { INDIA_TIME_ZONE, MINUTE_MS, isTimeZone, localDate } from '../time.js';
 import { fetchCamsSeries } from './open-meteo-air.js';
 import { MIN_QUERY_CHARS, searchPlaces } from './open-meteo-places.js';
 import type { UpstreamUrls } from './upstream.js';
 
-/** 10 cells per degree = 0.1°; CAMS global runs at about 0.4°, so nothing finer is lost. */
-const CELLS_PER_DEGREE = 10;
 /** CAMS updates twice a day; an hour keeps a session on one series and cuts upstream calls. */
 const AIR_TTL_MS = 60 * MINUTE_MS;
 /** A fallback is retried after 5 minutes, so an outage never pins the typical day for long. */
@@ -46,33 +48,12 @@ export const OUTSIDE_INDIA_MESSAGE =
 export const PLACES_UNAVAILABLE_MESSAGE =
   'Place search is unavailable right now. Please try again or use your location.';
 
-/** A 0.1° forecast cell, named by its centre. */
-export interface Cell {
-  readonly lat: number;
-  readonly lon: number;
-}
-
 export interface AirService {
   /** The forecast for the cell around (lat, lon): cached, live or the typical-day fallback; refused outside India. */
   air(lat: number, lon: number): Promise<Result<AirSeries>>;
   places(query: string): Promise<Result<PlaceResults>>;
   /** Source of the series served last, for /api/health. */
   readonly lastSource: AirSource;
-}
-
-/** The cache key of a cell, e.g. '28.6,77.2'. */
-function cellKey(cell: Cell): string {
-  return `${cell.lat.toFixed(1)},${cell.lon.toFixed(1)}`;
-}
-
-/**
- * The cell centre a coordinate pair snaps to.
- * @example
- * snapToCell(28.6139, 77.209); // { lat: 28.6, lon: 77.2 }
- */
-export function snapToCell(lat: number, lon: number): Cell {
-  const snap = (value: number): number => Math.round(value * CELLS_PER_DEGREE) / CELLS_PER_DEGREE;
-  return { lat: snap(lat), lon: snap(lon) };
 }
 
 /**
@@ -99,7 +80,8 @@ export function createAirService(deps: {
     ttlMs: PLACES_TTL_MS,
     now,
   });
-  const pending = new Map<string, Promise<AirSeries>>();
+  // Concurrent requests for one cell share one upstream call.
+  const once = createSingleFlight<AirSeries>();
   let lastSource: AirSource = 'cams-forecast';
 
   /** Today's date where the series is (India's when its zone is unknown). */
@@ -120,13 +102,6 @@ export function createAirService(deps: {
     forecasts.set(key, { series: fallback, day: dayOf(fallback) }, FALLBACK_TTL_MS);
     return fallback;
   };
-  // Concurrent requests for one cell share one upstream call.
-  const loadOnce = (cell: Cell): Promise<AirSeries> => {
-    const key = cellKey(cell);
-    const loading = pending.get(key) ?? load(cell).finally(() => pending.delete(key));
-    pending.set(key, loading);
-    return loading;
-  };
 
   return {
     async air(lat, lon) {
@@ -137,7 +112,7 @@ export function createAirService(deps: {
       const cached = forecasts.get(cellKey(cell));
       // A cached series is stale once the place has passed midnight.
       const fresh = cached !== undefined && cached.day === dayOf(cached.series);
-      const result = fresh ? cached.series : await loadOnce(cell);
+      const result = fresh ? cached.series : await once(cellKey(cell), () => load(cell));
       lastSource = result.source;
       return ok(result);
     },

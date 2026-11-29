@@ -47,7 +47,7 @@ const QUERY = {
 } as const;
 
 /** Credit line required by Open-Meteo (CC BY 4.0) and by Copernicus for CAMS data. */
-const CAMS_ATTRIBUTION =
+export const CAMS_ATTRIBUTION =
   'Air-quality forecast by Open-Meteo.com (CC BY 4.0) from Copernicus Atmosphere Monitoring Service (CAMS) information.';
 
 const values = z.array(z.number().nullable());
@@ -70,8 +70,12 @@ const concentration = airHourSchema.shape.pm25;
 /** Core plans from today 00:00, so a reply without a whole day from then is not usable. */
 const DAY_HOURS = 24;
 
-/** A value the contract accepts, or a gap for a missing or out-of-range one. */
-function concentrationOrGap(value: number | null | undefined): number | null {
+/**
+ * A value the contract accepts, or a gap for a missing or out-of-range one.
+ * @example
+ * concentrationOrGap(-5); // null
+ */
+export function concentrationOrGap(value: number | null | undefined): number | null {
   return concentration.safeParse(value).success ? (value ?? null) : null;
 }
 

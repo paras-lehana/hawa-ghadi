@@ -1,11 +1,12 @@
 /**
  * Every route under /api, declared in one place.
  *
- * Responsibility: the GETs (health, the Google services catalog, air and places) and the three
- * model-backed POSTs, each wired the same thin way: AI limiter → same-site and JSON checks → JSON
- * parser → server-clock check on `today` → schema validation → service → envelope, with an
- * AbortSignal tied to the client's connection. Boundary: no logic; services orchestrate and core
- * holds every rule.
+ * Responsibility: the GETs (health, the Google services catalog, air, the air map's grid and
+ * heatmap tiles, the basic place search and Google place suggestions) and the three model-backed
+ * POSTs. A GET validates its query (or tile path) against the core schema and hands the typed
+ * value to a service; a POST runs AI limiter → same-site and JSON checks → JSON parser →
+ * server-clock check on `today` → schema validation → service → envelope, with an AbortSignal tied
+ * to the client's connection. Boundary: no logic; services orchestrate and core holds every rule.
  */
 import {
   GOOGLE_SERVICES,
@@ -14,12 +15,16 @@ import {
   airQuerySchema,
   askRequestSchema,
   explainRequestSchema,
+  heatmapTileParamsSchema,
+  placeDetailsQuerySchema,
+  placeSuggestQuerySchema,
   placesQuerySchema,
   readProfileRequestSchema,
 } from '@hawa-ghadi/core';
 import type { RequestHandler, Router } from 'express';
 import type { z } from 'zod';
-import { abortOnClose, sendResult } from './http/respond.js';
+import { abortOnClose, sendPng, sendResult } from './http/respond.js';
+import { TILE_TTL_SECONDS } from './maps/heatmap-tiles.js';
 import { requireJsonBody, requireOwnSite } from './middleware/request-origin.js';
 import { requireServerToday } from './middleware/server-today.js';
 import { validate } from './middleware/validate.js';
@@ -37,7 +42,7 @@ export interface RouteContext extends Services {
 /**
  * Registers every API route on `router`.
  * @example
- * registerRoutes(api, ctx); // GET /health, /google/services, /air, /places; POST /ai/*
+ * registerRoutes(api, ctx); // GET /health, /google/services, /air, /air/grid, /places, …; POST /ai/*
  */
 export function registerRoutes(router: Router, ctx: RouteContext): void {
   // The catalog is a constant, so its body is built once.
@@ -48,20 +53,32 @@ export function registerRoutes(router: Router, ctx: RouteContext): void {
   router.get('/health', (_req, res) => {
     res.json(ctx.health());
   });
-  router.get(
-    '/air',
-    validate(
-      airQuerySchema,
-      async ({ lat, lon }, res) => sendResult(res, await ctx.air.air(lat, lon)),
-      'query',
-    ),
+
+  const get = <S extends z.ZodType, R>(
+    path: string,
+    schema: S,
+    job: (query: z.output<S>) => Promise<Result<R>>,
+  ): void => {
+    router.get(
+      path,
+      validate(schema, async (query, res) => sendResult(res, await job(query)), 'query'),
+    );
+  };
+  get('/air', airQuerySchema, ({ lat, lon }) => ctx.air.air(lat, lon));
+  get('/air/grid', airQuerySchema, ({ lat, lon }) => ctx.airGrid.grid(lat, lon));
+  get('/places', placesQuerySchema, ({ q }) => ctx.air.places(q));
+  get('/places/suggest', placeSuggestQuerySchema, ({ q, session }) =>
+    ctx.suggestions.suggest(q, session),
+  );
+  get('/places/details', placeDetailsQuerySchema, ({ id, session }) =>
+    ctx.suggestions.details(id, session),
   );
   router.get(
-    '/places',
+    '/air/heatmap/:z/:x/:y',
     validate(
-      placesQuerySchema,
-      async ({ q }, res) => sendResult(res, await ctx.air.places(q)),
-      'query',
+      heatmapTileParamsSchema,
+      async (tile, res) => sendPng(res, await ctx.heatmap.tile(tile), TILE_TTL_SECONDS),
+      'params',
     ),
   );
 

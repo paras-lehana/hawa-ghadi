@@ -1,7 +1,8 @@
 /**
  * Response helpers: the single place an `AppError` becomes an HTTP response, as the
  * `{ error: PublicError }` envelope with the status from core's one table (`internalHint` never
- * leaves the process), plus an AbortSignal that fires when the client leaves early.
+ * leaves the process), the JSON and PNG senders, and an AbortSignal that fires when the client
+ * leaves early.
  */
 import { type AppError, type Result, httpStatusFor, toPublicError } from '@hawa-ghadi/core';
 import type { Response } from 'express';
@@ -23,6 +24,21 @@ export function sendError(res: Response, error: AppError): void {
 export function sendResult<T>(res: Response, result: Result<T>): void {
   if (result.ok) res.json(result.value);
   else sendError(res, result.error);
+}
+
+/**
+ * Sends a PNG that any cache may keep for `maxAgeSeconds`, or the envelope for a failed result.
+ * @example
+ * sendPng(res, await heatmap.tile({ z: 10, x: 730, y: 420 }), TILE_TTL_SECONDS);
+ */
+export function sendPng(res: Response, result: Result<Buffer>, maxAgeSeconds: number): void {
+  if (!result.ok) {
+    sendError(res, result.error);
+    return;
+  }
+  // A map tile carries no family data, so it may be cached publicly (the API's default is no-store).
+  res.setHeader('Cache-Control', `public, max-age=${maxAgeSeconds}`);
+  res.type('png').send(result.value);
 }
 
 /**

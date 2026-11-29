@@ -4,11 +4,11 @@
  * India, and core's typical day on any upstream failure. Expected values come from the fixtures or
  * from core.
  */
-import { addDaysIso, airSeriesSchema, typicalWinterDay } from '@hawa-ghadi/core';
+import { addDaysIso, airSeriesSchema, snapToCell, typicalWinterDay } from '@hawa-ghadi/core';
 import request from 'supertest';
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
-import { OUTSIDE_INDIA_MESSAGE, snapToCell } from '../air/air-service.js';
+import { OUTSIDE_INDIA_MESSAGE } from '../air/air-service.js';
 import { MINUTE_MS } from '../time.js';
 import {
   AIR_FIXTURE,
@@ -33,13 +33,6 @@ const recorded = fixtureSchema.parse(AIR_FIXTURE);
 function airAnswers(answer: () => Promise<Response>): Upstream {
   return (url) => (url.hostname.startsWith('air-quality') ? answer() : recordedUpstream(url));
 }
-
-describe('forecast cells', () => {
-  it('snaps coordinates to the 0.1° cell centre', () => {
-    expect(snapToCell(28.6139, 77.209)).toEqual({ lat: 28.6, lon: 77.2 });
-    expect(snapToCell(12.9716, 77.5946)).toEqual({ lat: 13, lon: 77.6 });
-  });
-});
 
 describe('GET /api/air from the live forecast', () => {
   it('returns the place’s local yesterday to tomorrow, mapped from the recorded reply, for the snapped cell', async () => {

@@ -60,11 +60,40 @@ describe('loadConfig', () => {
     expect(Object.fromEntries(llm?.dailyLimits ?? [])).toEqual({ m1: 100, m2: 50, m3: 50 });
   });
 
+  it('leaves Google off by default: no key, heatmap off, the default daily caps', () => {
+    expect(loadConfig({}).googleMaps).toEqual({
+      apiKey: undefined,
+      heatmap: false,
+      placesDailyLimit: 400,
+      heatmapDailyLimit: 600,
+    });
+    expect(loadConfig({ GOOGLE_MAPS_API_KEY: '  ' }).googleMaps.apiKey).toBeUndefined();
+  });
+
+  it('reads the Google key, the heatmap switch and both daily caps', () => {
+    const google = loadConfig({
+      GOOGLE_MAPS_API_KEY: ' maps-key ',
+      GOOGLE_HEATMAP: 'on',
+      GOOGLE_PLACES_DAILY_LIMIT: '50',
+      GOOGLE_HEATMAP_DAILY_LIMIT: '70',
+    }).googleMaps;
+    expect(google).toEqual({
+      apiKey: 'maps-key',
+      heatmap: true,
+      placesDailyLimit: 50,
+      heatmapDailyLimit: 70,
+    });
+    expect(Object.isFrozen(google)).toBe(true);
+  });
+
   it.each([
     ['a port out of range', { PORT: '70000' }],
     ['too many proxy hops', { TRUST_PROXY_HOPS: '6' }],
     ['a non-numeric daily limit', { ...GATEWAY, LLM_DAILY_LIMITS: 'lots' }],
     ['an unknown NODE_ENV', { NODE_ENV: 'staging' }],
+    ['a heatmap switch that is neither on nor off', { GOOGLE_HEATMAP: 'yes' }],
+    ['a zero Google cap', { GOOGLE_PLACES_DAILY_LIMIT: '0' }],
+    ['a non-numeric Google cap', { GOOGLE_HEATMAP_DAILY_LIMIT: 'lots' }],
   ])('throws at startup for %s', (_label, env) => {
     expect(() => loadConfig(env)).toThrow();
   });
@@ -102,7 +131,11 @@ describe('outbound allow-lists', () => {
     ['https://api.open-meteo.com/v1/forecast', false],
     ['nonsense', false],
     ['https://geocoding-api.open-meteo.com/v1/search?name=Pune', true],
-  ])('air-data upstream %s allowed: %s', (url, allowed) => {
+    ['https://places.googleapis.com/v1/places:autocomplete', true],
+    ['https://airquality.googleapis.com/v1/mapTypes/UAQI_RED_GREEN/heatmapTiles/6/45/27', true],
+    ['https://maps.googleapis.com/maps/api/js', false],
+    ['http://places.googleapis.com/v1/places/x', false],
+  ])('outbound upstream %s allowed: %s', (url, allowed) => {
     expect(isAllowedUpstream(url)).toBe(allowed);
   });
 

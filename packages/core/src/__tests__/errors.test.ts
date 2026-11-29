@@ -32,6 +32,11 @@ describe('error taxonomy', () => {
     expect(DEFAULT_MESSAGE_BY_CODE.UPSTREAM_TIMEOUT).toContain('offline plan instead');
   });
 
+  it('a switched-off extra is a 503, so the web can take the basic way', () => {
+    expect(httpStatusFor('UNAVAILABLE')).toBe(503);
+    expect(DEFAULT_MESSAGE_BY_CODE.UNAVAILABLE).toContain('Everything else works');
+  });
+
   it('defaults the message, keeps a custom one, and adds a hint only when given', () => {
     expect(appError('RATE_LIMITED')).toEqual({
       code: 'RATE_LIMITED',

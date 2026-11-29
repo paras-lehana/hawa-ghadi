@@ -66,4 +66,15 @@ describe('GOOGLE_SERVICES', () => {
     expect(gemini?.name).toContain('gemini-3.5-flash-lite');
     expect(gemini?.status).toBe('implemented');
   });
+
+  it('lists the server-side map APIs as implemented, each behind the key and a daily cap', () => {
+    const byId = (id: string) => GOOGLE_SERVICES.find((service) => service.id === id);
+    const places = byId('google-places-api');
+    const heatmap = byId('google-air-quality-api');
+    expect([places?.status, heatmap?.status]).toEqual(['implemented', 'implemented']);
+    expect(places?.envVars).toEqual(['GOOGLE_MAPS_API_KEY', 'GOOGLE_PLACES_DAILY_LIMIT']);
+    expect(heatmap?.envVars).toContain('GOOGLE_HEATMAP');
+    expect(heatmap?.purpose).toContain('The server switches it on');
+    expect(byId('maps-javascript-api')?.status).toBe('declined');
+  });
 });

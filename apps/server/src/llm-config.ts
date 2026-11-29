@@ -26,7 +26,7 @@ export const DEFAULT_LLM_MODELS: readonly string[] = [
 /** 90% of the free tier's 500 requests per day per model. */
 export const DEFAULT_DAILY_LIMIT = 450;
 /** A typo guard: no free tier allows anywhere near this many requests a day. */
-const MAX_DAILY_LIMIT = 100_000;
+export const MAX_DAILY_LIMIT = 100_000;
 
 const INCOMPLETE = 'needs LLM_SERVICE_URL, LLM_SERVICE_KEY and LLM_UPSTREAM_KEY set together';
 const OFF_LIST = 'is not on the outbound allow-list';
@@ -40,8 +40,8 @@ function splitList(value: string | undefined): string[] {
     .filter((item) => item.length > 0);
 }
 
-/** A value that is blank after trimming counts as absent. */
-const blankIsAbsent = z
+/** A value that is blank after trimming counts as absent (an empty `KEY=` line in .env). */
+export const blankIsAbsent = z
   .string()
   .trim()
   .transform((value) => (value === '' ? undefined : value))

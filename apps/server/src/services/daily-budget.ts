@@ -1,24 +1,25 @@
 /**
- * Daily budget guard: keeps every model under its free-tier requests-per-day quota.
+ * Daily budget guard: keeps every model, and every metered Google API, under its daily cap.
  *
- * Responsibility: count attempts per model for the current quota day and report a model spent at
- * its limit, so failover skips it and, once all are spent, the services answer offline with reason
- * `daily_quota`. Boundary: in memory, per process; the clock is injected.
+ * Responsibility: count requests per name (a model, or a Google API such as place search) for the
+ * current quota day and report a name spent at its limit, so model failover skips it and a spent
+ * Google API hands over to its free fallback. Boundary: in memory, per process; the clock is
+ * injected.
  */
 import { localDate } from '../time.js';
 
-/** Google resets the Gemini API's requests-per-day quota at midnight Pacific time. */
+/** Google resets its APIs' daily quotas (the Gemini API's and Maps Platform's) at midnight Pacific time. */
 const QUOTA_TIME_ZONE = 'America/Los_Angeles';
 
 export interface DailyBudget {
-  /** True while `model` has requests left today; unknown models are never limited. */
-  available(model: string): boolean;
-  /** Records one attempt (Google counts failed ones too). */
-  spend(model: string): void;
+  /** True while `name` has requests left today; unknown names are never limited. */
+  available(name: string): boolean;
+  /** Records one request (Google counts failed ones too). */
+  spend(name: string): void;
 }
 
 /**
- * A guard over per-model daily `limits`.
+ * A guard over per-name daily `limits`.
  * @example
  * const budget = createDailyBudget({ limits: new Map([['gemini-3.5-flash-lite', 450]]), now: Date.now });
  */
@@ -36,15 +37,15 @@ export function createDailyBudget(options: {
     used.clear();
     day = today;
   };
-  const usedToday = (model: string): number => used.get(model) ?? 0;
+  const usedToday = (name: string): number => used.get(name) ?? 0;
   return {
-    available(model) {
+    available(name) {
       rollOver();
-      return usedToday(model) < (limits.get(model) ?? Number.POSITIVE_INFINITY);
+      return usedToday(name) < (limits.get(name) ?? Number.POSITIVE_INFINITY);
     },
-    spend(model) {
+    spend(name) {
       rollOver();
-      used.set(model, usedToday(model) + 1);
+      used.set(name, usedToday(name) + 1);
     },
   };
 }

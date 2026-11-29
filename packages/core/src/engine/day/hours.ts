@@ -11,8 +11,8 @@ import { MIN_AVERAGE_HOURS } from '../../domain/air/calibration.js';
 import { roundTo } from '../../format.js';
 import { HOURS_PER_DAY, PLAN_DAYS, type PlanDay } from '../../schemas/common.js';
 import type { HourAir } from '../../schemas/plan.js';
-import { aqiFromConcentrations, bulletinIndex, dailyAqi, type AqiResult } from '../aqi.js';
-import type { CalHour, Calibrated } from '../calibrate.js';
+import { bulletinIndex, dailyAqi, particulateEstimate, type AqiResult } from '../aqi.js';
+import type { Calibrated } from '../calibrate.js';
 
 /** One decimal is what the table prints, and what every later mean is taken over. */
 const DECIMALS = 1;
@@ -23,15 +23,6 @@ export interface DayAqi extends AqiResult {
   readonly meanPm25: number;
 }
 
-/** The hourly estimate for one hour: PM2.5 and PM10 only, so a modelled ozone peak never names the day. */
-function hourlyEstimate(hour: CalHour): AqiResult {
-  const index = aqiFromConcentrations({
-    pm25: hour.pm25,
-    ...(hour.pm10 === null ? {} : { pm10: hour.pm10 }),
-  });
-  return index ?? { aqi: 0, category: 'good', dominant: 'pm25' };
-}
-
 /**
  * The plan hours as the contract has them, values rounded the way the screen prints them.
  * @example
@@ -39,7 +30,7 @@ function hourlyEstimate(hour: CalHour): AqiResult {
  */
 export function toHourAir(calibrated: Calibrated): HourAir[] {
   return calibrated.hours.map((hour, index) => {
-    const estimate = hourlyEstimate(hour);
+    const estimate = particulateEstimate(hour.pm25, hour.pm10);
     return {
       t: hour.t,
       day: PLAN_DAYS[Math.floor(index / HOURS_PER_DAY)] ?? 'tomorrow',

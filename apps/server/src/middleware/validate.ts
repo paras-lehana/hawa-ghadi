@@ -40,17 +40,18 @@ function describeIssues(issues: z.ZodError['issues']): string {
 }
 
 /**
- * Validates `req.body` (or `req.query`) with `schema`, then calls `handle` with the parsed value.
+ * Validates `req.body` (or `req.query`, or the route's `req.params`) with `schema`, then calls
+ * `handle` with the parsed value.
  * @example
  * router.get('/places', validate(placesQuerySchema, handler, 'query'));
  */
 export function validate<S extends z.ZodType>(
   schema: S,
   handle: (value: z.output<S>, res: Response) => Promise<void> | void,
-  source: 'body' | 'query' = 'body',
+  source: 'body' | 'query' | 'params' = 'body',
 ): RequestHandler {
   return async (req, res) => {
-    const parsed = schema.safeParse(source === 'body' ? req.body : req.query);
+    const parsed = schema.safeParse(req[source]);
     if (parsed.success) await handle(parsed.data, res);
     else sendError(res, appError('VALIDATION_FAILED', describeIssues(parsed.error.issues)));
   };

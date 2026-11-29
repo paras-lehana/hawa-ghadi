@@ -16,6 +16,7 @@ export const ERROR_CODES = [
   'RATE_LIMITED',
   'UPSTREAM_FAILURE',
   'UPSTREAM_TIMEOUT',
+  'UNAVAILABLE',
   'INTERNAL',
 ] as const;
 
@@ -46,6 +47,7 @@ export const HTTP_STATUS_BY_CODE: Readonly<Record<ErrorCode, number>> = {
   RATE_LIMITED: 429,
   UPSTREAM_FAILURE: 502,
   UPSTREAM_TIMEOUT: 504,
+  UNAVAILABLE: 503,
   INTERNAL: 500,
 };
 
@@ -63,6 +65,8 @@ export const DEFAULT_MESSAGE_BY_CODE: Readonly<Record<ErrorCode, string>> = {
   UPSTREAM_FAILURE: 'The AI helper is busy right now, so we are showing the offline plan instead.',
   UPSTREAM_TIMEOUT:
     'The AI helper took too long to respond, so we are showing the offline plan instead.',
+  // A switched-off extra (a missing key, a spent daily cap): the basic way still works.
+  UNAVAILABLE: 'This feature is switched off right now. Everything else works as usual.',
   INTERNAL: 'Something went wrong on our side. Please try again.',
 };
 

@@ -23,11 +23,11 @@ import {
 
 /**
  * A client-made id that ties one search's suggestions to its details call, which Google bills as
- * one session.
+ * one session. 8 to 36 URL-safe characters: Google refuses a longer token, and a UUID fits.
  */
 export const sessionTokenSchema = z
   .string()
-  .regex(/^[A-Za-z0-9_-]{8,64}$/, { error: 'Not a session token.' });
+  .regex(/^[A-Za-z0-9_-]{8,36}$/, { error: 'Not a session token.' });
 
 /** Google's opaque place id: letters, digits, '-' and '_'. */
 const placeIdSchema = z

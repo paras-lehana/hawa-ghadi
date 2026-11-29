@@ -1,7 +1,8 @@
 /**
- * Test helpers: a fake clock, a fake fetch over recorded Open-Meteo replies, a scripted model,
- * config and app builders, and one sample household. Every route runs in-process on the real app;
- * fixtures pin inputs only, and expected outputs are derived from core at test time.
+ * Test helpers: a fake clock, a fake fetch over recorded Open-Meteo replies (it hands each upstream
+ * the request too, so Google calls can be checked), a scripted model, config and app builders, and
+ * one sample household. Every route runs in-process on the real app; fixtures pin inputs only, and
+ * expected outputs are derived from core at test time. Google's helpers are in google-fakes.ts.
  */
 import { readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -11,6 +12,7 @@ import type { Express } from 'express';
 import { z } from 'zod';
 import { OPEN_METEO_URLS } from '../air/upstream.js';
 import type { ServerConfig } from '../config.js';
+import { NO_GOOGLE } from './google-fakes.js';
 import { createJsonLogger } from '../logger.js';
 import { buildApp } from '../server.js';
 import { createDailyBudget } from '../services/daily-budget.js';
@@ -32,6 +34,8 @@ export const TODAY = '2026-11-19';
 export const AIR_FIXTURE: unknown = readFixture('air-delhi.json');
 /** Recorded on 2026-11-19 00:12 IST: "Lucknow", five hits (India, Australia ×2, Canada, USA). */
 export const PLACES_FIXTURE: unknown = readFixture('places-lucknow.json');
+/** Recorded 2026-11-29 (hour 23:30 IST) with the grid's exact query: 49 cells around Delhi. */
+export const GRID_FIXTURE: unknown = readFixture('air-grid-delhi.json');
 
 function readFixture(name: string): unknown {
   return JSON.parse(readFileSync(new URL(`./fixtures/${name}`, import.meta.url), 'utf8'));
@@ -101,8 +105,8 @@ export function createFakeClock(start: number = CLOCK_START_MS): FakeClock {
   };
 }
 
-/** How the fake upstream answers one URL: a JSON body, a status, or a thrown network error. */
-export type Upstream = (url: URL) => Promise<Response>;
+/** How the fake upstream answers one call: a JSON body, a status, or a thrown network error. */
+export type Upstream = (url: URL, init?: RequestInit) => Promise<Response>;
 
 export function json(body: unknown, status = 200): Promise<Response> {
   return Promise.resolve(
@@ -124,10 +128,10 @@ function fakeFetch(upstream: Upstream = recordedUpstream): FakeFetch {
   const urls: URL[] = [];
   return {
     urls,
-    fetch: (input) => {
+    fetch: (input, init) => {
       const url = new URL(input instanceof Request ? input.url : input);
       urls.push(url);
-      return upstream(url);
+      return upstream(url, init);
     },
   };
 }
@@ -187,6 +191,7 @@ export function makeConfig(overrides: Partial<ServerConfig> = {}): ServerConfig 
     nodeEnv: 'test',
     appVersion: '9.9.9',
     upstreams: OPEN_METEO_URLS,
+    googleMaps: NO_GOOGLE,
     refused: [],
     ...overrides,
   };

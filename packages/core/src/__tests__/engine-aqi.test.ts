@@ -12,6 +12,7 @@ import {
   bulletinIndex,
   categoryOf,
   dailyAqi,
+  particulateEstimate,
   pm25ForAqi,
   subIndex,
 } from '../engine/aqi.js';
@@ -119,6 +120,22 @@ describe('aqiFromConcentrations', () => {
   });
   it('reads CO in mg/m³ after converting from µg/m³', () => {
     expect(aqiFromConcentrations({ pm25: 1, co: 17 * CO_UG_PER_MG })?.dominant).toBe('co');
+  });
+});
+
+describe('particulateEstimate', () => {
+  it('is the larger of the PM2.5 and PM10 sub-indices, rounded, with its category', () => {
+    const pm10Wins = particulateEstimate(40, 400);
+    const pm10Index = Math.round(subIndex('pm10', 400));
+    expect(pm10Wins).toEqual({ aqi: pm10Index, category: categoryOf(pm10Index), dominant: 'pm10' });
+    expect(particulateEstimate(90, 80)).toEqual(aqiFromConcentrations({ pm25: 90, pm10: 80 }));
+  });
+  it('rates PM2.5 alone when PM10 is missing', () => {
+    expect(particulateEstimate(105, null)).toEqual({
+      aqi: 250,
+      category: 'poor',
+      dominant: 'pm25',
+    });
   });
 });
 

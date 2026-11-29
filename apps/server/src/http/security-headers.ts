@@ -1,14 +1,17 @@
 /**
  * Security headers for every response: a strict CSP (same-origin only, no inline scripts, styles
- * or handlers, no frames, workers or plugins), cross-origin isolation, HSTS with preload, a strict
- * referrer policy, and a Permissions-Policy that allows only same-origin geolocation for "use my
- * location". helmet also drops its risky defaults.
+ * or handlers, no frames, workers or plugins; the one outside origin is the air map's base tiles,
+ * as images), cross-origin isolation, HSTS with preload, a strict referrer policy, and a
+ * Permissions-Policy that allows only same-origin geolocation for "use my location". helmet also
+ * drops its risky defaults.
  */
 import type { RequestHandler } from 'express';
 import helmet from 'helmet';
 
 /** Two years, the HSTS preload-list minimum. */
 const HSTS_MAX_AGE_SECONDS = 63_072_000;
+/** CARTO's Positron and Dark Matter base tiles under the air map: images only, nothing scripted. */
+const MAP_BASE_TILES = 'https://*.basemaps.cartocdn.com';
 
 /** Location for this origin only; every other powerful feature off. */
 const PERMISSIONS_POLICY =
@@ -36,7 +39,7 @@ export function securityHeaders(options: SecurityHeaderOptions): RequestHandler[
           defaultSrc: [self],
           scriptSrc: [self],
           styleSrc: [self],
-          imgSrc: [self, 'data:'],
+          imgSrc: [self, 'data:', MAP_BASE_TILES],
           connectSrc: [self],
           fontSrc: [self],
           manifestSrc: [self],

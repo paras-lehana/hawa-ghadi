@@ -5,7 +5,8 @@
  * Responsibility: one honest entry per Google service: exact name, status `implemented` (code
  * and a test exist) or `declined` (with the reason in `purpose`), what it does for a family
  * planning around smog, the files that implement it and the NAMES of any environment
- * variables. Everything listed costs nothing and keeps the strict CSP.
+ * variables. Everything listed stays inside a free tier (daily caps guard the metered Google
+ * APIs) and keeps the strict CSP.
  * Boundary: data only; it never carries secret values, and a test checks every code path
  * exists so the catalog cannot claim code that is not there.
  */
@@ -66,6 +67,28 @@ export const GOOGLE_SERVICES: readonly GoogleServiceEntry[] = [
     envVars: [],
   },
   {
+    id: 'google-places-api',
+    name: 'Google Places API (New): Autocomplete and Place Details',
+    status: 'implemented',
+    purpose:
+      'Suggests Indian places as a family types and turns the chosen one into coordinates. The server holds the key and asks only for Essentials fields (ids, address parts, location); a daily cap keeps it free, and without a key the free GeoNames search answers.',
+    codePaths: [
+      'apps/server/src/maps/google-places.ts',
+      'apps/server/src/maps/place-suggestions.ts',
+      'packages/core/src/schemas/maps.ts',
+    ],
+    envVars: ['GOOGLE_MAPS_API_KEY', 'GOOGLE_PLACES_DAILY_LIMIT'],
+  },
+  {
+    id: 'google-air-quality-api',
+    name: 'Google Maps Platform Air Quality API (heatmap tiles)',
+    status: 'implemented',
+    purpose:
+      "Lays Google's hourly air-quality heatmap over the air map, fetched by the server so the key never reaches the browser, kept for an hour and capped per day. The server switches it on (GOOGLE_HEATMAP=on); until then the map shows the CAMS grid on the Indian scale.",
+    codePaths: ['apps/server/src/maps/heatmap-tiles.ts', 'apps/server/src/air/upstream.ts'],
+    envVars: ['GOOGLE_MAPS_API_KEY', 'GOOGLE_HEATMAP', 'GOOGLE_HEATMAP_DAILY_LIMIT'],
+  },
+  {
     id: 'gmail-compose',
     name: 'Gmail compose links',
     status: 'implemented',
@@ -93,15 +116,6 @@ export const GOOGLE_SERVICES: readonly GoogleServiceEntry[] = [
     envVars: [],
   },
   {
-    id: 'google-air-quality-api',
-    name: 'Google Maps Platform Air Quality API',
-    status: 'declined',
-    purpose:
-      'Declined: it needs an API key tied to a billing account. Hourly air comes from the free Copernicus CAMS model through Open-Meteo, and the Indian index is computed here from CPCB breakpoints.',
-    codePaths: [],
-    envVars: [],
-  },
-  {
     id: 'maps-embed-api',
     name: 'Maps Embed API',
     status: 'declined',
@@ -111,11 +125,11 @@ export const GOOGLE_SERVICES: readonly GoogleServiceEntry[] = [
     envVars: [],
   },
   {
-    id: 'maps-javascript-places',
-    name: 'Maps JavaScript API and Places API',
+    id: 'maps-javascript-api',
+    name: 'Maps JavaScript API',
     status: 'declined',
     purpose:
-      'Declined: they load external scripts, which the strict CSP forbids, and they are billed per call. Place search uses the free GeoNames-based geocoder.',
+      "Declined: it loads external scripts, which the strict CSP forbids. The air map draws CARTO base tiles as plain images, and Google's Places and Air Quality APIs are called by the server.",
     codePaths: [],
     envVars: [],
   },

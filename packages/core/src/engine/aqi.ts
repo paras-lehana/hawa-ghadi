@@ -100,6 +100,18 @@ export function aqiFromConcentrations(concentrations: Concentrations): AqiResult
   return { aqi, category: categoryOf(aqi), dominant: best.pollutant };
 }
 
+/**
+ * The hourly estimate from PM2.5 and PM10 only (the larger sub-index), so a modelled ozone peak
+ * never names an hour of the air clock or a cell of the air map.
+ * @example
+ * particulateEstimate(90, 80); // { aqi: 200, category: 'moderate', dominant: 'pm25' }
+ * particulateEstimate(40, null).dominant; // 'pm25'
+ */
+export function particulateEstimate(pm25: number, pm10: number | null): AqiResult {
+  const index = aqiFromConcentrations(pm10 === null ? { pm25 } : { pm25, pm10 });
+  return index ?? { aqi: 0, category: 'good', dominant: 'pm25' };
+}
+
 /** Mean of the present values, or undefined when fewer than `needed` are present. */
 function meanOfAtLeast(values: readonly (number | null)[], needed: number): number | undefined {
   const present = values.filter((value): value is number => value !== null);

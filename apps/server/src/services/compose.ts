@@ -1,14 +1,18 @@
 /**
- * Composition root for the services the API serves: air, the three GenAI jobs and the health report.
+ * Composition root for the services the API serves: air, the air map, place suggestions, the three
+ * GenAI jobs and the health report.
  *
  * Responsibility: build each service once from the config and the injected outside world, with the
  * concurrency gate on the model client. Boundary: no HTTP (server.ts mounts these services), so a
  * route test can mount fakes instead.
  */
-import type { AirSource } from '@hawa-ghadi/core';
+import type { AirSource, MapCapabilities } from '@hawa-ghadi/core';
 import { type AirService, createAirService } from '../air/air-service.js';
 import type { ServerConfig } from '../config.js';
 import type { Logger } from '../logger.js';
+import { type AirGridService, createAirGrid } from '../maps/air-grid.js';
+import { type HeatmapTileService, createHeatmapTiles } from '../maps/heatmap-tiles.js';
+import { type PlaceSuggestionService, createPlaceSuggestions } from '../maps/place-suggestions.js';
 import { type AiServices, createAiServices } from './ai-services.js';
 import { createConcurrencyGate, gateModelCalls } from './gated-genai.js';
 import type { GenAiClient } from './genai-client.js';
@@ -20,7 +24,7 @@ const MAX_IN_FLIGHT_AI = 4;
 export interface ServiceDeps {
   /** The model client as configured; the concurrency gate is added here. */
   readonly genai: GenAiClient;
-  /** Outbound HTTP for Open-Meteo (the model gateway has its own inside `genai`). */
+  /** Outbound HTTP for Open-Meteo and Google Maps Platform (the model gateway has its own inside `genai`). */
   readonly fetch: typeof fetch;
   readonly now: () => number;
   readonly logger: Logger;
@@ -34,10 +38,18 @@ export interface HealthReport {
   readonly ai: { readonly configured: boolean; readonly models: readonly string[] };
   /** `cams-forecast` until a fetch falls back to the typical day. */
   readonly air: { readonly source: AirSource };
+  /** Whether place suggestions come from Google, and whether Google's heatmap tiles are on. */
+  readonly maps: MapCapabilities;
 }
 
 export interface Services {
   readonly air: AirService;
+  /** The air map's grid around a place. */
+  readonly airGrid: AirGridService;
+  /** Google place suggestions and lookups, or the basic stand-in without a key. */
+  readonly suggestions: PlaceSuggestionService;
+  /** Google's heatmap tiles, or the switched-off stand-in. */
+  readonly heatmap: HeatmapTileService;
   /** Built over the gated client: only their model calls take a concurrency slot. */
   readonly ai: AiServices;
   /** Read per request, because the air source changes when a forecast falls back. */
@@ -52,15 +64,21 @@ export interface Services {
  */
 export function createServices(config: ServerConfig, deps: ServiceDeps): Services {
   const { genai, now, logger } = deps;
-  const air = createAirService({ fetch: deps.fetch, upstreams: config.upstreams, now, logger });
+  const outside = { fetch: deps.fetch, now, logger };
+  const air = createAirService({ ...outside, upstreams: config.upstreams });
+  const airGrid = createAirGrid({ ...outside, url: config.upstreams.airQuality });
+  const suggestions = createPlaceSuggestions({ ...outside, google: config.googleMaps });
+  const heatmap = createHeatmapTiles({ ...outside, google: config.googleMaps });
   const gatedGenai = gateModelCalls(genai, createConcurrencyGate(MAX_IN_FLIGHT_AI));
   const ai = createAiServices({ genai: gatedGenai, now, logger }, air);
   const aiStatus = { configured: genai.configured, models: [...genai.models] };
+  const maps: MapCapabilities = { places: suggestions.mode, heatmap: heatmap.enabled };
   const health = (): HealthReport => ({
     status: 'ok',
     version: config.appVersion,
     ai: aiStatus,
     air: { source: air.lastSource },
+    maps,
   });
-  return { air, ai, health };
+  return { air, airGrid, suggestions, heatmap, ai, health };
 }
