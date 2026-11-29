@@ -1,8 +1,6 @@
 /**
- * About: the method steps, the sources register and the services catalog.
- *
- * Responsibility: readable lists at reading width; method and services in two columns on wide
- * screens. Boundary: loaded with the About page's lazy chunk.
+ * About: the method steps, the sources register and the services catalog at reading width, with
+ * method and services in two columns on wide screens.
  */
 .about section {
   max-width: var(--reading-width);

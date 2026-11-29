@@ -1,9 +1,6 @@
 /**
- * Shared test helpers: fetch stubbing, JSON responses, routed rendering and a pinned household.
- *
- * Responsibility: keep tests on behaviour by hiding fetch and router plumbing. The household is
- * core's first sample (an input pinned from core's own data, never a hand-made plan). Boundary:
- * test-only; never imported by application code.
+ * Shared test helpers: fetch stubbing, JSON responses, routed rendering and core's first sample
+ * household, so tests read as behaviour rather than plumbing.
  */
 import type { ReactElement } from 'react';
 import { render, type RenderResult } from '@testing-library/react';

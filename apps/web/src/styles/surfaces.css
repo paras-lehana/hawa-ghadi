@@ -1,9 +1,6 @@
 /**
- * Surfaces and buttons: cards, flat panels, notices, badges and the button variants.
- *
- * Responsibility: one recipe per surface, from tokens only, shared by the shell and the plan tabs.
- * Every button meets the 44 px target and keeps its contrast on hover (tokens.css). Boundary: no
- * layout inside the box; areas set their own grids.
+ * Surfaces and buttons: cards, panels, notices, badges and the button variants, from tokens only.
+ * Every button meets the 44 px target and keeps its contrast on hover; areas set their own grids.
  */
 .card,
 .panel {

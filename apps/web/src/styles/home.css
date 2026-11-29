@@ -1,9 +1,6 @@
 /**
- * Home: the hero with the day's sky, the describe box with its review card, and the form column.
- *
- * Responsibility: the phone composition first (copy, sky, describe box, form, one column); the
- * hero splits into copy | sky at 56 rem. The haze drift is the page's one motion; it stops for
- * reduced motion and the pause toggle (base.css). Boundary: field styles live in forms.css.
+ * Home: the hero with the day's sky, the story, the describe box with its review card and the
+ * form, in one column on a phone. The haze drift is the page's one motion.
  */
 .home,
 .hero,
@@ -15,7 +12,7 @@
 }
 
 /* The describe box and the form are a reading column; the hero and the story use the full width. */
-.home > :not(.hero, .why, .visually-hidden) {
+.home > :not(.hero, .differences, .visually-hidden) {
   width: 100%;
   max-width: 46rem;
   margin-inline: auto;
@@ -88,31 +85,31 @@
 }
 
 /* The story: one column on a phone, two once there is room; the step number leads each title. */
-.why__list {
+.differences__list {
   display: grid;
   gap: var(--space-3);
-  counter-reset: why;
+  counter-reset: difference;
 }
 
-.why__list h3::before {
-  content: counter(why) ' · ';
-  counter-increment: why;
+.differences__list h3::before {
+  content: counter(difference) ' · ';
+  counter-increment: difference;
   color: var(--color-haze-text);
 }
 
-.why__list p {
+.differences__list p {
   margin: 0;
   color: var(--color-text-muted);
 }
 
 @media (min-width: 40rem) {
-  .why__list {
+  .differences__list {
     grid-template-columns: 1fr 1fr;
   }
 }
 
 @media (min-width: 64rem) {
-  .why__list {
+  .differences__list {
     grid-template-columns: repeat(4, 1fr);
   }
 }

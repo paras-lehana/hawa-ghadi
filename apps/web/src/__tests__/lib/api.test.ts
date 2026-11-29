@@ -1,7 +1,6 @@
 /**
- * Responsibility: the API client calls each route with the right method, path and body, accepts
- * only on-contract replies (core's schemas), and turns every failure into a typed ApiError.
- * Boundary: fetch is stubbed; the server's own behaviour is tested in apps/server.
+ * The API client: each route's method, path and body, only on-contract replies accepted, and every
+ * failure turned into a typed ApiError. Fetch is stubbed; the server is tested in apps/server.
  */
 import { describe, expect, it, vi } from 'vitest';
 import {

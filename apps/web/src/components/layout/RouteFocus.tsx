@@ -1,18 +1,13 @@
 /**
- * What a page change does for keyboard and screen-reader users.
+ * Where focus goes after a page change, for keyboard and screen-reader users.
  *
- * Responsibility: after the router moves to another page, scroll to the top and focus the new
- * page's h1 (so a screen reader announces it and Tab continues from there), or, when the link
- * names a part of the page (`/about#sources`), scroll to and focus that part. Boundary: the first
- * load is left to the browser; a page that already put focus inside main keeps it; it renders
- * inside the layout's Suspense boundary, so it runs once a lazily loaded page is on screen. A
- * `#h=` share fragment is not a part of the page and is ignored.
+ * Responsibility: scroll to the top and focus the new page's h1, or the part of the page the link
+ * names (`/about#sources`). Boundary: the first load is left to the browser, focus already inside
+ * main is kept, and a `#h=` share link is not a part of the page.
  */
 import { useEffect, useRef } from 'react';
 import { useLocation } from 'react-router-dom';
-
-/** The main landmark's id (Layout renders it; the skip link points at it). */
-export const MAIN_ID = 'main';
+import { ELEMENT_IDS } from '../ui/element-ids';
 
 function focusTarget(main: HTMLElement, hash: string): HTMLElement {
   const part = hash.length > 1 ? document.getElementById(hash.slice(1)) : null;
@@ -26,7 +21,7 @@ export function RouteFocus(): null {
   useEffect(() => {
     const before = previousPath.current;
     previousPath.current = pathname;
-    const main = document.getElementById(MAIN_ID);
+    const main = document.getElementById(ELEMENT_IDS.main);
     if (main === null || before === null || before === pathname) return;
     const active = document.activeElement;
     if (active !== null && active !== main && main.contains(active)) return;

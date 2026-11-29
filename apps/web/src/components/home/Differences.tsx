@@ -1,13 +1,9 @@
 /**
- * "What makes it different": the product story in the order a family meets it.
- *
- * Responsibility: lead with local truth (your own outdoor reading sets the forecast's level), then
- * the per-person 48-hour air clock with the dose saved on each moved outing, then the two ledgers
- * (said honestly: one family is a small share of a city's air), then the family reader. Boundary:
- * static copy; every claim matches what the plan page does, and no number appears here (the plan
- * shows the real ones, with their sources).
+ * "What makes it different": the product story in the order a family meets it. No number appears
+ * here; the plan page shows the real ones with their sources.
  */
 import type { ReactElement } from 'react';
+import { PanelList } from '../ui/PanelList';
 
 const POINTS = [
   [
@@ -30,16 +26,9 @@ const POINTS = [
 
 export function Differences(): ReactElement {
   return (
-    <section className="why" aria-labelledby="why-heading">
-      <h2 id="why-heading">What makes it different</h2>
-      <ol className="plain-list why__list" role="list">
-        {POINTS.map(([title, text]) => (
-          <li key={title} className="panel">
-            <h3>{title}</h3>
-            <p>{text}</p>
-          </li>
-        ))}
-      </ol>
+    <section className="differences" aria-labelledby="differences-heading">
+      <h2 id="differences-heading">What makes it different</h2>
+      <PanelList className="differences__list" panels={POINTS} />
     </section>
   );
 }

@@ -1,33 +1,19 @@
-/**
- * Light / dark theme switch.
- *
- * Responsibility: a pressed-state toggle for the night theme that applies and remembers the
- * choice. Boundary: storage and the <html> attribute live in lib/preferences.ts; without a
- * stored choice the system setting decides.
- */
+/** The header's dark theme switch; with no stored choice the system setting decides. */
 import { type ReactElement, useState } from 'react';
-import { type Theme, initialTheme, setTheme } from '../../lib/preferences';
-import { Icon } from '../ui/Icon';
-
-const THEME_TOGGLE_LABEL = 'Dark theme';
+import { chooseTheme, initialTheme } from '../../lib/preferences';
+import { IconToggle } from '../ui/IconToggle';
 
 export function ThemeToggle(): ReactElement {
-  const [theme, setShown] = useState<Theme>(initialTheme);
+  const [theme, setTheme] = useState(initialTheme);
+  const dark = theme === 'dark';
+
   function toggle(): void {
-    const next: Theme = theme === 'dark' ? 'light' : 'dark';
-    setShown(next);
-    setTheme(next, true);
+    const next = dark ? 'light' : 'dark';
+    setTheme(next);
+    chooseTheme(next);
   }
+
   return (
-    <button
-      type="button"
-      className="icon-button"
-      aria-pressed={theme === 'dark'}
-      title={THEME_TOGGLE_LABEL}
-      onClick={toggle}
-    >
-      <Icon name={theme === 'dark' ? 'moon' : 'sun'} />
-      <span className="visually-hidden">{THEME_TOGGLE_LABEL}</span>
-    </button>
+    <IconToggle label="Dark theme" icon={dark ? 'moon' : 'sun'} pressed={dark} onToggle={toggle} />
   );
 }

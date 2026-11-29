@@ -1,6 +1,6 @@
 /**
- * Responsibility: a page chunk that failed to load causes one reload, never a loop, and nothing at
- * all when the browser blocks storage. Boundary: the pure decision with a fake clock and storage.
+ * A page chunk that failed to load causes one reload, never a loop, and none at all when the
+ * browser blocks storage. The clock and storage are fakes.
  */
 import { describe, expect, it, vi } from 'vitest';
 import { reloadOnceAfterChunkError } from '../../lib/chunk-recovery';

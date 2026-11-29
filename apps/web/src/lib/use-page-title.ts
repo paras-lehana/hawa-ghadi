@@ -1,9 +1,4 @@
-/**
- * Sets the document title for the current page.
- *
- * Responsibility: a distinct title per route, so browser tabs and screen readers say where the
- * reader is (WCAG 2.4.2). Boundary: each page passes its own words.
- */
+/** A distinct document title per page, so tabs and screen readers say where the reader is. */
 import { useEffect } from 'react';
 
 const PRODUCT_NAME = 'Hawa Ghadi';

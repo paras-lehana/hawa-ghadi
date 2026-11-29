@@ -1,9 +1,6 @@
 /**
- * Print: a clean paper copy of the plan or the community notice.
- *
- * Responsibility: hide the chrome (header, footer, buttons, tab bar) so Ctrl + P gives the
- * content on paper; tokens.css switches to the light values. Boundary: plan tabs may add
- * `.print-hide` to anything else that should not print.
+ * Print: the chrome (header, footer, buttons, tab bar) is hidden, so Ctrl + P puts the plan or the
+ * community notice on paper. Anything else that should not print takes `.print-hide`.
  */
 @media print {
   .skip-link,

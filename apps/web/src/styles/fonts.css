@@ -1,11 +1,9 @@
 /**
- * Self-hosted fonts: only the subsets the app renders.
+ * Fonts bundled from the @fontsource-variable packages, only the subsets the app renders.
  *
- * Responsibility: declare Outfit (Latin; Latin-extended for ₹ via a ranged face fetched
- * only when a page uses those glyphs) and Noto Sans Devanagari (Hindi, ranged) from the
- * @fontsource-variable packages. Boundary: the packages' own index.css would register every
- * script they ship; here we point at three files. font-display: swap keeps text visible while
- * they load, and the strict CSP allows `font-src 'self'` because these are bundled same-origin.
+ * Responsibility: Outfit for Latin (a ranged Latin-extended face is fetched only for glyphs such as
+ * ₹) and Noto Sans Devanagari for Hindi, each with `font-display: swap`. Boundary: three files, not
+ * the packages' index.css, which registers every script they ship; same-origin, as the CSP needs.
  */
 @font-face {
   font-family: 'Outfit Variable';

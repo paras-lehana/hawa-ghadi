@@ -1,14 +1,10 @@
 /**
- * Design tokens — "a day's sky over a smoggy city": haze-paper pages in daylight, a smog-dark
- * night sky in the dark theme, and one loud colour, the clear-sky blue of the afternoon gap.
+ * Design tokens: haze-paper pages by day, a smog-dark sky by night, one loud clear-sky blue.
  *
- * Responsibility: the single source of every colour, type, spacing, radius and motion constant.
- * Each colour is declared once with `light-dark(light, dark)`: with no stored choice the system
- * theme applies before any script runs, and the header toggle pins one with `data-theme`.
- * Boundary: components reference tokens only. Every text/background pair is measured on each test
- * run (tokens-contrast.test.ts; the table is in ACCESSIBILITY.md): text ≥ 4.5:1, borders and
- * focus rings ≥ 3:1. The sky colours are decoration, never under text. AQI category colours
- * belong to core (AQI_CATEGORY_STYLE).
+ * Responsibility: every colour, type, spacing, radius and motion constant, each colour declared
+ * once as `light-dark(light, dark)`; the system theme applies until the toggle sets `data-theme`.
+ * Boundary: tokens-contrast.test.ts measures each text pair (4.5:1) and border or focus pair (3:1)
+ * on every run; sky colours are decoration, never under text; AQI colours come from core.
  */
 :root {
   color-scheme: light dark;

@@ -1,9 +1,4 @@
-/**
- * 404: a page that does not exist, with the way back.
- *
- * Responsibility: say plainly the address is unknown and offer the two useful next steps.
- * Boundary: static copy; the router shows it for any path it does not know.
- */
+/** The 404 page: the address matches no page, with the two useful ways back. */
 import type { ReactElement } from 'react';
 import { Link } from 'react-router-dom';
 import { PageHero } from '../components/ui/PageHero';

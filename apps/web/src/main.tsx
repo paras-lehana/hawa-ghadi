@@ -1,11 +1,7 @@
 /**
- * Browser entry point.
- *
- * Responsibility: apply the stored display preferences, load the fonts and the shell's styles,
- * recover once from a page chunk that failed to load, and mount the app with the history router.
- * Boundary: no logic here; routes live in App.tsx.
- * Fonts are self-hosted files bundled from npm (no external requests, `font-src 'self'`). The
- * plan page brings its own styles with its lazy chunk.
+ * The browser entry point: apply the stored display preferences, load the fonts and the shell's
+ * styles, recover once from a page chunk that failed to load, and mount the app. The plan page
+ * brings its own styles with its lazy chunk.
  */
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
@@ -25,7 +21,7 @@ import './styles/print.css';
 // Before the first render, so a reader who chose dark never sees a light flash.
 applyStoredPreferences();
 
-// A lazy page's script or stylesheet that did not arrive gets one reload instead of a blank page.
+// Vite fires this when a lazy page's script or stylesheet did not arrive.
 window.addEventListener('vite:preloadError', (event) => {
   const reloaded = reloadOnceAfterChunkError({
     now: Date.now,

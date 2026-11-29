@@ -1,10 +1,9 @@
 /**
- * Accessible tabs — the WAI-ARIA Authoring Practices pattern with automatic activation.
+ * Accessible tabs: the WAI-ARIA tabs pattern with automatic activation.
  *
- * Responsibility: tablist / tab / tabpanel roles, a roving tabindex, Arrow Left / Right (wrapping),
- * Home / End, and aria-controls / aria-labelledby wiring. Boundary: controlled — the parent owns
- * the selected id, so a link or an Ask proposal can switch tabs. Panels mount on first visit and
- * are then kept, so work in a panel (a typed question, ticked swaps) survives switching.
+ * Responsibility: tablist, tab and tabpanel roles, a roving tabindex, Arrow Left and Right
+ * (wrapping), Home and End. Boundary: controlled, so a link or an Ask proposal can switch tabs; a
+ * panel mounts on its first visit and then stays, so work in it survives switching.
  */
 import { type KeyboardEvent, type ReactElement, type ReactNode, useRef, useState } from 'react';
 import '../../styles/tabs.css';
@@ -33,21 +32,13 @@ const KEY_MOVES: Readonly<Partial<Record<string, (index: number, count: number) 
   End: (_index, count) => count - 1,
 };
 
-/**
- * Element id of a tab, so other controls can point at it.
- * @example
- * tabElementId('plan', 'indoor'); // 'plan-tab-indoor'
- */
-export function tabElementId(idPrefix: string, id: string): string {
+/** The id of a tab, which its panel is labelled by. */
+function tabElementId(idPrefix: string, id: string): string {
   return `${idPrefix}-tab-${id}`;
 }
 
-/**
- * Element id of a tab panel.
- * @example
- * tabPanelId('plan', 'indoor'); // 'plan-panel-indoor'
- */
-export function tabPanelId(idPrefix: string, id: string): string {
+/** The id of a tab's panel, which the tab controls. */
+function tabPanelId(idPrefix: string, id: string): string {
   return `${idPrefix}-panel-${id}`;
 }
 

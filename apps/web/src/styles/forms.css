@@ -1,11 +1,7 @@
 /**
- * Form controls and the household form's layout: fields, inputs, checks, chip options, the
- * repeated person and outing cards, errors and the validation glow.
- *
- * Responsibility: every control meets the 44 px target, shows a visible focus ring and keeps a
- * 3:1 boundary. Ticked chips show fill, weight AND the visible checkbox, never colour alone. Phone
- * first: one column; short fields pair up once there is room. Boundary: the describe box and the
- * review card live in home.css.
+ * Form controls and the household form's layout: fields, inputs, checks, chips, the person and
+ * outing cards, errors and the validation glow. Every control meets the 44 px target and keeps a
+ * 3:1 boundary; a ticked chip shows fill, weight and its checkbox, never colour alone.
  */
 .field,
 .form-section,

@@ -1,12 +1,8 @@
 /**
- * "Describe your family": an empty box for the family's own words (English, Hindi or Hinglish),
- * read by Gemini into a draft they review before anything changes.
- *
- * Responsibility: the text box, the language, "Read with Gemini" with a busy state, an alert for
- * an empty box or a failed read, and the review card; Apply hands the draft to the page. The box
- * opens empty (no example text is ever sent). Boundary: the request lives in use-profile-reader.
+ * "Describe your family": the family's own words (English, Hindi or Hinglish), read by Gemini into
+ * a draft they review before anything changes. The box opens empty; no example text is ever sent.
  */
-import { type ReactElement, useEffect, useState } from 'react';
+import { type ReactElement, useState } from 'react';
 import {
   LANGUAGES,
   type Language,
@@ -14,13 +10,16 @@ import {
   type ProfileDraft,
 } from '@hawa-ghadi/core/schemas';
 import { LANGUAGE_LABELS } from '../../lib/labels';
-import { Field, optionsFor, pick } from '../form/Field';
-import { focusField } from '../form/form-validation';
+import { Field, SelectField } from '../form/Field';
+import { focusField } from '../form/focus-field';
+import { ELEMENT_IDS } from '../ui/element-ids';
+import { ErrorNotice } from '../ui/ErrorNotice';
 import { Icon } from '../ui/Icon';
 import { ProfileReview } from './ProfileReview';
 import { useProfileReader } from './use-profile-reader';
 
 export const EMPTY_TEXT_MESSAGE = 'Write a few words about your family first.';
+const DESCRIPTION_FIELD_ID = 'describe-text';
 
 export interface DescribeBoxProps {
   readonly onApply: (draft: ProfileDraft, language: Language) => void;
@@ -29,29 +28,26 @@ export interface DescribeBoxProps {
 export function DescribeBox({ onApply }: DescribeBoxProps): ReactElement {
   const [text, setText] = useState('');
   const [language, setLanguage] = useState<Language>('en');
-  const [empty, setEmpty] = useState(false);
+  const [showEmptyAlert, setShowEmptyAlert] = useState(false);
   const reader = useProfileReader();
   const { state } = reader;
+  const busy = state.status === 'reading';
 
-  useEffect(() => {
-    if (state.status === 'ready') document.getElementById('review-heading')?.focus();
-  }, [state.status]);
-
-  function read(): void {
+  function readDescription(): void {
     if (text.trim() === '') {
-      setEmpty(true);
-      focusField('describe-text');
+      setShowEmptyAlert(true);
+      focusField(DESCRIPTION_FIELD_ID);
       return;
     }
-    setEmpty(false);
+    setShowEmptyAlert(false);
     reader.read(text, language);
   }
 
   return (
-    <section id="describe" className="card describe" aria-labelledby="describe-heading">
+    <section id={ELEMENT_IDS.describe} className="card describe" aria-labelledby="describe-heading">
       <h2 id="describe-heading">Describe your family</h2>
       <Field
-        id="describe-text"
+        id={DESCRIPTION_FIELD_ID}
         label="In your own words"
         hint="Who lives with you, ages, health, daily outings and their times, your home. English, Hindi or Hinglish."
       >
@@ -66,41 +62,26 @@ export function DescribeBox({ onApply }: DescribeBoxProps): ReactElement {
         )}
       </Field>
       <div className="field-row">
-        <Field id="describe-language" label="Plan language">
-          {(control) => (
-            <select
-              {...control}
-              value={language}
-              onChange={(e) => setLanguage(pick(LANGUAGES, e.target.value, language))}
-            >
-              {optionsFor(LANGUAGES, LANGUAGE_LABELS)}
-            </select>
-          )}
-        </Field>
+        <SelectField
+          id="describe-language"
+          label="Plan language"
+          values={LANGUAGES}
+          labels={LANGUAGE_LABELS}
+          value={language}
+          onChange={setLanguage}
+        />
         <button
           type="button"
           className="button button--cta"
-          aria-disabled={state.status === 'reading'}
-          onClick={state.status === 'reading' ? undefined : read}
+          aria-disabled={busy}
+          onClick={busy ? undefined : readDescription}
         >
-          {state.status === 'reading' ? (
-            <span className="spinner" aria-hidden="true" />
-          ) : (
-            <Icon name="sparkle" />
-          )}
-          {state.status === 'reading' ? 'Reading…' : 'Read with Gemini'}
+          {busy ? <span className="spinner" aria-hidden="true" /> : <Icon name="sparkle" />}
+          {busy ? 'Reading…' : 'Read with Gemini'}
         </button>
       </div>
-      {empty ? (
-        <p className="notice notice--error" role="alert">
-          {EMPTY_TEXT_MESSAGE}
-        </p>
-      ) : null}
-      {state.status === 'error' ? (
-        <p className="notice notice--error" role="alert">
-          {state.message}
-        </p>
-      ) : null}
+      {showEmptyAlert ? <ErrorNotice>{EMPTY_TEXT_MESSAGE}</ErrorNotice> : null}
+      {state.status === 'error' ? <ErrorNotice>{state.message}</ErrorNotice> : null}
       {state.status === 'ready' ? (
         <ProfileReview
           draft={state.draft}

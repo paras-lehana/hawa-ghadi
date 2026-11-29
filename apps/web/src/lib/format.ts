@@ -1,17 +1,14 @@
 /**
- * The display formats the web needs that core does not own.
- *
- * Responsibility: today's local date (core is pure and takes `today` as input), the reader's clock
- * time, and a latency in seconds for provenance badges. Boundary: display only; every plan number
- * is formatted where it is rendered from core's values, never recomputed here, and the two-digit
- * parts and minutes-to-HH:MM are core's `twoDigits` and `clockOf`.
+ * The display formats core does not own: the reader's local day and clock time (core is pure and
+ * takes `today` as input) and a latency in seconds for the provenance badge.
  */
 import { clockOf, twoDigits } from '@hawa-ghadi/core';
 import { MINUTES_PER_HOUR } from '@hawa-ghadi/core/schemas';
 
 /** Provenance badges show one decimal of a second ("3.2 s"). */
-const SECONDS = new Intl.NumberFormat('en-IN', { maximumFractionDigits: 1 });
+const SECONDS_FORMAT = new Intl.NumberFormat('en-IN', { maximumFractionDigits: 1 });
 const MS_PER_SECOND = 1000;
+
 /**
  * A Date's calendar day in the reader's own time zone, as YYYY-MM-DD.
  * @example
@@ -45,5 +42,5 @@ export function browserToday(): string {
  * formatSeconds(3240); // '3.2 s'
  */
 export function formatSeconds(ms: number): string {
-  return `${SECONDS.format(ms / MS_PER_SECOND)} s`;
+  return `${SECONDS_FORMAT.format(ms / MS_PER_SECOND)} s`;
 }

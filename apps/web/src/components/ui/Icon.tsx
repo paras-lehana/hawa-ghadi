@@ -1,9 +1,6 @@
 /**
- * Line icons drawn from one path table (24 × 24 grid, stroke in currentColor).
- *
- * Responsibility: theme-aware pictograms for toggles and buttons without an icon font or an
- * external sprite (the CSP allows only same-origin assets). Boundary: always decorative — the
- * text beside an icon, or a visually hidden label, carries its meaning.
+ * Line icons from one path table, so the strict CSP needs no icon font or external sprite. Icons
+ * are decorative: the text beside them, or a visually hidden label, carries the meaning.
  */
 import type { ReactElement } from 'react';
 
@@ -18,7 +15,7 @@ const ICON_PATHS = {
   sparkle: 'M12 3.5l1.9 5.1 5.1 1.9-5.1 1.9L12 17.5l-1.9-5.1L5 10.5l5.1-1.9z',
 } as const;
 
-type IconName = keyof typeof ICON_PATHS;
+export type IconName = keyof typeof ICON_PATHS;
 
 export interface IconProps {
   readonly name: IconName;

@@ -1,9 +1,6 @@
 /**
- * Title block for inner pages: eyebrow, the page's one h1 and a lede.
- *
- * Responsibility: consistent openings for Plan, About and Not found. The h1 is focusable from
- * script (tabIndex -1, never a Tab stop), so a page change or a new plan can land the reader on
- * it. Boundary: presentation only; the home page has its own hero.
+ * The title block of an inner page: eyebrow, the page's one h1 and a lede. The h1 can take focus
+ * from script but is never a Tab stop, so a page change or a new plan can land the reader on it.
  */
 import type { ReactElement, ReactNode } from 'react';
 

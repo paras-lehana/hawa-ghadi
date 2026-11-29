@@ -1,9 +1,6 @@
 /**
- * Site header: mark + wordmark, primary navigation and the two toggles, over the day's sky line.
- *
- * Responsibility: brand + nav on every page. Boundary: NavLink marks the current page with
- * aria-current, so the active item is announced and underlined, not only coloured. The strip
- * under the bar (layout.css) runs dawn haze → clear afternoon → dusk smog: the product's idea.
+ * The site header: brand link, main navigation and the theme and motion toggles. NavLink marks
+ * the current page with aria-current, so it is announced and underlined, not only coloured.
  */
 import type { ReactElement } from 'react';
 import { Link, NavLink } from 'react-router-dom';

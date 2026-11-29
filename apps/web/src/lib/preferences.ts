@@ -2,10 +2,9 @@
  * Browser storage and the two display preferences (colour theme, decorative motion).
  *
  * Responsibility: guarded reads and writes for localStorage (preferences kept on this device) and
- * sessionStorage (the household, kept for this tab only), and the `data-theme` / `data-motion`
- * attributes on <html> the CSS keys off. Boundary: storage may be blocked (private mode), so every
- * access is wrapped; without a stored choice the theme follows the system (tokens.css uses
- * `light-dark()`) and motion stays on unless the system asks for less.
+ * sessionStorage (the household, kept for this tab), and the `data-theme` and `data-motion`
+ * attributes the CSS keys off. Boundary: storage may be blocked (private mode), so every access is
+ * wrapped; with no stored choice the theme follows the system and motion stays on.
  */
 
 export type Theme = 'light' | 'dark';
@@ -14,6 +13,7 @@ export type StorageArea = 'local' | 'session';
 export const THEME_STORAGE_KEY = 'hawa-ghadi:theme';
 export const MOTION_STORAGE_KEY = 'hawa-ghadi:motion';
 const MOTION_PAUSED = 'paused';
+const MOTION_PLAYING = 'playing';
 
 function area(kind: StorageArea): Storage {
   return kind === 'local' ? window.localStorage : window.sessionStorage;
@@ -66,24 +66,42 @@ export function initialMotionPaused(): boolean {
 }
 
 /**
- * Applies a theme to <html> and, when the reader chose it, remembers it.
+ * Puts a theme on <html> for this visit only.
  * @example
- * setTheme('dark', true);
+ * applyTheme('dark');
  */
-export function setTheme(theme: Theme, remember: boolean): void {
+function applyTheme(theme: Theme): void {
   document.documentElement.dataset['theme'] = theme;
-  if (remember) writeStored('local', THEME_STORAGE_KEY, theme);
 }
 
 /**
- * Sets or clears `data-motion="paused"` (base.css stops every animation) and, when chosen, remembers it.
+ * The reader's choice of theme: applied now and remembered on this device.
  * @example
- * setMotionPaused(true, true);
+ * chooseTheme('dark');
  */
-export function setMotionPaused(paused: boolean, remember: boolean): void {
+export function chooseTheme(theme: Theme): void {
+  applyTheme(theme);
+  writeStored('local', THEME_STORAGE_KEY, theme);
+}
+
+/**
+ * Sets or clears `data-motion="paused"`, which stops every animation (base.css), for this visit.
+ * @example
+ * applyMotionPaused(true);
+ */
+function applyMotionPaused(paused: boolean): void {
   if (paused) document.documentElement.dataset['motion'] = MOTION_PAUSED;
   else delete document.documentElement.dataset['motion'];
-  if (remember) writeStored('local', MOTION_STORAGE_KEY, paused ? MOTION_PAUSED : 'playing');
+}
+
+/**
+ * The reader's choice to pause or resume motion: applied now and remembered on this device.
+ * @example
+ * chooseMotionPaused(true);
+ */
+export function chooseMotionPaused(paused: boolean): void {
+  applyMotionPaused(paused);
+  writeStored('local', MOTION_STORAGE_KEY, paused ? MOTION_PAUSED : MOTION_PLAYING);
 }
 
 /**
@@ -92,6 +110,6 @@ export function setMotionPaused(paused: boolean, remember: boolean): void {
  * applyStoredPreferences();
  */
 export function applyStoredPreferences(): void {
-  setTheme(initialTheme(), false);
-  setMotionPaused(initialMotionPaused(), false);
+  applyTheme(initialTheme());
+  applyMotionPaused(initialMotionPaused());
 }

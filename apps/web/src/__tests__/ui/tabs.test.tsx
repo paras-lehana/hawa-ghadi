@@ -1,13 +1,12 @@
 /**
- * Responsibility: the WAI-ARIA tabs pattern — roles and wiring, roving tabindex, Arrow keys
- * (wrapping), Home and End, panels mounted on first visit and then kept.
- * Boundary: a controlled harness; the plan page's own tabs are tested with the plan.
+ * The WAI-ARIA tabs pattern through a controlled harness: roles and wiring, roving tabindex, the
+ * arrow, Home and End keys, and panels kept once visited. The plan's own tabs are tested with it.
  */
 import { type ReactElement, useState } from 'react';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
-import { Tabs, tabElementId, tabPanelId } from '../../components/ui/Tabs';
+import { Tabs } from '../../components/ui/Tabs';
 
 const IDS = ['clock', 'indoor', 'swaps'] as const;
 
@@ -28,12 +27,10 @@ describe('Tabs', () => {
   it('wires tabs to panels and shows only the selected one', () => {
     render(<Harness />);
     const tab = screen.getByRole('tab', { name: 'clock' });
-    expect(tab).toHaveAttribute('id', tabElementId('plan', 'clock'));
-    expect(tab).toHaveAttribute('aria-controls', tabPanelId('plan', 'clock'));
-    expect(screen.getByRole('tabpanel')).toHaveAttribute(
-      'aria-labelledby',
-      tabElementId('plan', 'clock'),
-    );
+    expect(tab).toHaveAttribute('id', 'plan-tab-clock');
+    expect(tab).toHaveAttribute('aria-controls', 'plan-panel-clock');
+    expect(screen.getByRole('tabpanel')).toHaveAttribute('aria-labelledby', 'plan-tab-clock');
+    expect(screen.getByRole('tabpanel')).toHaveAttribute('id', 'plan-panel-clock');
     expect(screen.getAllByRole('tab').map((t) => t.tabIndex)).toEqual([0, -1, -1]);
   });
 

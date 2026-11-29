@@ -1,9 +1,4 @@
-/**
- * Small, announced placeholder shown while a lazily loaded page or panel arrives.
- *
- * Responsibility: tell every reader something is loading (a polite status region) without
- * shifting the layout much. Boundary: presentation only; Suspense decides when it shows.
- */
+/** The placeholder Suspense shows while a lazily loaded page arrives, announced as a status. */
 import type { ReactElement } from 'react';
 
 export interface LoadingFallbackProps {

@@ -1,12 +1,9 @@
 /**
- * Typed API client for every server route.
+ * Typed client for every server route.
  *
- * Responsibility: call /api, validate every response with the shared core zod schema (the same
- * contract the server is tested against) and turn every failure — no network, an error status,
- * an off-contract body — into a typed {@link ApiError} value. Boundary: the only module in the
- * web app that calls `fetch`; components receive `Result`s and never parse JSON. The plan itself
- * never waits on AI: the browser computes it with core, and these calls add the forecast, place
- * search, the family reader, the explainer and Ask.
+ * Responsibility: call /api, check every reply against core's zod schema (the contract the server
+ * is tested against) and turn every failure (no network, an error status, an off-contract body)
+ * into a typed ApiError. Boundary: the only module in the web app that calls `fetch`.
  */
 import { z } from 'zod';
 import { ERROR_CODES, type ErrorCode, type Result } from '@hawa-ghadi/core';

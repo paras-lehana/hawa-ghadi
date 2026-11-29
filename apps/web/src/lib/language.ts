@@ -1,10 +1,7 @@
 /**
- * Which parts of a text are Hindi.
- *
- * Responsibility: for text the app shows but did not write (the family's own words, a model's
- * answer, a place name), say where the Devanagari is, so each Hindi part can carry lang="hi" and a
- * screen reader switches to a Hindi voice for it (WCAG 3.1.2, language of parts). Boundary:
- * script detection only; Hinglish written in Latin letters stays in the page's language.
+ * Where the Devanagari is in text the app shows but did not write (the family's words, a model's
+ * answer, a place name), so each Hindi part can carry lang="hi" (WCAG 3.1.2). Hinglish written in
+ * Latin letters stays in the page's language.
  */
 
 /** A stretch of text that is either Hindi (Devanagari words) or not. */

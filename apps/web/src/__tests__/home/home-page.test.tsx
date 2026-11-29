@@ -1,8 +1,7 @@
 /**
- * Responsibility: the home journey — the describe box opens empty and reads only on demand, its
- * review changes nothing until Apply, an empty form is refused with an alert and the first field
- * focused, a sample fills but never plans, and "Make our plan" opens /plan with the share link.
- * Boundary: fetch is stubbed; the form's sections are exercised through the page, as a family uses them.
+ * The home journey with fetch stubbed: the describe box opens empty and reads only on demand, its
+ * review changes nothing until Apply, an incomplete form is refused with the first problem
+ * focused, and a sample fills the form while only "Make our plan" opens /plan with the share link.
  */
 import type { ReactElement } from 'react';
 import { screen, waitFor, within } from '@testing-library/react';
@@ -74,6 +73,7 @@ describe('HomePage', () => {
     await userEvent.paste('Dadi ko asthma hai. Beta 8 saal ka.');
     await userEvent.click(screen.getByRole('button', { name: /read with gemini/i }));
     const review = await screen.findByRole('region', { name: /what we understood/i });
+    expect(screen.getByRole('heading', { name: /what we understood/i })).toHaveFocus();
     expect(review).toHaveTextContent('Dadi ko asthma hai');
     expect(review).toHaveTextContent(/gemini-3\.5-flash-lite/);
     expect(screen.queryByDisplayValue('Dadi')).not.toBeInTheDocument();
@@ -83,6 +83,15 @@ describe('HomePage', () => {
     expect(screen.getByRole('textbox', { name: /name it/i })).toHaveValue('School bus');
     await screen.findByRole('button', { name: /dwarka, delhi, in/i });
     expect(fetchMock.mock.calls[1]?.[0]).toBe('/api/places?q=Dwarka');
+  });
+
+  it.each([
+    ['Describe your family', '#describe'],
+    ['Fill in the form', '#household-form'],
+  ])('links the hero button "%s" to %s on the page', (name, href) => {
+    renderHome();
+    expect(screen.getByRole('link', { name })).toHaveAttribute('href', href);
+    expect(document.querySelector(href)).toBeInTheDocument();
   });
 
   it('tells the story reading-first, then the air clock', () => {

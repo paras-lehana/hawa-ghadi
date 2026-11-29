@@ -1,13 +1,11 @@
 /**
- * The "Describe your family" request: idle → reading → a draft to review, or a message.
- *
- * Responsibility: send the family's words to POST /api/ai/read-profile, keep only the latest
- * request (a newer one aborts the older), and hold the draft and its provenance until the family
- * applies or discards it. Boundary: no markup and no form changes; Apply belongs to the page.
+ * The request behind "Describe your family": idle, reading, then a draft to review or a message.
+ * A newer read aborts an older one, and the draft waits until the family applies or discards it.
  */
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import type { Language, ProfileDraft, Provenance } from '@hawa-ghadi/core/schemas';
 import { readProfile } from '../../lib/api';
+import { useLatestRequest } from '../../lib/plan/use-latest-request';
 
 type ReaderState =
   | { readonly status: 'idle' }
@@ -34,28 +32,25 @@ export interface ProfileReader {
  */
 export function useProfileReader(): ProfileReader {
   const [state, setState] = useState<ReaderState>({ status: 'idle' });
-  const pending = useRef<AbortController | null>(null);
-
-  useEffect(() => () => pending.current?.abort(), []);
+  const run = useLatestRequest();
 
   function read(text: string, language: Language): void {
-    pending.current?.abort();
-    const controller = new AbortController();
-    pending.current = controller;
     setState({ status: 'reading' });
-    void readProfile({ text, language }, controller.signal).then((result) => {
-      if (controller.signal.aborted) return;
-      setState(
-        result.ok
-          ? {
-              status: 'ready',
-              draft: result.value.draft,
-              provenance: result.value.provenance,
-              language,
-            }
-          : { status: 'error', message: result.error.message },
-      );
-    });
+    run(
+      (signal) => readProfile({ text, language }, signal),
+      (result) => {
+        setState(
+          result.ok
+            ? {
+                status: 'ready',
+                draft: result.value.draft,
+                provenance: result.value.provenance,
+                language,
+              }
+            : { status: 'error', message: result.error.message },
+        );
+      },
+    );
   }
 
   return { state, read, discard: () => setState({ status: 'idle' }) };

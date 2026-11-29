@@ -3,8 +3,8 @@
  * release that replaced the hashed files under an open tab).
  *
  * Responsibility: reload the page once, so the browser fetches the current files instead of
- * leaving a blank page; a second failure within a minute is not retried, so a broken network can
- * never loop. Boundary: decides and records; the caller supplies the clock, storage and reload.
+ * leaving a blank page. Boundary: a second failure within a minute is not retried, so a broken
+ * network can never loop; the caller supplies the clock, storage and reload.
  */
 
 /** Session key holding the time of the last recovery reload. */

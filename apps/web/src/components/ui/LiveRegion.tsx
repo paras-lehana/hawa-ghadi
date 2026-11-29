@@ -1,9 +1,6 @@
 /**
- * A live region for announcements (a recomputed plan, a filled form, a found place).
- *
- * Responsibility: one place that renders `aria-live` text correctly — the region exists from the
- * first render (screen readers ignore regions inserted together with their text) and only its
- * content changes. Boundary: the caller decides what to say and when.
+ * A polite live region for announcements. It is on the page from the first render and only its
+ * text changes, because screen readers ignore a region that arrives together with its text.
  */
 import type { ReactElement } from 'react';
 

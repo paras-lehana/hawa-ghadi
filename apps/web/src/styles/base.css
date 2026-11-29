@@ -1,10 +1,7 @@
 /**
- * Base layer: reset, typography, focus rings, the skip link, screen-reader text, small helpers
- * and the motion policy.
- *
- * Responsibility: defaults every page inherits. Boundary: surfaces and buttons are surfaces.css;
- * areas have their own files. Motion policy: every element's resting state is its final state,
- * so `animation: none` (reduced motion or the pause toggle) never hides content.
+ * The base layer: reset, typography, focus rings, the skip link, screen-reader text, small helpers
+ * and the motion policy. Every element's resting state is its final state, so `animation: none`
+ * (reduced motion or the pause toggle) never hides content.
  */
 *,
 *::before,

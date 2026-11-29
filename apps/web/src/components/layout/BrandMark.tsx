@@ -1,10 +1,6 @@
 /**
- * Logo mark: a clock face of clear sky, its hands at three o'clock, with a band of haze below.
- *
- * Responsibility: the brand symbol in the header and footer (public/favicon.svg draws the same
- * shapes with literal colours). The idea is the product: the afternoon gap in the smog, read off
- * a clock. Boundary: decorative (aria-hidden); the link around it carries the name. Lines draw
- * in currentColor and the face and haze take tokens through classes, never inline styles.
+ * The logo mark: a clock face of clear sky, its hands at three o'clock, over a band of haze
+ * (public/favicon.svg draws the same shapes). Decorative; the text beside it carries the name.
  */
 import type { ReactElement } from 'react';
 

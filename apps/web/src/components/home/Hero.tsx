@@ -1,11 +1,9 @@
 /**
- * The home page's opening: the one h1, the pitch, the day's sky and two ways in.
- *
- * Responsibility: say in five seconds on a phone what Hawa Ghadi does and for whom, then point at
- * the two ways to start (describe the family in your own words, or fill the form). Boundary:
- * static copy; the boundary line (not medical advice) is repeated in the footer on every page.
+ * The home page's opening: the page's one h1, the pitch, the day's sky and the two ways to start
+ * (describe the family in your own words, or fill in the form).
  */
 import type { ReactElement } from 'react';
+import { ELEMENT_IDS } from '../ui/element-ids';
 import { SkyBand } from './SkyBand';
 
 export function Hero(): ReactElement {
@@ -22,10 +20,10 @@ export function Hero(): ReactElement {
           lungs and off your street.
         </p>
         <div className="actions">
-          <a className="button button--cta" href="#describe">
+          <a className="button button--cta" href={`#${ELEMENT_IDS.describe}`}>
             Describe your family
           </a>
-          <a className="button" href="#household-form">
+          <a className="button" href={`#${ELEMENT_IDS.householdForm}`}>
             Fill in the form
           </a>
         </div>

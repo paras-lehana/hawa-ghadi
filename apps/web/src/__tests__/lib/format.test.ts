@@ -1,7 +1,6 @@
 /**
- * Responsibility: the web's display formats — the reader's calendar day and clock time (local,
- * not UTC), and latency in seconds.
- * Boundary: pure functions with a pinned Date; the reader's own time zone is what they must follow.
+ * The display formats: the reader's local calendar day and clock time (not UTC) from a pinned
+ * Date, and a latency in seconds.
  */
 import { describe, expect, it } from 'vitest';
 import { browserToday, clockTime, formatSeconds, toIsoDay } from '../../lib/format';

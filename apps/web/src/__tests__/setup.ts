@@ -1,9 +1,6 @@
 /**
- * Test setup: jest-dom matchers, and a clean DOM, address, storage and stubs between tests.
- *
- * Responsibility: the shared environment for every web test. Boundary: no global fetch mock —
- * each test stubs exactly the responses it needs; the address returns to "/" and the household
- * store re-reads it, so no test depends on another's share link or session.
+ * Test setup: jest-dom matchers, and after every test a clean DOM, address, storage and stubs, so
+ * no test depends on another's share link or session. Each test stubs the fetch replies it needs.
  */
 import '@testing-library/jest-dom/vitest';
 import * as matchers from '@testing-library/jest-dom/matchers';

@@ -1,9 +1,7 @@
 /**
- * Responsibility: every text/background and control/background pair the tokens define meets WCAG
- * 2.x contrast in both themes — text 4.5:1 (1.4.3), borders and focus rings 3:1 (1.4.11) —
- * measured from tokens.css itself (each `light-dark(light, dark)` read for its theme), so a token
- * edit that breaks contrast fails here. Translucent colours are composited over the background.
- * Boundary: the pairs the stylesheets draw; the sky colours are decoration and never sit under text.
+ * Every text and control colour pair the tokens define meets WCAG contrast in both themes (text
+ * 4.5:1, borders and focus rings 3:1), read from tokens.css itself, so a token edit that breaks
+ * contrast fails here. Translucent colours are composited over their background first.
  */
 import { describe, expect, it } from 'vitest';
 import tokensCss from '../../styles/tokens.css?raw';

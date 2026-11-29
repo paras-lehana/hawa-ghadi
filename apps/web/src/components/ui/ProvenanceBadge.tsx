@@ -1,10 +1,6 @@
 /**
- * Who produced an AI-backed answer: Gemini (which model, how long, or a saved answer) or the
- * labelled offline twin and why.
- *
- * Responsibility: one honest badge for the family reader, the plan explainer and Ask, so a
- * reader always knows whether a model or the deterministic fallback wrote what they see.
- * Boundary: presentation of core's `Provenance`; the server fills it.
+ * Who wrote an AI-backed answer: Gemini (which model and how fast, or a saved answer) or the
+ * labelled offline helper and why. The family reader, the explainer and Ask all show this badge.
  */
 import type { ReactElement } from 'react';
 import { CACHE_ENGINE, type OfflineReason, type Provenance } from '@hawa-ghadi/core/schemas';
@@ -15,6 +11,12 @@ const OFFLINE_REASON_WORDS: Readonly<Record<OfflineReason, string>> = {
   daily_quota: 'today’s free AI limit is used up',
   upstream_error: 'the AI model did not answer',
   not_configured: 'no AI model is set up here',
+};
+
+/** A decorative mark for each kind of writer; the words beside it say the same. */
+const PROVENANCE_MARKS: Readonly<Record<Provenance['mode'], string>> = {
+  gemini: '✦',
+  offline: '◇',
 };
 
 export interface ProvenanceBadgeProps {
@@ -43,7 +45,7 @@ export function provenanceWords(provenance: Provenance): string {
 export function ProvenanceBadge({ provenance }: ProvenanceBadgeProps): ReactElement {
   return (
     <p className={`badge badge--${provenance.mode}`}>
-      <span aria-hidden="true">{provenance.mode === 'gemini' ? '✦' : '◇'}</span>{' '}
+      <span aria-hidden="true">{PROVENANCE_MARKS[provenance.mode]}</span>{' '}
       {provenanceWords(provenance)}
     </p>
   );

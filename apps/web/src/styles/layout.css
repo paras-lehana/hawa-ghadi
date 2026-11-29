@@ -1,11 +1,6 @@
 /**
- * App shell: the header with its sky strip, navigation, toggles, the page column and the night
- * footer.
- *
- * Responsibility: the chrome every page shares. The header is solid paper (no glass) with the
- * day's sky as a 4 px strip under it — night, dawn haze, the clear afternoon, dusk smog — the
- * shell's one ornament; the footer carries the same strip over the night city. Boundary: page
- * content styles live in home, forms and about CSS.
+ * The app shell: the header, navigation, toggles, the page column and the night footer. A 4 px
+ * strip of the day's sky under the header, repeated over the footer, is the shell's one ornament.
  */
 .site-header {
   position: sticky;

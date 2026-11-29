@@ -1,15 +1,19 @@
 /**
- * Responsibility: the shell every page shares — skip link, landmarks, the current page marked in
- * the nav, the theme and motion toggles (applied and remembered), the footer's attribution and
- * boundary, About with its sources and catalog, the 404 page, and focus moving to the new h1.
- * Boundary: renders App in a memory router; fetch is stubbed for the catalog.
+ * The shell every page shares, rendered through App in a memory router: skip link, landmarks, the
+ * current page in the nav, the theme and motion choices, the footer's attribution, About with its
+ * sources and catalog (fetch stubbed), the 404 page, and focus moving to the new page's h1.
  */
-import { screen } from '@testing-library/react';
+import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { SOURCES } from '@hawa-ghadi/core/domain';
 import { App } from '../../App';
-import { MOTION_STORAGE_KEY, THEME_STORAGE_KEY } from '../../lib/preferences';
+import { sourceAnchorId } from '../../components/ui/element-ids';
+import {
+  MOTION_STORAGE_KEY,
+  THEME_STORAGE_KEY,
+  applyStoredPreferences,
+} from '../../lib/preferences';
 import { jsonResponse, renderAt, stubFetch } from '../helpers';
 
 const CATALOG = {
@@ -54,9 +58,25 @@ describe('app shell', () => {
       'aria-pressed',
       'true',
     );
-    await userEvent.click(screen.getByRole('button', { name: /pause animations/i }));
+    const pause = screen.getByRole('button', { name: /pause animations/i });
+    await userEvent.click(pause);
     expect(document.documentElement.dataset['motion']).toBe('paused');
     expect(window.localStorage.getItem(MOTION_STORAGE_KEY)).toBe('paused');
+    expect(pause).toHaveAttribute('aria-pressed', 'true');
+    await userEvent.click(pause);
+    expect(document.documentElement.dataset['motion']).toBeUndefined();
+    expect(window.localStorage.getItem(MOTION_STORAGE_KEY)).toBe('playing');
+  });
+
+  it('applies the stored theme and motion choices before the app renders', () => {
+    window.localStorage.setItem(THEME_STORAGE_KEY, 'dark');
+    window.localStorage.setItem(MOTION_STORAGE_KEY, 'paused');
+    applyStoredPreferences();
+    expect(document.documentElement.dataset['theme']).toBe('dark');
+    expect(document.documentElement.dataset['motion']).toBe('paused');
+    renderAt(<App />, '/');
+    for (const name of [/dark theme/i, /pause animations/i])
+      expect(screen.getByRole('button', { name })).toHaveAttribute('aria-pressed', 'true');
   });
 
   it('credits the air data and states the medical boundary in the footer', () => {
@@ -77,8 +97,12 @@ describe('app shell', () => {
     expect(
       await screen.findByRole('heading', { level: 1, name: /how hawa ghadi works/i }),
     ).toBeInTheDocument();
-    for (const source of SOURCES)
-      expect(screen.getByRole('link', { name: source.title })).toHaveAttribute('href', source.url);
+    for (const source of SOURCES) {
+      const link = screen.getByRole('link', { name: source.title });
+      expect(link).toHaveAttribute('href', source.url);
+      // "Why this?" links to /about#source-<id>, so each entry carries that id.
+      expect(link.closest('li')).toHaveAttribute('id', sourceAnchorId(source.id));
+    }
     expect(await screen.findByRole('heading', { name: 'Gemini API' })).toBeInTheDocument();
     expect(screen.getByText('In use')).toBeInTheDocument();
     expect(fetchMock.mock.calls[0]?.[0]).toBe('/api/google/services');
@@ -88,6 +112,16 @@ describe('app shell', () => {
     stubFetch(jsonResponse({ error: { code: 'INTERNAL', message: 'Catalog unavailable.' } }, 500));
     renderAt(<App />, '/about');
     expect(await screen.findByText('Catalog unavailable.')).toBeInTheDocument();
+  });
+
+  it('takes the footer link to the sources on About and focuses them', async () => {
+    stubFetch(jsonResponse(CATALOG));
+    renderAt(<App />, '/');
+    const link = screen.getByRole('link', { name: 'Method and sources' });
+    expect(link).toHaveAttribute('href', '/about#sources');
+    await userEvent.click(link);
+    const sources = await screen.findByRole('region', { name: 'Sources' });
+    await waitFor(() => expect(sources).toHaveFocus());
   });
 
   it('shows the 404 page for an unknown address and moves focus to the new page', async () => {

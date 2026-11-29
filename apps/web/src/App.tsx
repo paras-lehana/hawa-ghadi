@@ -1,10 +1,7 @@
 /**
- * Route table and app shell.
- *
- * Responsibility: map URLs to pages inside the shared layout — "/" the family's details, "/plan"
- * the air plan, "/about" method and sources, anything else the 404 page. Boundary: the router
- * itself is supplied by the caller (BrowserRouter in the browser, MemoryRouter in tests); the
- * layout's Suspense boundary covers the lazily loaded pages.
+ * The route table inside the shared layout: "/" the family's details, "/plan" the air plan,
+ * "/about" method and sources, anything else the 404 page. The caller supplies the router
+ * (BrowserRouter in the browser, MemoryRouter in tests).
  */
 import { type ReactElement, lazy } from 'react';
 import { Route, Routes } from 'react-router-dom';

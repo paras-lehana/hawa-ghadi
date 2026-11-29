@@ -1,15 +1,13 @@
 /**
- * About: how the plan is made, its limits, the sources register and the Google services catalog.
- *
- * Responsibility: explain the method in four steps a family can follow, state the limits plainly
- * (estimates, model versus station, implied GRAP stage, not medical advice), list every source
- * with its grade and the Google services in use. Boundary: copy here describes what the code
- * does; numbers live in core and are not repeated here.
+ * About: the method in four steps, its limits stated plainly, the sources register and the Google
+ * services catalog. The copy describes what the code does; the numbers stay in core.
  */
 import type { ReactElement } from 'react';
 import { GoogleServices } from '../components/about/GoogleServices';
 import { SourcesRegister } from '../components/about/SourcesRegister';
+import { ELEMENT_IDS } from '../components/ui/element-ids';
 import { PageHero } from '../components/ui/PageHero';
+import { PanelList } from '../components/ui/PanelList';
 import { usePageTitle } from '../lib/use-page-title';
 import '../styles/about.css';
 
@@ -53,14 +51,7 @@ export function AboutPage(): ReactElement {
       </PageHero>
       <section aria-labelledby="method-heading">
         <h2 id="method-heading">Method</h2>
-        <ol className="plain-list method" role="list">
-          {METHOD.map(([title, text]) => (
-            <li key={title} className="panel">
-              <h3>{title}</h3>
-              <p>{text}</p>
-            </li>
-          ))}
-        </ol>
+        <PanelList className="method" panels={METHOD} />
       </section>
       <section aria-labelledby="limits-heading">
         <h2 id="limits-heading">Limits</h2>
@@ -70,7 +61,7 @@ export function AboutPage(): ReactElement {
           ))}
         </ul>
       </section>
-      <section id="sources" aria-labelledby="sources-heading" tabIndex={-1}>
+      <section id={ELEMENT_IDS.sources} aria-labelledby="sources-heading" tabIndex={-1}>
         <h2 id="sources-heading">Sources</h2>
         <SourcesRegister />
       </section>

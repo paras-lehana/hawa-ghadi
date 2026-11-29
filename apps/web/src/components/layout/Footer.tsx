@@ -1,15 +1,11 @@
 /**
- * Site footer: what the product is, where the air data comes from, the medical boundary and the
- * privacy promise.
- *
- * Responsibility: persistent trust information on every page, including the attribution the air
- * data's licence asks for (Open-Meteo, Copernicus CAMS, CC BY 4.0). Boundary: static copy; every
- * claim matches how the app works (the plan is computed in the browser; no accounts and no
- * database; details are redacted before any text reaches the AI model).
+ * The site footer: what the product is, the medical boundary, the attribution the air data's
+ * licence asks for (Open-Meteo, Copernicus CAMS, CC BY 4.0) and the privacy promise.
  */
 import type { ReactElement } from 'react';
 import { Link } from 'react-router-dom';
 import { DISCLAIMER } from '@hawa-ghadi/core/domain';
+import { ELEMENT_IDS } from '../ui/element-ids';
 import { BrandMark } from './BrandMark';
 
 export function Footer(): ReactElement {
@@ -45,7 +41,7 @@ export function Footer(): ReactElement {
             <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.
           </p>
           <p>No accounts and no database: your plan is worked out in this browser.</p>
-          <Link to="/about#sources">Method and sources</Link>
+          <Link to={`/about#${ELEMENT_IDS.sources}`}>Method and sources</Link>
         </div>
       </div>
     </footer>

@@ -1,8 +1,6 @@
 /**
- * Tabs: a bar of tabs whose selected tab shows by fill, weight and an underline.
- *
- * Responsibility: visuals for components/ui/Tabs. Tabs wrap rather than scroll, so no tab hides
- * off-screen at 390 px. Boundary: behaviour and ARIA live in Tabs.tsx.
+ * The tab bar: the selected tab shows by fill, weight and an underline. Tabs wrap rather than
+ * scroll, so none hides off-screen on a phone.
  */
 .tabs__list {
   display: flex;
