@@ -27,8 +27,8 @@ the AI, and never show a number the engine did not compute.
 ## Notes on the hosting layer
 
 The public domain sits behind Cloudflare, which can inject its own web-analytics script into pages. The strict CSP
-(`script-src 'self'`) blocks it, so a browser console on that domain may show one blocked-script message from Cloudflare;
-the app itself ships no analytics and loads nothing from another origin.
+(`script-src 'self'`) blocks it, so a browser console on that domain may show one blocked-script message from
+Cloudflare; the app itself ships no analytics and loads nothing from another origin.
 
 ## Data handling
 

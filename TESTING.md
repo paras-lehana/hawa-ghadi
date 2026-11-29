@@ -17,8 +17,9 @@ weekly totals add up); route tests compare the server's answer with core's own o
 
 ## Coverage
 
-Thresholds are enforced in each Vitest config (core 95/95/95/90 lines, statements, functions, branches; server 85/85/85/75;
-web per its config). Measured at 0.2.0: core 98.8% statements, 91.6% branches, server 99.3% statements, 94.1% branches, web 96.1% statements, 84.0% branches.
+Thresholds are enforced in each Vitest config (core 95/95/95/90 lines, statements, functions, branches; server
+85/85/85/75; web per its config). Measured at 0.2.0: core 98.8% statements, 91.6% branches, server 99.3% statements,
+94.1% branches, web 96.1% statements, 84.0% branches.
 
 ## Running
 
@@ -31,6 +32,6 @@ bash scripts/preflight.sh # secrets, private files, banned patterns, casts, abso
 
 ## AI evaluation battery
 
-Offline in CI, live on demand: every number in an explanation exists in the engine output; medicine, diagnosis and emergency
-questions are refused in English, Hindi and Hinglish; the profile reader drops a field whose quote is not in the text; a
-proposal naming a missing outing is rejected.
+Offline in CI, live on demand: every number in an explanation exists in the engine output; medicine, diagnosis and
+emergency questions are refused in English, Hindi and Hinglish; the profile reader drops a field whose quote is not in
+the text; a proposal naming a missing outing is rejected.

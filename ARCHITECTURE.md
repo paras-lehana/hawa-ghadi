@@ -26,8 +26,9 @@ browser ── GET /api/places?q=  ───────►  Open-Meteo geocodin
 | Server        | `apps/server`               | Air and place clients, rate limits, security headers, model gateway client, AI jobs, static web                                                   | No rules; core holds them                       |
 | Web           | `apps/web`                  | Form, air clock, tabs, share link                                                                                                                 | Display and state; every number comes from core |
 
-Core exposes subpath exports (`/schemas`, `/domain`, `/engine`, `/genai`, `/integrations`) so the browser never imports
-server-only code.
+Core is one pure package with subpath exports (`/schemas`, `/domain`, `/engine`, `/genai`, `/integrations`). The web
+takes its domain logic from the subpaths and small shared helpers (dates, results, errors) from the root; the package
+declares no side effects, so the bundler drops everything the web does not use.
 
 ## The plan
 

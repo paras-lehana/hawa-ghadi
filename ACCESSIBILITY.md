@@ -22,10 +22,10 @@ live site.
 
 ## Contrast
 
-Every text pair is at least 4.5:1 and every input border and focus ring at least 3:1, in both themes: 45 pairs, with the WCAG ratio as the
-gate. They are measured on every test run (`apps/web/src/__tests__/styles/tokens-contrast.test.ts`), so the table cannot drift from
-the stylesheet. The sky colours are decoration and never sit under text. AQI category colours are core's
-(`AQI_CATEGORY_STYLE`) and carry their own measured text colour.
+Every text pair is at least 4.5:1 and every input border and focus ring at least 3:1, in both themes: 45 pairs, with the
+WCAG ratio as the gate. They are measured on every test run (`apps/web/src/__tests__/styles/tokens-contrast.test.ts`),
+so the table cannot drift from the stylesheet. The sky colours are decoration and never sit under text. AQI category
+colours are core's (`AQI_CATEGORY_STYLE`) and carry their own measured text colour.
 
 ## Testing
 

@@ -13,7 +13,8 @@ curl -s https://hawaghadi.lehana.in/api/health
 curl -s "https://hawaghadi.lehana.in/api/air?lat=28.6&lon=77.2" | head -c 300   # 72 hours of modelled air for Delhi
 ```
 
-Then open the site, press **Dwarka family** (under "Or try a sample family"), press **Make our plan**, and open **Why this?** on any card.
+Then open the site, press **Dwarka family** (under "Or try a sample family"), press **Make our plan**, and open **Why
+this?** on any card.
 
 ## Chosen Vertical
 
@@ -46,8 +47,9 @@ The model reads, writes and explains; code decides. Tested engines compute every
 from sourced tables (each row has a source and an A–D grade, rendered on the About page). Impact numbers are ranges,
 because the factors behind them are ranges, and each carries its rule, inputs, formula and sources under **Why this?**.
 Masks are advised beside the numbers and never counted in the savings. Gemini sees only the plan's own facts, and an
-answer containing a number that is not among them (the emergency number 112 is the one safety constant allowed) is replaced by the offline text. Every AI feature has a labelled
-offline twin, so the app works with no key and never shows an error page when the model is busy.
+answer containing a number that is not among them (the emergency number 112 is the one safety constant allowed) is
+replaced by the offline text. Every AI feature has a labelled offline twin, so the app works with no key and never shows
+an error page when the model is busy.
 
 ## How the Solution Works
 
@@ -87,8 +89,8 @@ core engines in the browser: calibrate ─► CPCB-scale estimate ─► windows
 ## GenAI Architecture
 
 Read the family, explain the plan and answer questions, through the owner's llm-service gateway to the Gemini API free
-tier, with nonce-fenced prompts, PII redaction, schema and guard checks, a daily budget and offline twins. Details and one
-row per job: [GENAI_ARCHITECTURE.md](GENAI_ARCHITECTURE.md).
+tier, with nonce-fenced prompts, PII redaction, schema and guard checks, a daily budget and offline twins. Details and
+one row per job: [GENAI_ARCHITECTURE.md](GENAI_ARCHITECTURE.md).
 
 ## Tech stack
 
@@ -104,11 +106,12 @@ npm run verify                                  # type-check, lint, format, dupl
 
 ## For evaluators
 
-Open in this order: [README](README.md) → [ARCHITECTURE.md](ARCHITECTURE.md) → [GENAI_ARCHITECTURE.md](GENAI_ARCHITECTURE.md) →
-[SECURITY.md](SECURITY.md) → [TESTING.md](TESTING.md) → [ACCESSIBILITY.md](ACCESSIBILITY.md) →
-[EVALUATION_MAPPING.md](EVALUATION_MAPPING.md); the engines are in [`packages/core/src/engine`](packages/core/src/engine).
+Open in this order: [README](README.md) → [ARCHITECTURE.md](ARCHITECTURE.md) →
+[GENAI_ARCHITECTURE.md](GENAI_ARCHITECTURE.md) → [SECURITY.md](SECURITY.md) → [TESTING.md](TESTING.md) →
+[ACCESSIBILITY.md](ACCESSIBILITY.md) → [EVALUATION_MAPPING.md](EVALUATION_MAPPING.md); the engines are in
+[`packages/core/src/engine`](packages/core/src/engine).
 
 ## Licence and disclaimer
 
-MIT. Hawa Ghadi gives information, not medical advice: for symptoms see a doctor, and for an emergency call 112. Air data:
-Open-Meteo.com (CC BY 4.0) from Copernicus Atmosphere Monitoring Service information.
+MIT. Hawa Ghadi gives information, not medical advice: for symptoms see a doctor, and for an emergency call 112. Air
+data: Open-Meteo.com (CC BY 4.0) from Copernicus Atmosphere Monitoring Service information.

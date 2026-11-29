@@ -20,22 +20,23 @@ Where each evaluation area is delivered, with a path for every claim.
   [`server.ts`](apps/server/src/server.ts), [`config.ts`](apps/server/src/config.ts)
 - Strict TypeScript (`noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`, `verbatimModuleSyntax`) →
   [`tsconfig.base.json`](tsconfig.base.json)
-- Repo-wide ESLint (typescript-eslint strict, jsx-a11y strict, react-hooks) with limits on file size, depth, parameters and
-  complexity, zero warnings → [`eslint.config.js`](eslint.config.js)
-- No copy-pasted code (jscpd threshold 0), no constant or helper defined twice, no banned patterns or casts, size budget →
-  `npm run dup-check`, [`scripts/preflight.sh`](scripts/preflight.sh), [`CONTRIBUTING.md`](CONTRIBUTING.md)
+- Repo-wide ESLint (typescript-eslint strict, jsx-a11y strict, react-hooks) with limits on file size, depth, parameters
+  and complexity, zero warnings → [`eslint.config.js`](eslint.config.js)
+- No copy-pasted code (jscpd threshold 0), no constant or helper defined twice, no banned patterns or casts, size budget
+  → `npm run dup-check`, [`scripts/preflight.sh`](scripts/preflight.sh), [`CONTRIBUTING.md`](CONTRIBUTING.md)
 - Every file opens with its responsibility and boundary; files stay under 250 lines and components under 150.
 
 ## 2. Problem Statement Alignment
 
 - Each phrase of the brief maps to a feature and a file →
   [README: Problem Statement Alignment](README.md#problem-statement-alignment)
-- Decisions from the family's own context, explained: calibration to a trusted reading, a per-person routine planner with
-  the dose saved on every move, two ledgers with ranges and "Why this?" →
-  [`engine/calibrate.ts`](packages/core/src/engine/calibrate.ts), [`engine/routine.ts`](packages/core/src/engine/routine.ts),
-  [`engine/trace.ts`](packages/core/src/engine/trace.ts)
+- Decisions from the family's own context, explained: calibration to a trusted reading, a per-person routine planner
+  with the dose saved on every move, two ledgers with ranges and "Why this?" →
+  [`engine/calibrate.ts`](packages/core/src/engine/calibrate.ts),
+  [`engine/routine.ts`](packages/core/src/engine/routine.ts), [`engine/trace.ts`](packages/core/src/engine/trace.ts)
 - Communities: a society, school or office advisory with the GRAP stage and group totals →
-  [`engine/community.ts`](packages/core/src/engine/community.ts), [`components/plan/community`](apps/web/src/components/plan/community)
+  [`engine/community.ts`](packages/core/src/engine/community.ts),
+  [`components/plan/community`](apps/web/src/components/plan/community)
 - Four sample households drive the README, the personas test and the demo →
   [`domain/samples.ts`](packages/core/src/domain/samples.ts), [`e2e/personas.spec.ts`](e2e/personas.spec.ts)
 - A stated boundary: information, not medical advice; estimates with ranges; the GRAP stage is implied, not announced →
@@ -48,7 +49,8 @@ Where each evaluation area is delivered, with a path for every claim.
 - Strict input schemas with reasoned limits; unique ids; no outing across midnight →
   [`limits.ts`](packages/core/src/schemas/limits.ts), [`household.ts`](packages/core/src/schemas/household.ts)
 - Prompt-injection controls: nonce fences, Unicode sanitising including bidi isolates, schema and guard checks →
-  [`prompt-boundary.ts`](packages/core/src/genai/prompt-boundary.ts), [`sanitize.ts`](packages/core/src/security/sanitize.ts)
+  [`prompt-boundary.ts`](packages/core/src/genai/prompt-boundary.ts),
+  [`sanitize.ts`](packages/core/src/security/sanitize.ts)
 - PII redaction before any model call or cache key → [`redact.ts`](packages/core/src/privacy/redact.ts)
 - Location privacy: rounded in the browser, snapped to a 0.1° cell on the server, India-only proxy →
   [`air-service.ts`](apps/server/src/air/air-service.ts)
@@ -69,7 +71,8 @@ Where each evaluation area is delivered, with a path for every claim.
 
 - Layers, counts and coverage → [TESTING.md](TESTING.md)
 - Journeys and personas against the live URL → [`e2e`](e2e)
-- AI evaluation battery (faithfulness, refusals, quote guard) → [`packages/core/src/__tests__`](packages/core/src/__tests__)
+- AI evaluation battery (faithfulness, refusals, quote guard) →
+  [`packages/core/src/__tests__`](packages/core/src/__tests__)
 
 ## 6. Accessibility
 
@@ -80,6 +83,6 @@ Where each evaluation area is delivered, with a path for every claim.
 
 ## Google services
 
-Gemini API (free tier) through the owner's gateway, Calendar template links, Maps URLs, Gmail compose links, YouTube search
-links, self-hosted Google Fonts. The catalog is served at `/api/google/services` and rendered on the About page →
+Gemini API (free tier) through the owner's gateway, Calendar template links, Maps URLs, Gmail compose links, YouTube
+search links, self-hosted Google Fonts. The catalog is served at `/api/google/services` and rendered on the About page →
 [`service-catalog.ts`](packages/core/src/google/service-catalog.ts)
