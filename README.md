@@ -5,6 +5,9 @@ and shows how much smoke each choice keeps out of your lungs and off your street
 
 Version 0.3.0 · live at **https://hawaghadi.lehana.in** · health: https://hawaghadi.lehana.in/api/health
 
+Watch the two-minute demo at https://hawaghadi.lehana.in/demo and the 30-second reel at
+https://hawaghadi.lehana.in/demo-reel.
+
 ## 30-second check
 
 ```bash
@@ -32,6 +35,8 @@ swap is worth: a metro ride, a closed window, a purifier in the right room.
 
 | Feature             | What it does for the family                                                                                                                                  | Google service                            |
 | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------- |
+| Place and map       | Google suggests places as you type, India first, and a map preview confirms the area before the plan is made                                                 | Places API (New)                          |
+| Air map             | The air around home this hour on a map: 49 cells of the CPCB-scale estimate, with a legend and a list of readings                                            | Air Quality API heatmap, when switched on |
 | Local truth         | Enter a reading you trust (a CPCB station, an outdoor monitor); the forecast keeps its hourly shape and takes your level, with the raw model shown beside it | —                                         |
 | The air clock       | A 48-hour dial for today and tomorrow, with a table alternative, the cleanest and worst windows and the CPCB-scale estimate                                  | —                                         |
 | Per-person routines | Flexible outings move to the best start and mode; each move shows the dose saved for every person on it, as a range, with "Why this?"                        | Calendar event links, Maps station search |
@@ -75,16 +80,16 @@ core engines in the browser: calibrate ─► CPCB-scale estimate ─► windows
 
 ## Problem Statement Alignment
 
-| The brief asks for                                    | Where it lives                                                                                                                                                                                                          |
-| ----------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| A GenAI-powered assistant                             | Three Gemini jobs, each with guards and an offline twin: [`packages/core/src/genai`](packages/core/src/genai), [`apps/server/src/services/ai-services.ts`](apps/server/src/services/ai-services.ts)                     |
-| Families and communities                              | A household of people by age band and condition; a society, school or office advisory: [`schemas/household.ts`](packages/core/src/schemas/household.ts), [`engine/community.ts`](packages/core/src/engine/community.ts) |
-| Severe winter smog and urban air pollution            | Hourly CAMS forecast, CPCB breakpoints, GRAP, calibration: [`engine/aqi.ts`](packages/core/src/engine/aqi.ts), [`engine/calibrate.ts`](packages/core/src/engine/calibrate.ts)                                           |
-| Low-emission daily routines                           | The routine planner: time shifts and mode swaps, constrained by emissions and extra time: [`engine/routine.ts`](packages/core/src/engine/routine.ts)                                                                    |
-| Indoor air quality hacks                              | Airing slot, purifier sizing, indoor sources, DIY filter: [`engine/indoor.ts`](packages/core/src/engine/indoor.ts), [`engine/room-air.ts`](packages/core/src/engine/room-air.ts)                                        |
-| Sustainable alternatives                              | A swap catalogue with costs and both ledgers: [`domain/home/swaps.ts`](packages/core/src/domain/home/swaps.ts), [`engine/impact/ledger.ts`](packages/core/src/engine/impact/ledger.ts)                                  |
-| Tailored to location and lifestyle                    | A place search (India), the household, outings, home and budget: [`apps/web/src/components/form`](apps/web/src/components/form)                                                                                         |
-| Clearly explaining the direct impact of their choices | Two ledgers on every choice, with range, formula and source under "Why this?": [`engine/trace.ts`](packages/core/src/engine/trace.ts), [`apps/web/src/components/plan/clock`](apps/web/src/components/plan/clock)       |
+| The brief asks for                                    | Where it lives                                                                                                                                                                                                                              |
+| ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A GenAI-powered assistant                             | Three Gemini jobs, each with guards and an offline twin: [`packages/core/src/genai`](packages/core/src/genai), [`apps/server/src/services/ai-services.ts`](apps/server/src/services/ai-services.ts)                                         |
+| Families and communities                              | A household of people by age band and condition; a society, school or office advisory: [`schemas/household.ts`](packages/core/src/schemas/household.ts), [`engine/community.ts`](packages/core/src/engine/community.ts)                     |
+| Severe winter smog and urban air pollution            | Hourly CAMS forecast, CPCB breakpoints, GRAP, calibration: [`engine/aqi.ts`](packages/core/src/engine/aqi.ts), [`engine/calibrate.ts`](packages/core/src/engine/calibrate.ts)                                                               |
+| Low-emission daily routines                           | The routine planner: time shifts and mode swaps, constrained by emissions and extra time: [`engine/routine.ts`](packages/core/src/engine/routine.ts)                                                                                        |
+| Indoor air quality hacks                              | Airing slot, purifier sizing, indoor sources, DIY filter: [`engine/indoor.ts`](packages/core/src/engine/indoor.ts), [`engine/room-air.ts`](packages/core/src/engine/room-air.ts)                                                            |
+| Sustainable alternatives                              | A swap catalogue with costs and both ledgers: [`domain/home/swaps.ts`](packages/core/src/domain/home/swaps.ts), [`engine/impact/ledger.ts`](packages/core/src/engine/impact/ledger.ts)                                                      |
+| Tailored to location and lifestyle                    | Google place suggestions with a map preview, the air map around home, the household, outings, home and budget: [`apps/web/src/components/form`](apps/web/src/components/form), [`apps/web/src/components/map`](apps/web/src/components/map) |
+| Clearly explaining the direct impact of their choices | Two ledgers on every choice, with range, formula and source under "Why this?": [`engine/trace.ts`](packages/core/src/engine/trace.ts), [`apps/web/src/components/plan/clock`](apps/web/src/components/plan/clock)                           |
 
 ## GenAI Architecture
 

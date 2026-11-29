@@ -5,7 +5,11 @@ pure TypeScript package that runs in the browser (instant, works offline) and on
 the same numbers). Nothing about a family is stored on the server.
 
 ```
-browser ── GET /api/places?q=  ───────►  Open-Meteo geocoding (cached 24 h)
+browser ── GET /api/places?q=  ───────►  Open-Meteo geocoding (cached 24 h): the basic search
+   │    ── GET /api/places/suggest|details ─► Google Places API (New): server key, daily cap, 503 → basic search
+   │    ── GET /api/air/grid?lat=&lon= ─►  one Open-Meteo call for 49 points around home (cached 30 min)
+   │    ── GET /api/air/heatmap/z/x/y ──►  Google Air Quality heatmap tiles (off until switched on)
+   │    ── GET /media/* ─────────────────►  the launch video and the reel, read-only
    │    ── GET /api/air?lat=&lon= ────►  Open-Meteo air quality, CAMS forecast (cached per 0.1° cell, 60 min)
    │                                      └─ on failure: the labelled "typical winter day" from core
    │    core engines run in the browser:  household + air series ─► plan (air clock, indoor, swaps, community)

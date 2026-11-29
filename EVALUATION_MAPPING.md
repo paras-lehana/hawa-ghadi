@@ -83,6 +83,7 @@ Where each evaluation area is delivered, with a path for every claim.
 
 ## Google services
 
-Gemini API (free tier) through the owner's gateway, Calendar template links, Maps URLs, Gmail compose links, YouTube
-search links, self-hosted Google Fonts. The catalog is served at `/api/google/services` and rendered on the About page →
+Gemini API (free tier) through the owner's gateway, Places API (New) for place suggestions and the Air Quality API
+heatmap (both server-side with daily caps; the heatmap is off until switched on), Calendar template links, Maps URLs,
+Gmail compose links, YouTube search links, self-hosted Google Fonts. The catalog is served at `/api/google/services` and rendered on the About page →
 [`service-catalog.ts`](packages/core/src/google/service-catalog.ts)
