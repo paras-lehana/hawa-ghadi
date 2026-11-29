@@ -1,11 +1,12 @@
 /**
  * The shell every page shares, rendered through App in a memory router: skip link, landmarks, the
- * current page in the nav, the theme and motion choices, the footer's attribution, About with its
- * sources and catalog (fetch stubbed), the 404 page, and focus moving to the new page's h1.
+ * current page in the nav, the theme and motion choices (with the theme's cross-fade), the footer's
+ * attribution and skyline, About with its sources and catalog (fetch stubbed), the 404 page, and
+ * focus moving to the new page's h1.
  */
 import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { SOURCES } from '@hawa-ghadi/core/domain';
 import { App } from '../../App';
 import { sourceAnchorId } from '../../components/ui/element-ids';
@@ -66,6 +67,55 @@ describe('app shell', () => {
     await userEvent.click(pause);
     expect(document.documentElement.dataset['motion']).toBeUndefined();
     expect(window.localStorage.getItem(MOTION_STORAGE_KEY)).toBe('playing');
+  });
+
+  it('cross-fades into the new theme where view transitions exist and motion is welcome', async () => {
+    const startViewTransition = vi.fn((update: () => void) => {
+      update();
+    });
+    Object.defineProperty(document, 'startViewTransition', {
+      value: startViewTransition,
+      configurable: true,
+    });
+    try {
+      renderAt(<App />, '/');
+      await userEvent.click(screen.getByRole('button', { name: /dark theme/i }));
+      expect(startViewTransition).toHaveBeenCalledTimes(1);
+      expect(document.documentElement.dataset['theme']).toBe('dark');
+      // Paused animations: the theme switches at once, without the cross-fade.
+      document.documentElement.dataset['motion'] = 'paused';
+      await userEvent.click(screen.getByRole('button', { name: /dark theme/i }));
+      expect(startViewTransition).toHaveBeenCalledTimes(1);
+      expect(document.documentElement.dataset['theme']).toBe('light');
+    } finally {
+      Reflect.deleteProperty(document, 'startViewTransition');
+    }
+  });
+
+  it('skips the cross-fade when the system asks for reduced motion', async () => {
+    const startViewTransition = vi.fn();
+    Object.defineProperty(document, 'startViewTransition', {
+      value: startViewTransition,
+      configurable: true,
+    });
+    vi.stubGlobal('matchMedia', (query: string) => ({ matches: query.includes('reduce') }));
+    try {
+      renderAt(<App />, '/');
+      await userEvent.click(screen.getByRole('button', { name: /dark theme/i }));
+      expect(startViewTransition).not.toHaveBeenCalled();
+      expect(document.documentElement.dataset['theme']).toBe('dark');
+    } finally {
+      Reflect.deleteProperty(document, 'startViewTransition');
+    }
+  });
+
+  it('raises the city’s skyline over the footer, as decoration', () => {
+    renderAt(<App />, '/');
+    const city = screen.getByRole('contentinfo').querySelector('svg.site-footer__city');
+    expect(city).toHaveAttribute('aria-hidden', 'true');
+    const [blocks, roofs] = [...(city?.querySelectorAll('path') ?? [])];
+    expect(roofs?.getAttribute('d')).toMatch(/^M0 174h14/);
+    expect(blocks?.getAttribute('d')).toBe(`${roofs?.getAttribute('d') ?? ''}V200H0z`);
   });
 
   it('applies the stored theme and motion choices before the app renders', () => {

@@ -1,11 +1,13 @@
 /**
- * About: the method in four steps, its limits stated plainly, the sources register and the Google
- * services catalog. The copy describes what the code does; the numbers stay in core.
+ * About: the method in four numbered steps with their icons, its limits stated plainly, the sources
+ * register with each source's grade and the Google services catalog. The copy describes what the
+ * code does; the numbers stay in core.
  */
 import type { ReactElement } from 'react';
 import { GoogleServices } from '../components/about/GoogleServices';
 import { SourcesRegister } from '../components/about/SourcesRegister';
 import { ELEMENT_IDS } from '../components/ui/element-ids';
+import { Icon } from '../components/ui/Icon';
 import { PageHero } from '../components/ui/PageHero';
 import { PanelList } from '../components/ui/PanelList';
 import { usePageTitle } from '../lib/use-page-title';
@@ -15,18 +17,22 @@ const METHOD = [
   [
     'The forecast',
     'The hourly air forecast for your place (Copernicus CAMS through Open-Meteo). If it cannot be fetched, a typical winter day is used and labelled as such.',
+    <Icon name="cloud" badge />,
   ],
   [
     'Your reading is the truth',
     'An outdoor reading you trust from today, from a CPCB station or a monitor kept outside, sets the level: the forecast keeps its hour-by-hour shape and takes your level, and the correction fades through tomorrow. A purifier or indoor monitor reads indoor air, so it is never used.',
+    <Icon name="gauge" badge />,
   ],
   [
     'Code decides',
     'Tested rules rank the hours by their PM2.5, find the cleanest and worst hours, move each flexible outing inside its window and price every choice: what each person breathes and what the trip adds to the street, as ranges with the formula and source.',
+    <Icon name="clock" badge />,
   ],
   [
     'Gemini reads and explains',
     'Gemini turns your own words into the form for you to check, explains the plan and answers questions. It never makes a number: a figure that is not in the plan is rejected, and a labelled offline helper answers when the model cannot.',
+    <Icon name="sparkle" badge />,
   ],
 ] as const;
 
@@ -55,7 +61,7 @@ export function AboutPage(): ReactElement {
       </section>
       <section aria-labelledby="limits-heading">
         <h2 id="limits-heading">Limits</h2>
-        <ul>
+        <ul className="limits">
           {LIMITS.map((line) => (
             <li key={line}>{line}</li>
           ))}

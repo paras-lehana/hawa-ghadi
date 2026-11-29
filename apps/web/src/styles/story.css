@@ -1,0 +1,189 @@
+/**
+ * The home page's story sections: how it works, inside your plan, why the hour matters and what
+ * makes it different.
+ *
+ * Responsibility: phone first, one column; the steps three across, the plan preview as a bento
+ * with the air clock tall, and the facts three across once there is room. Cards change surface,
+ * not shadow, because none of them is a button. Each card rises a little as it scrolls into view
+ * where the browser has scroll timelines; without them, or with reduced motion, it is simply there.
+ */
+.story {
+  display: grid;
+  gap: var(--space-5);
+}
+
+.story > h2 {
+  margin: 0;
+  font-size: var(--text-2xl);
+  letter-spacing: -0.025em;
+}
+
+.story__lede {
+  max-width: var(--reading-width);
+  margin: calc(-1 * var(--space-2)) 0 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-lg);
+}
+
+.steps,
+.bento,
+.facts,
+.differences__list {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.story .panel,
+.fact {
+  display: grid;
+  align-content: start;
+  gap: var(--space-2);
+  min-width: 0;
+  padding: var(--space-5) var(--space-4);
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+}
+
+.story .panel h3,
+.fact h3 {
+  margin: var(--space-2) 0 0;
+}
+
+.story .panel p,
+.fact p {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+/* The step marker: a ring that fills by a third at each step, the number in its centre. */
+.steps {
+  counter-reset: step;
+}
+
+.steps .panel {
+  position: relative;
+  counter-increment: step;
+}
+
+.steps .panel::before {
+  position: absolute;
+  top: var(--space-3);
+  left: var(--space-3);
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  background:
+    radial-gradient(closest-side, var(--color-surface) 72%, transparent 75%),
+    conic-gradient(var(--cta-bg) var(--turn), var(--color-rule) 0);
+  color: var(--color-ink);
+  font-weight: 800;
+  content: counter(step);
+}
+
+.steps .panel:nth-child(1) {
+  --turn: 120deg;
+}
+
+.steps .panel:nth-child(2) {
+  --turn: 240deg;
+}
+
+.steps .panel:nth-child(3) {
+  --turn: 360deg;
+}
+
+/* Each point's icon sits beside its title, the text below both, so a card stays short. */
+.differences__list .panel {
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: var(--space-3);
+  align-items: center;
+}
+
+.differences__list .panel h3 {
+  margin: 0;
+}
+
+.differences__list .panel p {
+  grid-column: 1 / -1;
+}
+
+.fact .fact-chart {
+  height: 8rem;
+  margin-bottom: var(--space-2);
+}
+
+.fact__source {
+  font-size: var(--text-sm);
+}
+
+@media (min-width: 40rem) {
+  .bento,
+  .differences__list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .bento .panel:first-child {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (min-width: 52rem) {
+  .steps,
+  .facts {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  /* Three across, a card is narrow enough for its picture to reach under the step marker. */
+  .steps .panel {
+    padding-top: calc(var(--space-3) + 3rem);
+  }
+}
+
+/* Wide screens: the air clock tall on the left, the community notice wide along the bottom. */
+@media (min-width: 64rem) {
+  .bento {
+    grid-template-columns: minmax(0, 1.25fr) repeat(2, minmax(0, 1fr));
+  }
+
+  .bento .panel:first-child {
+    grid-row: span 2;
+    grid-column: auto;
+    align-content: center;
+  }
+
+  .bento .panel:last-child {
+    grid-template-columns: minmax(0, 13rem) minmax(0, 1fr);
+    grid-column: span 2;
+    column-gap: var(--space-5);
+    align-items: center;
+  }
+
+  .bento .panel:last-child > .art {
+    grid-row: span 2;
+  }
+
+  .differences__list {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@keyframes story-rise {
+  from {
+    transform: translateY(2.5rem) scale(0.96);
+  }
+}
+
+/* Transform only: the cards stay fully opaque, so text is never faded mid-scroll. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .story .panel,
+    .fact {
+      animation: story-rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 30%;
+    }
+  }
+}

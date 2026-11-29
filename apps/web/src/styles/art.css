@@ -1,0 +1,206 @@
+/**
+ * The home page's small pictures and charts: one drawing style for the steps, the plan preview,
+ * the facts and the 404 page.
+ *
+ * Responsibility: ink outlines on surface fills, the day's sky and sun as tints, the accent for the
+ * family's own things and green for the clean hours, all from tokens so both themes come free.
+ * Charts follow one spec: 2 px lines over a faint wash, thin bars with a rounded end, markers with
+ * a ring in the surface colour, and labels in the text inks, never the data colour. Boundary:
+ * nothing here carries meaning the words beside it do not.
+ */
+/* Phones keep the pictures small so a card stays near one thumb's scroll; wider screens grow them. */
+.art {
+  display: block;
+  width: 100%;
+  max-width: 11rem;
+  height: auto;
+  margin-inline: auto;
+  overflow: visible;
+}
+
+.art--dial {
+  max-width: 13rem;
+}
+
+@media (min-width: 40rem) {
+  .art {
+    max-width: 15rem;
+  }
+
+  .art--dial {
+    max-width: 19rem;
+  }
+}
+
+.art__paper {
+  fill: var(--color-surface);
+  stroke: var(--color-ink);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.art__line,
+.art__track {
+  fill: none;
+  stroke: var(--color-ink);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.art__track {
+  stroke-width: 3;
+  stroke-dasharray: 1 8;
+}
+
+.art__sky {
+  fill: var(--sky-noon);
+}
+
+.art__sun {
+  fill: var(--sky-sun);
+}
+
+.art__dusk {
+  fill: var(--sky-dusk);
+}
+
+.art__accent {
+  fill: var(--cta-bg);
+}
+
+.art__clean {
+  fill: var(--color-success);
+}
+
+.art__ink {
+  fill: var(--color-ink);
+}
+
+.art__rule {
+  fill: var(--color-border);
+  opacity: 0.6;
+}
+
+.art__haze {
+  fill: var(--sky-dawn);
+  opacity: 0.75;
+}
+
+.art__city {
+  fill: var(--sky-city);
+}
+
+.art__air {
+  stroke: var(--color-link);
+}
+
+.art__faded {
+  stroke-dasharray: 3 3;
+  opacity: 0.75;
+}
+
+.art__cell {
+  stroke: var(--color-ink);
+  stroke-width: 0.6;
+}
+
+.art__words {
+  fill: var(--color-ink);
+  font-size: 11px;
+  font-weight: 650;
+}
+
+.art__words--small {
+  fill: var(--color-text-muted);
+  font-size: 10px;
+  text-anchor: middle;
+}
+
+/* The 404 page: the lost clock veiled by the drifting smog, beside the words on wide screens. */
+.lost {
+  display: grid;
+  gap: var(--space-5);
+  align-items: center;
+  padding-top: var(--space-6);
+}
+
+.lost__art {
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding-block: var(--space-5);
+}
+
+.lost__art .smog-sky {
+  z-index: 1;
+  opacity: 0.85;
+}
+
+.lost__words .page-hero {
+  padding-top: 0;
+}
+
+@media (min-width: 48rem) {
+  .lost {
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    min-height: 60svh;
+  }
+
+  .lost__art {
+    order: 1;
+  }
+}
+
+.fact-chart {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+
+.fact-chart__axis {
+  fill: none;
+  stroke: var(--color-border);
+  stroke-width: 1;
+}
+
+.fact-chart__area {
+  fill: var(--cta-bg);
+  opacity: 0.1;
+}
+
+.fact-chart__line {
+  fill: none;
+  stroke: var(--cta-bg);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.fact-chart__dot {
+  stroke: var(--color-surface);
+  stroke-width: 2;
+}
+
+.fact-chart__dot--low {
+  fill: var(--color-success);
+}
+
+.fact-chart__dot--high {
+  fill: var(--color-danger);
+}
+
+.fact-chart__bar {
+  fill: var(--cta-bg);
+}
+
+.fact-chart__label {
+  fill: var(--color-text-muted);
+  font-size: 12.5px;
+  font-weight: 600;
+  text-anchor: middle;
+}
+
+.fact-chart__label--start {
+  text-anchor: start;
+}

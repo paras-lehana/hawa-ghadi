@@ -1,6 +1,7 @@
 /**
  * The app shell: the header, navigation, toggles, the page column and the night footer. A 4 px
- * strip of the day's sky under the header, repeated over the footer, is the shell's one ornament.
+ * strip of the day's sky under the header and the city's skyline over the footer are the shell's
+ * two ornaments; the theme cross-fades when it changes.
  */
 .site-header {
   position: sticky;
@@ -9,6 +10,14 @@
   border-bottom: var(--sky-strip) solid;
   border-image: var(--sky-line) 1;
   background: var(--color-bg);
+}
+
+/* Where blur is supported the header turns to frosted glass, because the page scrolls under it. */
+@supports (backdrop-filter: blur(1px)) {
+  .site-header {
+    background: color-mix(in srgb, var(--color-bg) 86%, transparent);
+    backdrop-filter: blur(14px) saturate(1.2);
+  }
 }
 
 .site-header__inner {
@@ -33,13 +42,18 @@
   text-decoration: none;
 }
 
-/* The mark draws its lines in currentColor; the face is the clear sky, the haze is ochre. */
+/* The mark draws its lines in currentColor: a clear-sky face, ochre haze and the green window. */
 .brand__mark {
   width: 2.25rem;
   height: 2.25rem;
   fill: none;
   stroke-linecap: round;
   stroke-linejoin: round;
+  transition: transform var(--duration) var(--ease-out);
+}
+
+.brand:hover .brand__mark {
+  transform: rotate(-12deg);
 }
 
 .brand__face {
@@ -48,6 +62,10 @@
 
 .brand__haze {
   stroke: var(--color-haze-text);
+}
+
+.brand__window {
+  stroke: var(--color-success);
 }
 
 .brand__name {
@@ -87,22 +105,45 @@
 }
 
 .site-nav a {
-  padding: 0 var(--space-2);
+  --nav-pad: var(--space-2);
+
+  position: relative;
+  padding: 0 var(--nav-pad);
   color: var(--color-text-muted);
   font-size: var(--text-sm);
   font-weight: 650;
   text-decoration: none;
 }
 
-/* The current page: ink, weight AND an underline, never colour alone. */
+/* The smallest phones: tighter links keep the two toggles on the header's one row. */
+@media (max-width: 22.5rem) {
+  .site-nav a {
+    --nav-pad: var(--space-1);
+  }
+}
+
+/* The underline grows from the middle on hover; the current page keeps it, with ink and weight. */
+.site-nav a::after {
+  position: absolute;
+  right: var(--nav-pad);
+  bottom: 0.55rem;
+  left: var(--nav-pad);
+  height: 2px;
+  border-radius: 2px;
+  background: currentcolor;
+  content: '';
+  transform: scaleX(0);
+  transition: transform var(--duration) var(--ease-out);
+}
+
 .site-nav a:hover,
 .site-nav a[aria-current='page'] {
   color: var(--color-ink);
 }
 
-.site-nav a[aria-current='page'] {
-  text-decoration: underline 2px;
-  text-underline-offset: 0.45em;
+.site-nav a:hover::after,
+.site-nav a[aria-current='page']::after {
+  transform: scaleX(1);
 }
 
 .icon-button {
@@ -116,11 +157,18 @@
   background: transparent;
   color: var(--color-ink);
   cursor: pointer;
+  transition:
+    background-color var(--duration) ease,
+    transform var(--duration-press) var(--ease-out);
 }
 
 .icon-button:hover,
 .icon-button[aria-pressed='true'] {
   background: var(--color-surface-selected);
+}
+
+.icon-button:active {
+  transform: scale(0.92);
 }
 
 .site-main {
@@ -133,12 +181,33 @@
   padding-top: var(--space-7);
 }
 
+/* The footer is the city at night: its skyline rises over the page's bottom margin. */
 .site-footer {
-  border-top: var(--sky-strip) solid;
-  border-image: var(--sky-line) 1;
+  position: relative;
+  margin-top: var(--city-height);
   background: var(--night-bg);
   color: var(--night-dim);
   font-size: var(--text-sm);
+}
+
+.site-footer__city {
+  position: absolute;
+  bottom: calc(100% - 1px);
+  left: 0;
+  width: 100%;
+  height: var(--city-height);
+}
+
+.site-footer__blocks {
+  fill: var(--night-bg);
+}
+
+/* A hairline along the roofs keeps the city visible on the dark theme's night-blue page. */
+.site-footer__roofs {
+  fill: none;
+  stroke: var(--night-line);
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
 }
 
 .site-footer a {
@@ -149,7 +218,7 @@
 .site-footer__inner {
   display: grid;
   gap: var(--space-5);
-  padding-block: var(--space-7) var(--space-6);
+  padding-block: var(--space-6);
 }
 
 @media (min-width: 48rem) {
@@ -165,6 +234,12 @@
   align-items: center;
   color: var(--night-ink);
   font-weight: 700;
+}
+
+/* The theme change cross-fades (ThemeToggle starts it; reduced motion skips it). */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 320ms;
 }
 
 /* On a short screen, or with large text, a sticky header would cover the content it scrolls over. */

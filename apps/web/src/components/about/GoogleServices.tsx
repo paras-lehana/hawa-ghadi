@@ -42,7 +42,7 @@ export function GoogleServices(): ReactElement {
       {state.services.map((service) => (
         <li key={service.id} className="panel">
           <h3>{service.name}</h3>
-          <p className="badge">{SERVICE_STATUS_WORDS[service.status]}</p>
+          <p className={`badge badge--${service.status}`}>{SERVICE_STATUS_WORDS[service.status]}</p>
           <p>{service.purpose}</p>
         </li>
       ))}

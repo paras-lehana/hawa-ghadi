@@ -1,6 +1,10 @@
 /**
- * About: the method steps, the sources register and the services catalog at reading width, with
- * method and services in two columns on wide screens.
+ * About: the method steps, the limits, the sources register and the services catalog at reading
+ * width, with method and services in two columns on wide screens.
+ *
+ * Responsibility: each method step carries its icon and its number; each source shows its grade
+ * as a chip that says the grade in words, and each service its status the same way, so no colour
+ * stands alone. Boundary: every pair of text and chip colours is a measured token pair.
  */
 .about section {
   max-width: var(--reading-width);
@@ -14,10 +18,103 @@
   counter-reset: step;
 }
 
-/* The step number sits in the heading's line, not on a line of its own. */
-.method h3::before {
-  content: counter(step) ' · ';
+.method .panel,
+.services .panel {
+  display: grid;
+  align-content: start;
+  gap: var(--space-2);
+  background: var(--color-surface);
+}
+
+.method .panel {
   counter-increment: step;
+}
+
+.method .panel p,
+.services .panel p:last-child {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+/* The step number leads its title in a small filled disc. */
+.method h3::before {
+  display: inline-grid;
+  place-items: center;
+  width: 1.6rem;
+  height: 1.6rem;
+  margin-right: var(--space-2);
+  border-radius: 50%;
+  background: var(--cta-bg);
+  color: var(--cta-ink);
+  font-size: var(--text-sm);
+  vertical-align: 0.1em;
+  content: counter(step);
+}
+
+.limits {
+  display: grid;
+  gap: var(--space-2);
+  padding-left: 1.25rem;
+}
+
+.limits li::marker {
+  color: var(--color-haze-text);
+}
+
+.sources {
+  display: grid;
+  gap: var(--space-3);
+  padding-left: 1.5rem;
+}
+
+.sources li {
+  padding-left: var(--space-1);
+}
+
+.sources li::marker {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.sources__meta,
+.grade {
+  display: block;
+  width: fit-content;
+  font-size: var(--text-sm);
+}
+
+.sources__meta {
+  color: var(--color-text-muted);
+}
+
+/* Scoped: the plan page's provenance badges share the .badge class. */
+.grade,
+.services .badge {
+  margin-top: var(--space-1);
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-pill);
+  font-weight: 650;
+}
+
+.grade--a,
+.services .badge--implemented {
+  background: var(--color-success-soft);
+  color: var(--color-success);
+}
+
+.grade--b {
+  background: var(--color-surface-selected);
+  color: var(--color-link);
+}
+
+.grade--c,
+.grade--d,
+.services .badge--declined {
+  background: var(--color-bg-alt);
+  color: var(--color-text-muted);
+}
+
+.grade--d {
   color: var(--color-haze-text);
 }
 

@@ -36,20 +36,23 @@
   --sky-dusk: light-dark(#94737f, #4d3a4c);
   --sky-sun: light-dark(#f4cf72, #d9b25a);
   --sky-city: light-dark(#2c2f40, #070910);
-  --sky-line: linear-gradient(
-    90deg,
-    var(--sky-night),
-    var(--sky-dawn) 24%,
-    var(--sky-noon) 52% 62%,
-    var(--sky-dusk) 80%,
-    var(--sky-night)
-  );
+  /* One list of stops for the header's strip and the air clock's bezel. */
+  --sky-stops:
+    var(--sky-night), var(--sky-dawn) 24%, var(--sky-noon) 52% 62%, var(--sky-dusk) 80%,
+    var(--sky-night);
+  --sky-line: linear-gradient(90deg, var(--sky-stops));
+  /* Laid round the dial like its hours: midnight at the bottom, noon at the top. */
+  --sky-dial: conic-gradient(from 180deg, var(--sky-stops));
   /* The footer is the city at night in both themes. */
   --night-bg: #10131f;
   --night-ink: #ece8df;
   --night-dim: #b9b6af;
   --night-link: #9ccbec;
+  /* The roofline over the footer: decoration, never under text. */
+  --night-line: #4a5170;
+  --city-height: clamp(2rem, 5vw, 3rem);
   --shadow-card: 0 1px 2px rgb(15 18 32 / 8%), 0 14px 36px -22px rgb(15 18 32 / 40%);
+  --shadow-lift: 0 2px 4px rgb(15 18 32 / 10%), 0 12px 24px -14px rgb(15 18 32 / 45%);
 
   /* Outfit for Latin (one variable file), Noto Sans Devanagari for Hindi: two families. */
   --font-sans:
@@ -60,7 +63,7 @@
   --text-lg: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem);
   --text-xl: clamp(1.25rem, 1.1rem + 0.6vw, 1.6rem);
   --text-2xl: clamp(1.6rem, 1.3rem + 1.4vw, 2.4rem);
-  --text-hero: clamp(2.4rem, 1.5rem + 4.6vw, 4.6rem);
+  --text-hero: clamp(2rem, 1.2rem + 3.4vw, 4rem);
   --space-1: 0.25rem;
   --space-2: 0.5rem;
   --space-3: 0.75rem;
@@ -79,8 +82,13 @@
   --content-width: 72rem;
   --reading-width: 42rem;
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
   --duration: 250ms;
+  --duration-press: 140ms;
   --duration-glow: 3s;
+  /* The home page's one moment: the hand's lap round the day, each of 24 bars lit a step apart. */
+  --clock-lap: 1.6s;
+  --clock-step: calc(var(--clock-lap) / 24);
 }
 
 :root[data-theme='light'] {

@@ -1,9 +1,11 @@
 /**
- * Home: the hero with the day's sky, the story, the describe box with its review card and the
- * form, in one column on a phone. The haze drift is the page's one motion.
+ * Home: the hero, the story sections, the describe box with its review card, and the form.
+ *
+ * Responsibility: the page's layout, phone first. The hero's art, caption and copy are placed by
+ * named grid areas, so the phone and the desktop compositions are each designed rather than one
+ * squeezed into the other. Boundary: the pictures' drawing and motion are hero-art.css and art.css.
  */
 .home,
-.hero,
 .describe,
 .review,
 .household-form {
@@ -11,16 +13,101 @@
   gap: var(--space-6);
 }
 
-/* The describe box and the form are a reading column; the hero and the story use the full width. */
-.home > :not(.hero, .differences, .visually-hidden) {
+.home {
+  gap: clamp(var(--space-7), 8vw, 6rem);
+}
+
+/* The describe box and the form are a reading column; the story sections use the full width. */
+.home > .describe,
+.home > .household-form {
   width: 100%;
   max-width: 46rem;
   margin-inline: auto;
 }
 
+/* One column on phones and tablets, kept to a reading column so the headline reaches the first
+   screen on a tablet too; two columns from 60 rem. */
 .hero {
-  align-items: center;
-  padding-top: var(--space-6);
+  display: grid;
+  grid-template-areas: 'art' 'caption' 'copy';
+  gap: var(--space-4);
+  width: 100%;
+  max-width: 34rem;
+  margin-inline: auto;
+  padding-top: var(--space-4);
+}
+
+.hero__art {
+  position: relative;
+  display: grid;
+  grid-area: art;
+  container-type: inline-size;
+  isolation: isolate;
+}
+
+/* The words and the clock share one cell: word behind (z 1), clock (z 2), word in front (z 3).
+   No wrapper takes a z-index, or the front word could not rise above the clock. */
+.hero__art > .hero__word,
+.hero__art > .air-clock {
+  grid-area: 1 / 1;
+}
+
+/* The clock sits right of centre, so the word behind it keeps its last letter in view. */
+.hero__art > .air-clock {
+  z-index: 2;
+  align-self: center;
+  justify-self: end;
+  width: 72cqi;
+  margin-block: 12cqi;
+  margin-right: 2cqi;
+}
+
+.hero__word {
+  margin: 0;
+  color: var(--color-ink);
+  font-size: min(23cqi, 9rem);
+  font-weight: 800;
+  line-height: 0.8;
+  letter-spacing: -0.05em;
+  pointer-events: none;
+  user-select: none;
+  animation: word-clear 900ms var(--ease-out) both;
+}
+
+.hero__word--behind {
+  z-index: 1;
+  align-self: start;
+  justify-self: start;
+  color: var(--color-link);
+}
+
+/* A halo in the page colour keeps the front word legible where it crosses the clock. */
+.hero__word--front {
+  z-index: 3;
+  align-self: end;
+  justify-self: end;
+  -webkit-text-stroke: 0.08em var(--color-bg);
+  paint-order: stroke fill;
+  animation-delay: 140ms;
+}
+
+/* The name rises out of the haze with the clock's lap. The h1, the page's largest text, does not
+   move, so the first paint is never held back. */
+@keyframes word-clear {
+  from {
+    opacity: 0;
+    transform: translateY(0.18em);
+  }
+}
+
+.hero__copy {
+  grid-area: copy;
+}
+
+.hero__name {
+  margin-bottom: var(--space-2);
+  color: var(--color-haze-text);
+  font-weight: 650;
 }
 
 .hero h1 {
@@ -28,89 +115,36 @@
   letter-spacing: -0.03em;
 }
 
-@media (min-width: 56rem) {
-  .hero {
-    grid-template-columns: 1.1fr 1fr;
-    gap: var(--space-7);
-  }
+.hero__lede {
+  max-width: 34rem;
+  color: var(--color-text-muted);
+  font-size: var(--text-lg);
 }
 
-.sky-band {
+.hero__actions .button {
+  flex: 1 1 14rem;
+}
+
+.hero__caption {
+  grid-area: caption;
+  max-width: 38rem;
   margin: 0;
-}
-
-/* The sky is the shared --sky-line gradient; the SVG draws only the sun, haze and city on it. */
-.sky-band svg {
-  display: block;
-  width: 100%;
-  height: auto;
-  border-radius: var(--radius-card);
-  background: var(--sky-line);
-}
-
-.sky-band__sun {
-  fill: var(--sky-sun);
-}
-
-.sky-band__haze {
-  fill: none;
-  stroke: var(--sky-dawn);
-  stroke-width: 7;
-  stroke-linecap: round;
-  opacity: 0.6;
-  animation: haze-drift 14s ease-in-out infinite alternate;
-}
-
-.sky-band__haze--dusk {
-  stroke: var(--sky-dusk);
-}
-
-@keyframes haze-drift {
-  to {
-    transform: translateX(28px);
-  }
-}
-
-.sky-band__city {
-  fill: var(--sky-city);
-}
-
-.sky-band figcaption {
-  display: flex;
-  justify-content: space-between;
-  margin-top: var(--space-2);
   color: var(--color-text-muted);
   font-size: var(--text-xs);
-  font-weight: 600;
 }
 
-/* The story: one column on a phone, two once there is room; the step number leads each title. */
-.differences__list {
-  display: grid;
-  gap: var(--space-3);
-  counter-reset: difference;
-}
-
-.differences__list h3::before {
-  content: counter(difference) ' · ';
-  counter-increment: difference;
-  color: var(--color-haze-text);
-}
-
-.differences__list p {
-  margin: 0;
-  color: var(--color-text-muted);
-}
-
-@media (min-width: 40rem) {
-  .differences__list {
-    grid-template-columns: 1fr 1fr;
+@media (min-width: 60rem) {
+  .hero {
+    max-width: none;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+    grid-template-areas: 'copy art' 'copy caption';
+    column-gap: var(--space-7);
+    align-items: center;
+    padding-top: var(--space-6);
   }
-}
 
-@media (min-width: 64rem) {
-  .differences__list {
-    grid-template-columns: repeat(4, 1fr);
+  .hero__actions .button {
+    flex: 0 0 auto;
   }
 }
 

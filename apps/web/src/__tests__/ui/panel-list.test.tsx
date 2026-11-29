@@ -9,6 +9,18 @@ const PANELS = [
 ] as const;
 
 describe('PanelList', () => {
+  it('puts a panel’s picture above its title when it has one', () => {
+    render(
+      <PanelList
+        className="steps"
+        panels={[['The forecast', 'Hourly air.', <svg key="art" data-testid="art" />]]}
+      />,
+    );
+    const item = screen.getByRole('listitem');
+    expect(item.firstElementChild).toBe(screen.getByTestId('art'));
+    expect(within(item).getByRole('heading', { level: 3 })).toHaveTextContent('The forecast');
+  });
+
   it('lists each panel with its title and text, in order', () => {
     render(<PanelList className="method" panels={PANELS} />);
     const list = screen.getByRole('list');

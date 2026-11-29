@@ -111,12 +111,12 @@ a {
   list-style: none;
 }
 
+/* A small line naming the page's part of the product, in sentence case like everything else. */
 .eyebrow {
+  margin-bottom: var(--space-2);
   color: var(--color-haze-text);
-  font-size: var(--text-xs);
+  font-size: var(--text-sm);
   font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
 }
 
 .lede,
@@ -137,6 +137,15 @@ a {
   stroke-width: 1.8;
   stroke-linecap: round;
   stroke-linejoin: round;
+}
+
+.icon--badge {
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0.6rem;
+  border-radius: 50%;
+  background: var(--color-surface-selected);
+  color: var(--color-link);
 }
 
 .loading-fallback {

@@ -74,11 +74,28 @@
   line-height: 1.2;
   text-decoration: none;
   cursor: pointer;
-  transition: background-color var(--duration) ease;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--duration) ease,
+    box-shadow var(--duration) ease,
+    transform var(--duration-press) var(--ease-out);
 }
 
 .button:hover {
   background: var(--color-surface-selected);
+}
+
+/* A mouse or pen lifts a button a little; every press sinks it, so a tap visibly lands. */
+@media (hover: hover) {
+  .button:hover {
+    box-shadow: var(--shadow-lift);
+    transform: translateY(-1px);
+  }
+}
+
+.button:active {
+  box-shadow: none;
+  transform: translateY(0) scale(0.97);
 }
 
 .button--cta {
