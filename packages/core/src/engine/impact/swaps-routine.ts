@@ -18,7 +18,8 @@ import type { Range } from '../../schemas/common.js';
 import type { Routine, TravelMode } from '../../schemas/household.js';
 import { MAX_LABEL_CHARS, MAX_LINE_CHARS } from '../../schemas/limits.js';
 import type { Swap } from '../../schemas/plan.js';
-import type { Candidate, RoutineDayResult } from '../routine.js';
+import type { Candidate } from '../routine-candidates.js';
+import type { RoutineDayResult } from '../routine.js';
 import type { TraceInput, TraceLog } from '../trace.js';
 import { betterLedgers, compareSwaps } from './rank.js';
 
