@@ -9,7 +9,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { Language, ProfileDraft, Provenance } from '@hawa-ghadi/core/schemas';
 import { readProfile } from '../../lib/api';
 
-export type ReaderState =
+type ReaderState =
   | { readonly status: 'idle' }
   | { readonly status: 'reading' }
   | {

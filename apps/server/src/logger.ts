@@ -5,7 +5,7 @@
  * shippers parse. Boundary: bodies, queries, keys and addresses are never passed in.
  */
 
-export type LogSeverity = 'INFO' | 'WARNING' | 'ERROR';
+type LogSeverity = 'INFO' | 'WARNING' | 'ERROR';
 
 export interface Logger {
   log(severity: LogSeverity, message: string, fields?: Record<string, string | number>): void;

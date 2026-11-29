@@ -39,7 +39,7 @@ const DEFAULT_CEILING_M = 2.75;
 /** A new outing starts at 7 am, the start of the school and office morning. */
 const DEFAULT_START = '07:00';
 
-export const DEFAULT_HOME: Home = {
+const DEFAULT_HOME: Home = {
   windowSeal: 'average',
   bedroomM2: DEFAULT_BEDROOM_M2,
   ceilingM: DEFAULT_CEILING_M,

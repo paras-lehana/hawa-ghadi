@@ -40,10 +40,10 @@ export const GOOGLE_SERVICES: readonly GoogleServiceEntry[] = [
   },
   {
     id: 'gemini-structured-output',
-    name: 'Gemini structured output (JSON Schema)',
+    name: 'Gemini JSON mode with a JSON Schema in the instruction',
     status: 'implemented',
     purpose:
-      'Every request carries a JSON Schema generated from the same zod contract that validates the reply, so a malformed answer is caught before it reaches the screen.',
+      'Every request asks for JSON and carries, in its instruction, a JSON Schema generated from the same zod contract that validates the reply, so a malformed answer is caught before it reaches the screen.',
     codePaths: ['packages/core/src/genai/model-schema.ts', 'packages/core/src/schemas/api.ts'],
     envVars: [],
   },
@@ -52,17 +52,17 @@ export const GOOGLE_SERVICES: readonly GoogleServiceEntry[] = [
     name: 'Google Calendar event links',
     status: 'implemented',
     purpose:
-      'The cleanest windows of the day and each moved outing open as a pre-filled Google Calendar event, so a reminder is one tap away. No API key.',
-    codePaths: [LINKS],
+      'Each outing card and each community activity window opens as a pre-filled Google Calendar event at its cleaner time, so a reminder is one tap away. No API key.',
+    codePaths: [LINKS, 'apps/web/src/lib/plan/links.ts'],
     envVars: [],
   },
   {
     id: 'google-maps-urls',
-    name: 'Google Maps URLs (search and transit directions)',
+    name: 'Google Maps search links (nearest metro station or bus stop)',
     status: 'implemented',
     purpose:
-      'A swap to the metro or the bus links to Maps transit directions and a search for the nearest station. No API key.',
-    codePaths: [LINKS],
+      'When the plan suggests the metro or a bus for an outing, its card links to a Google Maps search for the nearest station or stop. No API key.',
+    codePaths: [LINKS, 'apps/web/src/lib/plan/links.ts'],
     envVars: [],
   },
   {
@@ -71,7 +71,7 @@ export const GOOGLE_SERVICES: readonly GoogleServiceEntry[] = [
     status: 'implemented',
     purpose:
       'A community advisory opens in Gmail with subject and body filled in (with a mailto: fallback), so the organiser sends it from their own account.',
-    codePaths: [LINKS, 'packages/core/src/engine/community.ts'],
+    codePaths: [LINKS, 'apps/web/src/lib/plan/links.ts'],
     envVars: [],
   },
   {
@@ -80,12 +80,12 @@ export const GOOGLE_SERVICES: readonly GoogleServiceEntry[] = [
     status: 'implemented',
     purpose:
       'The do-it-yourself box-fan filter links to a YouTube search for a build video; code builds the link, never the model.',
-    codePaths: [LINKS, 'packages/core/src/engine/indoor.ts'],
+    codePaths: [LINKS, 'apps/web/src/components/plan/indoor/DiyFilterCard.tsx'],
     envVars: [],
   },
   {
     id: 'google-fonts',
-    name: 'Google Fonts, self-hosted (Cormorant Garamond, Outfit, Noto Sans Devanagari)',
+    name: 'Google Fonts, self-hosted (Outfit, Noto Sans Devanagari)',
     status: 'implemented',
     purpose:
       'Display, body and Hindi text use Google Fonts served from our own origin, so the CSP stays font-src self.',

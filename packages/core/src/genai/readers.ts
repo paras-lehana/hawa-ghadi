@@ -16,6 +16,7 @@ import {
   DURATION_UNITS,
   type Lexicon,
   MONTH_UNITS,
+  MONTHS_PER_YEAR,
   MORNING_WORDS,
   RUPEE_AMOUNT,
   TIME_SUFFIX,
@@ -139,9 +140,7 @@ export function ageBandIn(text: string): AgeBand | undefined {
   const years = YEAR_UNITS.exec(folded)?.[1];
   if (years !== undefined) return bandOfAge(Number(years));
   const months = MONTH_UNITS.exec(folded)?.[1];
-  return months === undefined
-    ? undefined
-    : bandOfAge(Math.floor(Number(months) / MINUTES_PER_HOUR));
+  return months === undefined ? undefined : bandOfAge(Math.floor(Number(months) / MONTHS_PER_YEAR));
 }
 
 /** Minutes an outing lasts when the phrase says "20 minute" or "1 ghanta", within the contract's bounds. */

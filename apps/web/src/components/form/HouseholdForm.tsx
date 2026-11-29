@@ -22,7 +22,7 @@ import { ReadingSection } from './ReadingSection';
 import { RoutinesSection } from './RoutinesSection';
 import { SampleButtons } from './SampleButtons';
 
-export const SUBMIT_LABEL = 'Make our plan';
+const SUBMIT_LABEL = 'Make our plan';
 
 export interface HouseholdFormProps extends SectionProps {
   readonly suggestedQuery: string;
@@ -37,7 +37,7 @@ export function HouseholdForm({
 }: HouseholdFormProps): ReactElement {
   const [tried, setTried] = useState(false);
   const [status, setStatus] = useState('');
-  // Efficiency: one schema parse per change, only after a first submit, so messages clear as the
+  // One schema parse per change, only after a first submit, so messages clear as the
   // family fixes them without validating an untouched form on every keystroke.
   const result = useMemo(() => (tried ? validateForm(form) : undefined), [tried, form]);
   const errors = result === undefined || result.ok ? {} : result.error;

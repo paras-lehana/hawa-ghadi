@@ -9,7 +9,7 @@ import { type ReactElement, useState } from 'react';
 import { type Theme, initialTheme, setTheme } from '../../lib/preferences';
 import { Icon } from '../ui/Icon';
 
-export const THEME_TOGGLE_LABEL = 'Dark theme';
+const THEME_TOGGLE_LABEL = 'Dark theme';
 
 export function ThemeToggle(): ReactElement {
   const [theme, setShown] = useState<Theme>(initialTheme);

@@ -9,7 +9,7 @@ import { type ReactElement, useState } from 'react';
 import { initialMotionPaused, setMotionPaused } from '../../lib/preferences';
 import { Icon } from '../ui/Icon';
 
-export const MOTION_TOGGLE_LABEL = 'Pause animations';
+const MOTION_TOGGLE_LABEL = 'Pause animations';
 
 export function MotionToggle(): ReactElement {
   const [paused, setPaused] = useState<boolean>(initialMotionPaused);

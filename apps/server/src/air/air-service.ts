@@ -106,7 +106,7 @@ export function createAirService(deps: {
     forecasts.set(key, { series: fallback, day: dayOf(fallback) }, FALLBACK_TTL_MS);
     return fallback;
   };
-  // Efficiency: concurrent requests for one cell share one upstream call.
+  // Concurrent requests for one cell share one upstream call.
   const shared = (key: string, cell: Cell): Promise<AirSeries> => {
     const loading = pending.get(key) ?? load(key, cell).finally(() => pending.delete(key));
     pending.set(key, loading);
@@ -115,13 +115,13 @@ export function createAirService(deps: {
 
   return {
     async air(lat, lon) {
-      // Security: refuse before any cache or upstream work, so the proxy serves India only.
+      // Refuse before any cache or upstream work, so the proxy serves India only.
       if (!isInsideIndia(lat, lon))
         return err(appError('VALIDATION_FAILED', OUTSIDE_INDIA_MESSAGE));
       const cell = snapToCell(lat, lon);
       const key = `${cell.lat.toFixed(1)},${cell.lon.toFixed(1)}`;
       const cached = forecasts.get(key);
-      // Efficiency: one series per cell per hour, and a new one after local midnight.
+      // One series per cell per hour, and a new one after local midnight.
       const fresh = cached !== undefined && cached.day === dayOf(cached.series);
       const result = fresh ? cached.series : await shared(key, cell);
       lastSource = result.source;
@@ -132,7 +132,7 @@ export function createAirService(deps: {
       // old and the new name then share one cache entry.
       const searched = resolvePlaceAlias(query.trim());
       const key = searched.toLowerCase();
-      // Efficiency: Open-Meteo answers nothing for a one-character search, so it costs no call.
+      // Open-Meteo answers nothing for a one-character search, so it costs no call.
       if (key.length < MIN_QUERY_CHARS) return ok({ results: [] });
       const hit = searches.get(key);
       if (hit !== undefined) return ok(hit);

@@ -24,6 +24,7 @@ import type { z } from 'zod';
 import type { AirService } from './air/air-service.js';
 import type { ServerConfig } from './config.js';
 import { abortOnClose, sendResult } from './http/respond.js';
+import { requireJsonBody, requireOwnSite } from './middleware/request-origin.js';
 import { requireServerToday } from './middleware/server-today.js';
 import { validate } from './middleware/validate.js';
 import type { AiServices } from './services/ai-services.js';
@@ -50,7 +51,7 @@ export interface RouteContext {
  * registerRoutes(api, ctx); // GET /health, /google/services, /air, /places; POST /ai/*
  */
 export function registerRoutes(router: Router, ctx: RouteContext): void {
-  // Efficiency: the catalog is a constant, so its body is built once.
+  // The catalog is a constant, so its body is built once.
   const catalog: GoogleServicesResponse = { services: [...GOOGLE_SERVICES] };
   router.get('/google/services', (_req, res) => {
     res.json(catalog);
@@ -79,7 +80,15 @@ export function registerRoutes(router: Router, ctx: RouteContext): void {
     const handle = validate(schema, async (body, res) => {
       sendResult(res, await job(body, abortOnClose(res)));
     });
-    router.post(path, ctx.aiLimiter, ctx.json, requireServerToday(ctx.now), handle);
+    router.post(
+      path,
+      ctx.aiLimiter,
+      requireOwnSite,
+      requireJsonBody,
+      ctx.json,
+      requireServerToday(ctx.now),
+      handle,
+    );
   };
   post('/ai/read-profile', readProfileRequestSchema, (body, sig) => ctx.ai.readProfile(body, sig));
   post('/ai/explain', explainRequestSchema, (body, sig) => ctx.ai.explain(body, sig));

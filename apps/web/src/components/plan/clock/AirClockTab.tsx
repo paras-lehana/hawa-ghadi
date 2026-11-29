@@ -39,7 +39,7 @@ export function AirClockTab({
   const [chosen, setChosen] = useState<PlanDay>('today');
   const summary = plan.days.find((entry) => entry.day === chosen) ?? plan.days[0];
   const day = summary?.day ?? 'today';
-  // Efficiency: the dial's paths are rebuilt only when the plan, household or day changes.
+  // The dial's paths are rebuilt only when the plan, household or day changes.
   const model = useMemo(() => buildDialModel(plan, household, day), [plan, household, day]);
   const decisions = decisionsOf(plan, day);
 
@@ -75,6 +75,7 @@ export function AirClockTab({
               n={index + 1}
               plan={plan}
               household={household}
+              today={today}
             />
           ))
         )}

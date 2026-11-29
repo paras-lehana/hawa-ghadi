@@ -31,6 +31,9 @@ describe('readers', () => {
 
   it.each([
     ['6 mahine ka', 'under-1'],
+    ['11 months old', 'under-1'],
+    ['18 mahine ka', '1-5'],
+    ['24 months', '1-5'],
     ['3 years', '1-5'],
     ['8 saal', '6-10'],
     ['14 yrs', '11-15'],

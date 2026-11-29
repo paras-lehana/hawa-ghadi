@@ -1,6 +1,6 @@
 {
   "name": "@hawa-ghadi/server",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "description": "One container: the JSON API (planning engine + free Gemini via the llm-service gateway, with offline fallbacks) and the static web build on the same origin.",
   "type": "module",
@@ -14,7 +14,7 @@
     "type-check": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.test.json --noEmit"
   },
   "dependencies": {
-    "@hawa-ghadi/core": "0.1.0",
+    "@hawa-ghadi/core": "0.2.0",
     "compression": "^1.8.2",
     "express": "^5.2.1",
     "helmet": "^8.3.0",

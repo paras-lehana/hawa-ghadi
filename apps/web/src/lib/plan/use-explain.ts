@@ -10,7 +10,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { Household, PlanDay, Provenance } from '@hawa-ghadi/core/schemas';
 import { explainPlan } from '../api';
 
-export type ExplainState =
+type ExplainState =
   | { readonly status: 'idle' }
   | { readonly status: 'loading' }
   | {

@@ -70,7 +70,7 @@ export function plannedDays(hourCount: number): PlanDay[] {
  * dayAqis(calibrated, ['today', 'tomorrow']).map((d) => d.category); // ['poor', 'moderate']
  */
 export function dayAqis(calibrated: Calibrated, days: readonly PlanDay[]): DayAqi[] {
-  // Efficiency: one concatenation, then each day is a slice of it.
+  // One concatenation, then each day is a slice of it.
   const all = [...calibrated.lead, ...calibrated.hours];
   return days.flatMap((day, index) => {
     const end = calibrated.lead.length + bulletinIndex(index);

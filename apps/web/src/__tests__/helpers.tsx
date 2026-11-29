@@ -12,7 +12,7 @@ import { type Mock, vi } from 'vitest';
 import { SAMPLES } from '@hawa-ghadi/core/domain';
 import type { Household, Provenance } from '@hawa-ghadi/core/schemas';
 
-export const HTTP_OK = 200;
+const HTTP_OK = 200;
 
 /** Core's first sample household (the Dwarka family). */
 export function sampleHousehold(): Household {

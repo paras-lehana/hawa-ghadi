@@ -96,13 +96,13 @@ export const languageSchema = z.enum(LANGUAGES);
  * once more because a placeholder can be longer than what it replaced.
  */
 function cleanFieldText(text: string, maxChars: number): string {
-  // Efficiency: a fixed chain of linear regex passes over a short field, so the form's parse
+  // A fixed chain of linear regex passes over a short field, so the form's parse
   // on every keystroke stays in microseconds.
   return sanitizeUserText(redactPii(sanitizeUserText(text, maxChars)).text, maxChars);
 }
 
 /**
- * A short free-text field the user types (a person's label, a place name). Security: the value
+ * A short free-text field the user types (a person's label, a place name). The value
  * leaves the schema sanitised and PII-redacted, so every consumer (plan, prompts, cache keys,
  * share links) sees clean text. Emptiness is checked after cleaning.
  * @example

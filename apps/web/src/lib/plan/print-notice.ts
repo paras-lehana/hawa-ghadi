@@ -8,7 +8,7 @@
  */
 
 /** The `data-print` value the print stylesheet looks for. */
-export const PRINT_NOTICE = 'notice';
+const PRINT_NOTICE = 'notice';
 
 /**
  * Opens the print dialog for the notice alone.

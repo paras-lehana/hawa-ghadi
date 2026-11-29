@@ -171,3 +171,10 @@
   color: var(--night-ink);
   font-weight: 700;
 }
+
+/* On a short screen, or with large text, a sticky header would cover the content it scrolls over. */
+@media (max-height: 32em) {
+  .site-header {
+    position: static;
+  }
+}

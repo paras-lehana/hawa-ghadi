@@ -9,6 +9,8 @@
 /** Every failure the product can report. Adding a code forces the tables below to be updated. */
 export const ERROR_CODES = [
   'VALIDATION_FAILED',
+  'FORBIDDEN',
+  'UNSUPPORTED_MEDIA_TYPE',
   'PAYLOAD_TOO_LARGE',
   'NOT_FOUND',
   'RATE_LIMITED',
@@ -37,6 +39,8 @@ export interface PublicError {
 /** HTTP status for every error code — a `Record` so a missing code is a compile error. */
 export const HTTP_STATUS_BY_CODE: Readonly<Record<ErrorCode, number>> = {
   VALIDATION_FAILED: 400,
+  FORBIDDEN: 403,
+  UNSUPPORTED_MEDIA_TYPE: 415,
   PAYLOAD_TOO_LARGE: 413,
   NOT_FOUND: 404,
   RATE_LIMITED: 429,
@@ -51,6 +55,8 @@ export const HTTP_STATUS_BY_CODE: Readonly<Record<ErrorCode, number>> = {
  */
 export const DEFAULT_MESSAGE_BY_CODE: Readonly<Record<ErrorCode, string>> = {
   VALIDATION_FAILED: 'Some details look incomplete. Please check the highlighted fields.',
+  FORBIDDEN: 'This request was refused. Please use Hawa Ghadi from its own page.',
+  UNSUPPORTED_MEDIA_TYPE: 'Please send the request in JSON format.',
   PAYLOAD_TOO_LARGE: 'That request is too long. Please shorten the text and try again.',
   NOT_FOUND: 'We could not find what you were looking for.',
   RATE_LIMITED: 'You are going a little fast. Please wait a moment and try again.',

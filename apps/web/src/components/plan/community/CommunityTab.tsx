@@ -28,7 +28,7 @@ export function CommunityTab({ plan, today }: CommunityTabProps): ReactElement {
   const [draft, setDraft] = useState<CommunityDraft>(COMMUNITY_DEFAULTS);
   const [errors, setErrors] = useState<CommunityErrors>({});
   const [made, setMade] = useState<{ input: CommunityInput; count: number } | undefined>();
-  // Efficiency: the advisory is rebuilt only when the organiser submits or the plan changes.
+  // The advisory is rebuilt only when the organiser submits or the plan changes.
   const advisory = useMemo(
     () => (made === undefined ? undefined : buildAdvisory(made.input, plan)),
     [made, plan],

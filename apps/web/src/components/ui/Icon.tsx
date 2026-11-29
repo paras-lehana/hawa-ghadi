@@ -18,7 +18,7 @@ const ICON_PATHS = {
   sparkle: 'M12 3.5l1.9 5.1 5.1 1.9-5.1 1.9L12 17.5l-1.9-5.1L5 10.5l5.1-1.9z',
 } as const;
 
-export type IconName = keyof typeof ICON_PATHS;
+type IconName = keyof typeof ICON_PATHS;
 
 export interface IconProps {
   readonly name: IconName;

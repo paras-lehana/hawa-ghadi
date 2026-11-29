@@ -69,7 +69,7 @@ export function usePlan(household: Household): PlanState {
   }, [lat, lon, today, key]);
 
   const outcome = loaded?.key === key ? loaded.outcome : undefined;
-  // Efficiency: the plan is rebuilt only when the household or the forecast changes, never when a
+  // The plan is rebuilt only when the household or the forecast changes, never when a
   // tab or a day is switched, so the dial and every card keep the same object between renders.
   const built = useMemo<Result<HouseholdPlan, AppError> | undefined>(
     () =>

@@ -12,13 +12,13 @@ import type { AskResponse, Household, Provenance } from '@hawa-ghadi/core/schema
 import { askPlan } from '../api';
 import type { Proposal } from './proposal';
 
-export interface UserTurn {
+interface UserTurn {
   readonly id: number;
   readonly role: 'user';
   readonly text: string;
 }
 
-export interface AssistantTurn {
+interface AssistantTurn {
   readonly id: number;
   readonly role: 'assistant';
   readonly text: string;

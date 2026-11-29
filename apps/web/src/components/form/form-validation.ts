@@ -31,7 +31,7 @@ import type { FormState } from './form-state';
 export type FieldErrors = Readonly<Record<string, string>>;
 
 /** How long the first invalid field glows (matches --duration-glow in tokens.css). */
-export const ATTENTION_MS = 3000;
+const ATTENTION_MS = 3000;
 const ATTENTION_CLASS = 'field--attention';
 
 /** Messages by the field's own key (the last part of its path). */

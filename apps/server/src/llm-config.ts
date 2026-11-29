@@ -17,7 +17,7 @@ const ALLOWED_LLM_SERVICE_ORIGINS: readonly string[] = [
 /** Google's OpenAI-compatible Gemini API endpoint (free tier). */
 export const DEFAULT_LLM_UPSTREAM_URL = 'https://generativelanguage.googleapis.com/v1beta/openai';
 
-/** Free-tier models, fastest first (2.8 s and 25.8 s through the gateway, probed 2026-10-20). */
+/** Free-tier models: the newer one first, the other as failover (both answered in under 2 s, 2026-11-19). */
 export const DEFAULT_LLM_MODELS: readonly string[] = [
   'gemini-3.5-flash-lite',
   'gemini-3.1-flash-lite',

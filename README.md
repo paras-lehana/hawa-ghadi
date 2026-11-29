@@ -3,13 +3,13 @@
 **Hawa Ghadi shows your family which hours of today and tomorrow have the cleanest air, moves your routines into them,
 and shows how much smoke each choice keeps out of your lungs and off your street.**
 
-Version 0.1.0 · live at **https://hawaghadi.lehana.in** · health: https://hawaghadi.lehana.in/api/health
+Version 0.2.0 · live at **https://hawaghadi.lehana.in** · health: https://hawaghadi.lehana.in/api/health
 
 ## 30-second check
 
 ```bash
 curl -s https://hawaghadi.lehana.in/api/health
-# {"status":"ok","version":"0.1.0","ai":{"configured":true,"models":["gemini-3.5-flash-lite","gemini-3.1-flash-lite"]},"air":{"source":"cams-forecast"}}
+# {"status":"ok","version":"0.2.0","ai":{"configured":true,"models":["gemini-3.5-flash-lite","gemini-3.1-flash-lite"]},"air":{"source":"cams-forecast"}}
 curl -s "https://hawaghadi.lehana.in/api/air?lat=28.6&lon=77.2" | head -c 300   # 72 hours of modelled air for Delhi
 ```
 
@@ -29,16 +29,16 @@ swap is worth: a metro ride, a closed window, a purifier in the right room.
 
 ## The solution
 
-| Feature             | What it does for the family                                                                                                                                  | Google service                         |
-| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------- |
-| Local truth         | Enter a reading you trust (a CPCB station, an outdoor monitor); the forecast keeps its hourly shape and takes your level, with the raw model shown beside it | —                                      |
-| The air clock       | A 48-hour dial for today and tomorrow, with a table alternative, the cleanest and worst windows and the CPCB-scale estimate                                  | —                                      |
-| Per-person routines | Flexible outings move to the best start and mode; each move shows the dose saved for every person on it, as a range, with "Why this?"                        | Google Maps transit links              |
-| Indoor plan         | Airing slot, purifier size for the bedroom, run-on-high hours, indoor sources, a carbon-monoxide warning, a DIY box-fan filter                               | YouTube search links                   |
-| Swaps and ledgers   | Lower-emission alternatives priced in what you breathe and what you add to the street, weekly, with rupees                                                   | —                                      |
-| Community advisory  | Activity windows for a society, school or office, the GRAP stage the forecast implies, group totals, a notice to share                                       | Gmail compose, Calendar template links |
-| Your own words      | Describe the family in English, Hindi or Hinglish; Gemini fills the form and quotes your words for every field                                               | Gemini API                             |
-| Explain and Ask     | The plan in plain words; questions answered from the plan; medicine and diagnosis refused                                                                    | Gemini API                             |
+| Feature             | What it does for the family                                                                                                                                  | Google service                            |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------- |
+| Local truth         | Enter a reading you trust (a CPCB station, an outdoor monitor); the forecast keeps its hourly shape and takes your level, with the raw model shown beside it | —                                         |
+| The air clock       | A 48-hour dial for today and tomorrow, with a table alternative, the cleanest and worst windows and the CPCB-scale estimate                                  | —                                         |
+| Per-person routines | Flexible outings move to the best start and mode; each move shows the dose saved for every person on it, as a range, with "Why this?"                        | Calendar event links, Maps station search |
+| Indoor plan         | Airing slot, purifier size for the bedroom, run-on-high hours, indoor sources, a carbon-monoxide warning, a DIY box-fan filter                               | YouTube search links                      |
+| Swaps and ledgers   | Lower-emission alternatives priced in what you breathe and what you add to the street, weekly, with rupees                                                   | —                                         |
+| Community advisory  | Activity windows for a society, school or office, the GRAP stage the forecast implies, group totals, a notice to share                                       | Gmail compose, Calendar template links    |
+| Your own words      | Describe the family in English, Hindi or Hinglish; Gemini fills the form and quotes your words for every field                                               | Gemini API                                |
+| Explain and Ask     | The plan in plain words; questions answered from the plan; medicine and diagnosis refused                                                                    | Gemini API                                |
 
 ## Approach and Logic
 
@@ -99,7 +99,7 @@ Library, Playwright and axe; Docker; Traefik. No database, no analytics, no exte
 
 ```bash
 npm install && npm run build && npm start      # http://localhost:8080, offline helpers answer
-npm run verify                                  # type-check, lint, tests with coverage, build
+npm run verify                                  # type-check, lint, format, duplicates, tests with coverage, build
 ```
 
 ## For evaluators

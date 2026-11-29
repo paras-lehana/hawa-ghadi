@@ -5,7 +5,7 @@
  * family presses it), then shows the paragraphs with the provenance badge (Gemini and its model,
  * or the labelled offline helper and why) and a note that every number comes from the plan above.
  * Boundary: the paragraphs are the server's, already checked so that no number appears that the
- * engine did not produce; this only shows them, politely, in a live region.
+ * engine did not produce; a polite live region says when the work starts and when it is ready.
  */
 import type { ReactElement } from 'react';
 import type { Household, PlanDay } from '@hawa-ghadi/core/schemas';
@@ -13,6 +13,15 @@ import { useExplainer } from '../../../lib/plan/use-explain';
 import { DAY_WORDS } from '../../../lib/plan/time';
 import { LiveRegion } from '../../ui/LiveRegion';
 import { ProvenanceBadge } from '../../ui/ProvenanceBadge';
+import { Words } from '../../ui/Words';
+
+/** What the live region says in each state (an error has its own alert). */
+const ANNOUNCEMENTS = {
+  idle: '',
+  loading: 'Writing the explanation…',
+  ready: 'The explanation is ready below.',
+  error: '',
+} as const;
 
 export interface ExplainPanelProps {
   readonly household: Household;
@@ -39,7 +48,7 @@ export function ExplainPanel({ household, today, day, version }: ExplainPanelPro
       >
         {loading ? 'Explaining…' : 'Explain this plan'}
       </button>
-      <LiveRegion message={loading ? 'Writing the explanation…' : ''} />
+      <LiveRegion message={ANNOUNCEMENTS[state.status]} />
       {state.status === 'error' ? (
         <p className="notice notice--error" role="alert">
           {state.message}
@@ -49,7 +58,9 @@ export function ExplainPanel({ household, today, day, version }: ExplainPanelPro
         <div className="explain__answer">
           <ProvenanceBadge provenance={state.provenance} />
           {state.paragraphs.map((paragraph) => (
-            <p key={paragraph}>{paragraph}</p>
+            <p key={paragraph}>
+              <Words text={paragraph} />
+            </p>
           ))}
         </div>
       ) : null}

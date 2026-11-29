@@ -65,7 +65,7 @@ async function askModel<R, V>(
   job: ModelJob<R, V>,
   signal: AbortSignal,
 ): Promise<R | undefined> {
-  // Security: a fresh nonce per call, so pasted text cannot guess the closing delimiter.
+  // A fresh nonce per call, so pasted text cannot guess the closing delimiter.
   const { system, user } = job.prompt(randomBytes(NONCE_BYTES).toString('hex'));
   const request = { system, prompt: user, schema: job.schema, signal };
   const result = await deps.genai.generateJson({
@@ -102,7 +102,7 @@ export async function runModelJob<R, V>(
   const lookupAt = deps.now();
   const cached = cache.get(key);
   if (cached !== undefined) {
-    // Efficiency: the same input never costs a second model call within the half hour.
+    // The same input never costs a second model call within the half hour.
     tracker.cacheHit(cached.provenance, lookupAt);
     return { value: cached.value, provenance: tracker.build(cached.provenance.mode) };
   }

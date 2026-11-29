@@ -11,7 +11,7 @@ import { BrandMark } from './BrandMark';
 import { MotionToggle } from './MotionToggle';
 import { ThemeToggle } from './ThemeToggle';
 
-export const NAV_ITEMS = [
+const NAV_ITEMS = [
   { to: '/', label: 'Family' },
   { to: '/plan', label: 'Plan' },
   { to: '/about', label: 'About' },

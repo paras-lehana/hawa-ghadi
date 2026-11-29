@@ -53,16 +53,6 @@ describe('link builders return the documented URL', () => {
       'https://www.google.com/maps/search/?api=1&query=metro%20station%20near%20Dwarka',
     ],
     [
-      'maps directions',
-      links.mapsDirectionsLink('Dwarka Sector 21 Metro', 'transit'),
-      'https://www.google.com/maps/dir/?api=1&destination=Dwarka%20Sector%2021%20Metro&travelmode=transit',
-    ],
-    [
-      'maps directions without a mode',
-      links.mapsDirectionsLink('Dwarka'),
-      'https://www.google.com/maps/dir/?api=1&destination=Dwarka',
-    ],
-    [
       'gmail',
       links.gmailComposeLink({ subject: 'Smog advisory', body: 'Namaste' }),
       'https://mail.google.com/mail/?view=cm&fs=1&su=Smog%20advisory&body=Namaste',
@@ -104,7 +94,6 @@ describe('long and odd text', () => {
   const builders: readonly (readonly [string, (text: string) => string])[] = [
     ['calendar', (text) => links.calendarTemplateLink({ ...BASE, details: text })],
     ['maps search', links.mapsSearchLink],
-    ['maps directions', (text) => links.mapsDirectionsLink(text, 'walking')],
     ['gmail', (text) => links.gmailComposeLink({ subject: 'S', body: text })],
     ['mailto', (text) => links.mailtoLink({ subject: 'S', body: text })],
     ['youtube', links.youtubeSearchLink],

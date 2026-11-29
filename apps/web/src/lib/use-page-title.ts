@@ -6,7 +6,7 @@
  */
 import { useEffect } from 'react';
 
-export const PRODUCT_NAME = 'Hawa Ghadi';
+const PRODUCT_NAME = 'Hawa Ghadi';
 
 /**
  * Sets `document.title` to "<title> · Hawa Ghadi" while the calling page is mounted.

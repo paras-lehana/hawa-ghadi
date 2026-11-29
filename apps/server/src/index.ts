@@ -8,6 +8,7 @@
  */
 import { randomUUID } from 'node:crypto';
 import { loadConfig } from './config.js';
+import { applyServerLimits, serverLimits } from './http/server-limits.js';
 import { createJsonLogger } from './logger.js';
 import { runSelfTest } from './self-test.js';
 import { buildApp } from './server.js';
@@ -44,6 +45,10 @@ const server = app.listen(config.port, () => {
   const models = genai.models.join(',');
   logger.log('INFO', 'server listening', { port: config.port, version: config.appVersion, models });
 });
+applyServerLimits(
+  server,
+  serverLimits({ modelTimeoutMs: config.llmTimeoutMs, models: genai.models.length }),
+);
 
 process.on('SIGTERM', () => {
   logger.log('INFO', 'SIGTERM received, closing server');

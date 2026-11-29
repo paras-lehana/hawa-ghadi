@@ -6,7 +6,7 @@
  * Each colour is declared once with `light-dark(light, dark)`: with no stored choice the system
  * theme applies before any script runs, and the header toggle pins one with `data-theme`.
  * Boundary: components reference tokens only. Every text/background pair is measured on each test
- * run (tokens-contrast.test.ts; table in docs/research/contrast.md): text ≥ 4.5:1, borders and
+ * run (tokens-contrast.test.ts; the table is in ACCESSIBILITY.md): text ≥ 4.5:1, borders and
  * focus rings ≥ 3:1. The sky colours are decoration, never under text. AQI category colours
  * belong to core (AQI_CATEGORY_STYLE).
  */

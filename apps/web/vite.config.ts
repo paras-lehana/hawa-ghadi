@@ -26,7 +26,7 @@ export default defineConfig({
     rolldownOptions: {
       output: {
         codeSplitting: {
-          // Efficiency: React and the router change only on a dependency upgrade, so they get
+          // React and the router change only on a dependency upgrade, so they get
           // their own long-cached chunk; an app release re-downloads only the app's own code.
           groups: [{ name: 'react-vendor', test: REACT_VENDOR_MODULES }],
         },

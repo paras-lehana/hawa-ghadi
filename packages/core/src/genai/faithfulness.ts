@@ -49,7 +49,7 @@ export function statedFigures(text: string): string[] {
  * figuresGrounded(['About 40 in the evening'], ['PM2.5 is 62 µg/m³ at 18:00']); // false
  */
 export function figuresGrounded(texts: readonly string[], lines: readonly string[]): boolean {
-  // Efficiency: the facts are scanned once into a set; each paragraph is one linear pass.
+  // The facts are scanned once into a set; each paragraph is one linear pass.
   const allowed = new Set([...lines.flatMap(statedFigures), EMERGENCY_NUMBER]);
   return texts.every((text) => statedFigures(text).every((figure) => allowed.has(figure)));
 }

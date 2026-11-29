@@ -17,7 +17,7 @@ export interface NoticeSheetProps {
 }
 
 export const COPIED_MESSAGE = 'Notice copied. Paste it into WhatsApp, email or a circular.';
-export const COPY_BLOCKED_MESSAGE =
+const COPY_BLOCKED_MESSAGE =
   'Your browser did not allow copying. Select the notice text and copy it by hand.';
 
 export function NoticeSheet({ advisory }: NoticeSheetProps): ReactElement {
@@ -45,6 +45,9 @@ export function NoticeSheet({ advisory }: NoticeSheetProps): ReactElement {
       <div className="actions print-hide">
         <a className="button" href={links.gmail} target="_blank" rel="noreferrer noopener">
           Open in Gmail
+        </a>
+        <a className="button" href={links.email}>
+          Other email app
         </a>
         <a className="button" href={links.whatsapp} target="_blank" rel="noreferrer noopener">
           Share on WhatsApp

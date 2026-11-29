@@ -14,7 +14,8 @@ COPY apps/server/package.json apps/server/
 COPY apps/web/package.json apps/web/
 RUN npm ci --no-audit --no-fund
 
-# Sources only (not whole package folders) so a developer's local .env can never enter a layer.
+# Sources and build configs; .dockerignore keeps local files such as .env, dist and node_modules
+# out of every copied folder.
 COPY packages/core/tsconfig.json packages/core/
 COPY packages/core/src packages/core/src
 COPY apps/server/tsconfig.json apps/server/
@@ -35,12 +36,13 @@ COPY package.json package-lock.json ./
 COPY packages/core/package.json packages/core/
 COPY apps/server/package.json apps/server/
 COPY apps/web/package.json apps/web/
-# Efficiency: only the server workspace's production tree is installed (express, helmet,
-# compression, zod and a link to the core workspace it imports). React, React Router and the
-# web fonts are already bundled into apps/web/dist by Vite, so the server never loads them;
-# skipping them drops 11 packages and roughly halves node_modules (about 26 MB to 12 MB).
+# Only the server workspace's production tree is installed (express, helmet, compression, zod
+# and a link to the core workspace it imports). React, React Router and the web fonts are
+# already bundled into apps/web/dist by Vite, so the server never loads them; skipping them
+# drops 11 packages and roughly halves node_modules (about 26 MB to 12 MB). No install scripts
+# run here: none of these packages needs one.
 RUN npm ci --omit=dev --workspace @hawa-ghadi/server --include-workspace-root=false \
-      --no-audit --no-fund \
+      --ignore-scripts --no-audit --no-fund \
   && npm cache clean --force
 
 COPY --from=build /app/packages/core/dist packages/core/dist

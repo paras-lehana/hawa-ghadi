@@ -254,3 +254,12 @@
   color: var(--color-ink);
   vertical-align: bottom;
 }
+
+/* High-contrast mode: the chosen day stays visibly chosen. */
+@media (forced-colors: active) {
+  .day-switch__button[aria-pressed='true'] {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+  }
+}

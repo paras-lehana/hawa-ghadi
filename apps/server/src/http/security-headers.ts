@@ -1,8 +1,9 @@
 /**
  * Security headers for every response.
  *
- * Responsibility: a strict CSP (same-origin scripts, styles, fonts and fetches; no inline, no
- * frames, no plugins), cross-origin isolation, two-year HSTS with preload, a strict referrer
+ * Responsibility: a strict CSP (same-origin scripts, styles, fonts and fetches; no inline scripts,
+ * styles or event-handler attributes; no frames, workers or plugins; plain-http links upgraded in
+ * production), cross-origin isolation, two-year HSTS with preload, a strict referrer
  * policy, and a Permissions-Policy allowing only same-origin geolocation ("use my location", which
  * the browser rounds to about 1 km). Boundary: headers only; helmet also drops risky defaults.
  */
@@ -17,12 +18,17 @@ const PERMISSIONS_POLICY =
   'geolocation=(self), accelerometer=(), camera=(), display-capture=(), gyroscope=(), ' +
   'magnetometer=(), microphone=(), midi=(), payment=(), usb=()';
 
+export interface SecurityHeaderOptions {
+  /** Ask browsers to load http: sub-resources over https (production only: local runs are plain http). */
+  readonly upgradeInsecureRequests: boolean;
+}
+
 /**
  * helmet with the app's CSP and hardening, plus the Permissions-Policy helmet does not set.
  * @example
- * app.use(...securityHeaders());
+ * app.use(...securityHeaders({ upgradeInsecureRequests: config.nodeEnv === 'production' }));
  */
-export function securityHeaders(): RequestHandler[] {
+export function securityHeaders(options: SecurityHeaderOptions): RequestHandler[] {
   const self = "'self'";
   const none = "'none'";
   return [
@@ -36,10 +42,15 @@ export function securityHeaders(): RequestHandler[] {
           imgSrc: [self, 'data:'],
           connectSrc: [self],
           fontSrc: [self],
+          manifestSrc: [self],
           objectSrc: [none],
+          frameSrc: [none],
+          workerSrc: [none],
+          scriptSrcAttr: [none],
           baseUri: [self],
           frameAncestors: [none],
           formAction: [self],
+          ...(options.upgradeInsecureRequests ? { upgradeInsecureRequests: [] } : {}),
         },
       },
       crossOriginOpenerPolicy: { policy: 'same-origin' },

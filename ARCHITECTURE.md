@@ -66,4 +66,4 @@ Core returns values, not exceptions. `AppError { code, message, internalHint? }`
 | Plan, About and their engines load on demand                                | `apps/web/src/App.tsx`                       | The home page paints without the planning engine                                        |
 | Subpath exports from core                                                   | `packages/core/package.json`                 | Server-only code never reaches the browser bundle                                       |
 | gzip, immutable hashed assets, `no-store` on `/api`                         | `apps/server/src/server.ts`, `static-web.ts` | Fast repeat visits; a family's data is never cached by a shared cache                   |
-| Single stateless service, read-only filesystem, 384 MB                      | `docs/self-host`                             | No database to run or pay for                                                           |
+| One stateless service, no database                                          | `Dockerfile`                                 | Nothing to run or pay for beside one container                                          |

@@ -35,14 +35,19 @@ export function isAllowedUpstream(raw: string): boolean {
  * @example
  * await fetchUpstreamJson(fetch, new URL('https://geocoding-api.open-meteo.com/v1/search?name=Pune'));
  */
-export async function fetchUpstreamJson(fetchFn: typeof fetch, url: URL): Promise<Result<unknown>> {
-  // Security: the SSRF guard sits at the call site, not only in the startup self-test.
+async function fetchUpstreamJson(fetchFn: typeof fetch, url: URL): Promise<Result<unknown>> {
+  // The SSRF guard sits at the call site, not only in the startup self-test.
   if (!isAllowedUpstream(url.href)) {
     return err(appError('UPSTREAM_FAILURE', undefined, 'upstream host is not allow-listed'));
   }
   const signal = AbortSignal.timeout(UPSTREAM_TIMEOUT_MS);
   try {
-    const response = await fetchFn(url, { signal, headers: { Accept: 'application/json' } });
+    // The allow-list checks the first URL only, so a redirect would leave it: never follow one.
+    const response = await fetchFn(url, {
+      signal,
+      redirect: 'error',
+      headers: { Accept: 'application/json' },
+    });
     if (response.ok) return ok(await response.json());
     return err(appError('UPSTREAM_FAILURE', undefined, `upstream status ${response.status}`));
   } catch {

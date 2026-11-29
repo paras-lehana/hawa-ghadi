@@ -118,7 +118,7 @@ export function calibrate(
   const raw = level / model;
   const ratio = Math.min(CAL_RATIO_MAX, Math.max(CAL_RATIO_MIN, raw));
   const holdEnd = readingMin + CAL_HOLD_HOURS * MINUTES_PER_HOUR;
-  // Efficiency: one weight per hour, applied to PM2.5 and PM10 in the same pass.
+  // One weight per hour, applied to PM2.5 and PM10 in the same pass.
   const weight = (minutes: number): number =>
     minutes <= holdEnd
       ? 1

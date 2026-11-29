@@ -15,6 +15,7 @@ import {
   TRAVEL_MODE_LABELS,
 } from '../../lib/labels';
 import { ProvenanceBadge } from '../ui/ProvenanceBadge';
+import { Words } from '../ui/Words';
 
 export interface ProfileReviewProps {
   readonly draft: ProfileDraft;
@@ -37,17 +38,20 @@ export function ProfileReview({
       <ProvenanceBadge provenance={provenance} />
       <ul className="review__facts">
         {draft.placeQuery === undefined ? null : (
-          <li>Place: {draft.placeQuery} (you will choose the exact match)</li>
+          <li>
+            Place: <Words text={draft.placeQuery} /> (you will choose the exact match)
+          </li>
         )}
         {draft.people.map((p) => (
           <li key={`person-${p.label}`}>
-            {p.label}: {AGE_BAND_LABELS[p.ageBand]}
+            <Words text={p.label} />: {AGE_BAND_LABELS[p.ageBand]}
             {p.conditions.map((c) => `, ${CONDITION_LABELS[c]}`).join('')}
           </li>
         ))}
         {draft.routines.map((r) => (
           <li key={`routine-${r.label}-${r.start}`}>
-            {r.label} ({ROUTINE_KIND_LABELS[r.kind]}) at {r.start}, {TRAVEL_MODE_LABELS[r.mode]}
+            <Words text={r.label} /> ({ROUTINE_KIND_LABELS[r.kind]}) at {r.start},{' '}
+            {TRAVEL_MODE_LABELS[r.mode]}
             {r.flexible ? ', time can move' : ''}
           </li>
         ))}
@@ -58,7 +62,10 @@ export function ProfileReview({
           <ul className="review__quotes">
             {draft.quotes.map((q) => (
               <li key={`${q.field}-${q.quote}`}>
-                <span className="muted">{q.field}:</span> {q.value} — <q>{q.quote}</q>
+                <span className="muted">{q.field}:</span> <Words text={q.value} /> —{' '}
+                <q>
+                  <Words text={q.quote} />
+                </q>
               </li>
             ))}
           </ul>
@@ -69,7 +76,9 @@ export function ProfileReview({
           <h4>Still needed</h4>
           <ul>
             {draft.missing.map((line) => (
-              <li key={line}>{line}</li>
+              <li key={line}>
+                <Words text={line} />
+              </li>
             ))}
           </ul>
         </>

@@ -105,7 +105,7 @@ export function createAiServices(deps: ServiceDeps, air: AirService): AiServices
       tracker.rules('plan-engine', planAt);
       const job = {
         name: 'explain',
-        // Efficiency: equal facts and language reuse one answer, whatever else differs.
+        // Equal facts and language reuse one answer, whatever else differs.
         key: ['explain', language, JSON.stringify(facts)],
         prompt: (nonce: string) => explainPrompt(facts, language, nonce),
         schema: explainResponseSchema.pick({ paragraphs: true }),

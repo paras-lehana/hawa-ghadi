@@ -40,7 +40,7 @@ export function registerStaticWeb(app: Express, webDistDir: string): void {
       next();
       return;
     }
-    // Efficiency: served from memory with a preset ETag, so a navigation costs no filesystem
+    // Served from memory with a preset ETag, so a navigation costs no filesystem
     // call and a matching If-None-Match gets an empty 304.
     res.setHeader('Cache-Control', NO_CACHE);
     res.setHeader('ETag', etag);

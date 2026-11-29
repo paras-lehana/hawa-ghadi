@@ -90,7 +90,7 @@ export function toPlanHours(air: AirSeries, today: string): Result<PlanSeries, A
   if (usable < MIN_USABLE_HOURS) {
     return err(appError('VALIDATION_FAILED', undefined, `only ${usable} usable PM2.5 hours`));
   }
-  // Efficiency: one fill pass per pollutant column over the whole slice, so the lead hours
+  // One fill pass per pollutant column over the whole slice, so the lead hours
   // interpolate across midnight and every engine reads plain numbers afterwards.
   const [pm25, pm10, no2, o3, co, so2] = (['pm25', 'pm10', 'no2', 'o3', 'co', 'so2'] as const).map(
     (key) => fillGaps(column(slice, key)),

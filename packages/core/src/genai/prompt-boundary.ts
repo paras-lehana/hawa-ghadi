@@ -73,7 +73,7 @@ function stripOnce(text: string): string {
  */
 export function neutraliseDelimiters(text: string): string {
   let current = text;
-  // Efficiency: every changing pass only deletes characters, so honest text exits after a
+  // Every changing pass only deletes characters, so honest text exits after a
   // confirming second scan and the cap keeps adversarial nesting linear in the input length.
   for (let pass = 0; pass < MAX_NEUTRALISE_PASSES; pass += 1) {
     const next = stripOnce(current);

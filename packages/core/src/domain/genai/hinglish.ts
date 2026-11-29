@@ -61,6 +61,8 @@ export const KIN_WORDS: readonly KinEntry[] = [
 /** Age words: a number followed by one of these. Years first, months second (under a year is "under-1"). */
 export const YEAR_UNITS = /(?<![\d.])(\d{1,2}) ?(?:saal|sal|years?|yrs?|yr|y\/o|baras|वर्ष|साल)/;
 export const MONTH_UNITS = /(?<![\d.])(\d{1,2}) ?(?:mahine|mahina|months?|mths?|महीने|महीना)/;
+/** An age given in months becomes whole years for the age band. */
+export const MONTHS_PER_YEAR = 12;
 /** Upper age (years, inclusive) of each band below the last; older is "61-plus". */
 export const AGE_BAND_UPPER: readonly (readonly [number, AgeBand])[] = [
   [0, 'under-1'],

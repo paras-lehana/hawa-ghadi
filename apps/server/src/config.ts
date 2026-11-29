@@ -15,7 +15,7 @@ import {
   llmSettingsFrom,
 } from './llm-config.js';
 
-/** 45 s per model attempt: the slower free model answered in 25.8 s (probe, 2026-10-20). */
+/** 45 s per model attempt: live answers took 1 to 6 s, the slowest seen 29.8 s (29 calls, 2026-11-19). */
 const DEFAULT_LLM_TIMEOUT_MS = 45_000;
 const MAX_LLM_TIMEOUT_MS = 110_000;
 /** Traefik is the one trusted proxy; the Cloudflare hop is proven by http/client-key.ts. */
@@ -31,7 +31,6 @@ const OPEN_METEO = {
 } as const;
 
 export type NodeEnv = 'production' | 'development' | 'test';
-export type { LlmServiceConfig, RefusedSetting };
 
 /** The air-data endpoints; the self-test refuses any host off the upstream allow-list. */
 export interface UpstreamUrls {

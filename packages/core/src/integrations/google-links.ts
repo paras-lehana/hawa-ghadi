@@ -11,7 +11,6 @@ import { hhmmSchema, isoDateSchema } from '../schemas/common.js';
 
 const CALENDAR_BASE = 'https://calendar.google.com/calendar/render';
 const MAPS_SEARCH_BASE = 'https://www.google.com/maps/search/';
-const MAPS_DIRECTIONS_BASE = 'https://www.google.com/maps/dir/';
 const GMAIL_BASE = 'https://mail.google.com/mail/';
 const YOUTUBE_BASE = 'https://www.youtube.com/results';
 const WHATSAPP_BASE = 'https://wa.me/';
@@ -27,16 +26,6 @@ const MAX_TITLE_CHARS = 120;
 /** Each trimming pass keeps 90% of the remaining text until the link fits. */
 const TRIM_RATIO = 0.9;
 const ELLIPSIS = '…';
-
-/** Travel modes the Maps URLs API accepts; two-wheeler suits most Indian trips. */
-export const MAPS_TRAVEL_MODES = [
-  'driving',
-  'walking',
-  'bicycling',
-  'two-wheeler',
-  'transit',
-] as const;
-export type MapsTravelMode = (typeof MAPS_TRAVEL_MODES)[number];
 
 export interface CalendarEventInput {
   readonly title: string;
@@ -96,7 +85,7 @@ function eventRange(input: CalendarEventInput): string | undefined {
  * characters, with an ellipsis) until the URL fits the cap.
  */
 function fitLink(prefix: string, suffix: string, text: string): string {
-  // Efficiency: one pass when the text fits; otherwise a few 10% trims, never per character.
+  // One pass when the text fits; otherwise a few 10% trims, never per character.
   let chars = Array.from(clip(text, MAX_LINK_CHARS));
   let candidate = chars.join('');
   const fixed = prefix.length + suffix.length;
@@ -131,17 +120,6 @@ export function calendarTemplateLink(input: CalendarEventInput): string {
  */
 export function mapsSearchLink(query: string): string {
   return fitLink(`${MAPS_SEARCH_BASE}?api=1&query=`, '', query);
-}
-
-/**
- * Google Maps directions link to a destination, optionally for one travel mode.
- * @example
- * mapsDirectionsLink('Dwarka Sector 21 Metro', 'transit');
- * // 'https://www.google.com/maps/dir/?api=1&destination=Dwarka%20Sector%2021%20Metro&travelmode=transit'
- */
-export function mapsDirectionsLink(destination: string, travelMode?: MapsTravelMode): string {
-  const mode = travelMode === undefined ? '' : `&travelmode=${travelMode}`;
-  return fitLink(`${MAPS_DIRECTIONS_BASE}?api=1&destination=`, mode, destination);
 }
 
 /**

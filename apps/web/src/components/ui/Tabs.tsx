@@ -9,7 +9,7 @@
 import { type KeyboardEvent, type ReactElement, type ReactNode, useRef, useState } from 'react';
 import '../../styles/tabs.css';
 
-export interface TabItem {
+interface TabItem {
   readonly id: string;
   readonly label: ReactNode;
   readonly panel: ReactNode;
@@ -105,6 +105,7 @@ export function Tabs({ idPrefix, label, items, selectedId, onSelect }: TabsProps
           id={tabPanelId(idPrefix, item.id)}
           className="tabs__panel"
           aria-labelledby={tabElementId(idPrefix, item.id)}
+          tabIndex={0}
           hidden={item.id !== selectedId}
         >
           {visited.has(item.id) ? item.panel : null}

@@ -9,7 +9,7 @@
 /** India Standard Time: the product's home zone and the clock of the typical-day fallback. */
 export const INDIA_TIME_ZONE = 'Asia/Kolkata';
 
-// Efficiency: an Intl formatter is slow to build, so each zone gets one for the process.
+// An Intl formatter is slow to build, so each zone gets one for the process.
 const formatters = new Map<string, Intl.DateTimeFormat>();
 
 /**

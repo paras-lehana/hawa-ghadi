@@ -59,13 +59,16 @@ export function buildApp(config: ServerConfig, deps: AppDeps): Express {
   app.disable('x-powered-by');
   // Traefik is the one trusted hop; the Cloudflare hop is proven by client-key.ts.
   app.set('trust proxy', config.trustProxyHops);
-  app.use(createRequestLog(logger, now, deps.newRequestId), ...securityHeaders());
-  // Efficiency: a 48-hour series or a household is tens of kilobytes; gzip cuts it several-fold.
+  app.use(
+    createRequestLog(logger, now, deps.newRequestId),
+    ...securityHeaders({ upgradeInsecureRequests: config.nodeEnv === 'production' }),
+  );
+  // A 48-hour series or a household is tens of kilobytes; gzip cuts it several-fold.
   app.use(compression());
 
   const limiter = (perMinute: number) => createRateLimiter({ perMinute, now, keyOf });
   const air = createAirService({ fetch: deps.fetch, upstreams: config.upstreams, now, logger });
-  // Efficiency: only model calls take a slot, so a cache hit or a refusal never waits or gets a
+  // Only model calls take a slot, so a cache hit or a refusal never waits or gets a
   // 429 behind slow answers; a call that finds no slot serves the offline twin.
   const genai = gateModelCalls(deps.genai, createConcurrencyGate(MAX_IN_FLIGHT_AI));
   const ctx = {

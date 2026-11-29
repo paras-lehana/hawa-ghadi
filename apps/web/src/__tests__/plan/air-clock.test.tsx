@@ -82,8 +82,13 @@ describe('Air clock tab', () => {
     expect(cards).toHaveLength(decisions.length);
     const card = cards[0];
     if (card === undefined) throw new Error('the sample plans an outing today');
-    expect(within(card).getByRole('region', { name: 'Breathe less' })).toBeVisible();
-    expect(within(card).getByRole('region', { name: 'Emit less' })).toBeVisible();
+    expect(within(card).getByRole('heading', { level: 4, name: 'Breathe less' })).toBeVisible();
+    expect(within(card).getByRole('heading', { level: 4, name: 'Emit less' })).toBeVisible();
+    // The two ledgers are plain sections: four cards must not make eight same-named landmarks.
+    expect(screen.queryAllByRole('region', { name: 'Breathe less' })).toHaveLength(0);
+    expect(
+      within(card).getByRole('heading', { level: 3, name: /^Outing\s*\d+\s*:/ }),
+    ).toBeVisible();
     // The reason is also the first line of the opened "Why this?" trace, so take the first match.
     expect(within(card).getAllByText(decisions[0]?.reason ?? '')[0]).toBeVisible();
     await userEvent.click(within(card).getByText('Why this?'));

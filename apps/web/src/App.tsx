@@ -12,14 +12,14 @@ import { Layout } from './components/layout/Layout';
 import { HomePage } from './pages/HomePage';
 import { NotFoundPage } from './pages/NotFoundPage';
 
-// Efficiency: the plan (core's engines, the air clock and every tab) loads only when /plan is
+// The plan (core's engines, the air clock and every tab) loads only when /plan is
 // visited, so the home page paints without the planning engine in its bundle.
 const PlanPage = lazy(async () => {
   const module = await import('./pages/PlanPage');
   return { default: module.PlanPage };
 });
 
-// Efficiency: About is read once; the sources register and the catalog load on visit.
+// About is read once; the sources register and the catalog load on visit.
 const AboutPage = lazy(async () => {
   const module = await import('./pages/AboutPage');
   return { default: module.AboutPage };

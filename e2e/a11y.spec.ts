@@ -1,17 +1,17 @@
 /**
- * Automated accessibility scans (axe-core, WCAG 2.0/2.1/2.2 A and AA).
+ * Automated accessibility scans (axe-core, WCAG 2.0/2.1/2.2 A and AA plus axe's best practices).
  *
  * Responsibility: every route and every plan tab, in both colour themes, at the desktop and the
- * 390 × 844 phone viewports (playwright.config.ts projects), with no serious or critical
+ * 390 × 844 phone viewports (playwright.config.ts projects), with no moderate, serious or critical
  * violation. Boundary: scans settled pages only; behaviour is covered by journey.spec.ts.
  */
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 
-const WCAG_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
-const BLOCKING_IMPACTS = new Set(['serious', 'critical']);
+const WCAG_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'];
+const BLOCKING_IMPACTS = new Set(['moderate', 'serious', 'critical']);
 const ROUTES = ['/', '/about', '/no-such-page'] as const;
-/** SPEC-MVP §8: the plan page's five tabs. */
+/** The plan page's five tabs. */
 const PLAN_TABS = [/^air clock/i, /^indoor/i, /^swaps/i, /^community/i, /^ask/i] as const;
 /** The plan is computed in the browser, but the forecast request may take a few seconds. */
 const PLAN_TIMEOUT_MS = 30_000;

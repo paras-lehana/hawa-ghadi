@@ -78,7 +78,7 @@ export function outingInfo(household: Household, routineId: string): OutingInfo 
  * traceFor(plan, decision.traceIds); // [{ id, rule, inputs, formula, sourceIds, grade }, …]
  */
 export function traceFor(plan: HouseholdPlan, ids: readonly string[]): readonly TraceEntry[] {
-  // Efficiency: a plan carries at most 120 trace entries and a card cites at most 12, so a
+  // A plan carries at most 120 trace entries and a card cites at most 12, so a
   // direct lookup per id beats building a map for every card.
   return ids.flatMap((id) => plan.trace.filter((entry) => entry.id === id));
 }

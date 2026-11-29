@@ -41,7 +41,7 @@ const BAND_VISIBLE_SHARE = 0.05;
 /** Used to draw an outing whose routine is no longer in the household (a stale proposal). */
 const DEFAULT_OUTING_MINUTES = 30;
 
-export interface DialBar {
+interface DialBar {
   readonly hour: number;
   readonly category: AqiCategory;
   readonly path: string;
@@ -63,7 +63,7 @@ export interface DialOuting {
   readonly label: string;
 }
 
-export interface DialRail {
+interface DialRail {
   readonly kind: 'cleanest' | 'worst';
   readonly path: string;
   readonly label: string;

@@ -13,14 +13,14 @@ import { type Household, householdSchema } from '@hawa-ghadi/core/schemas';
 import { readStored, writeStored } from './preferences';
 
 /** A share link carries the whole household after `#h=`. */
-export const HOUSEHOLD_FRAGMENT_PREFIX = 'h=';
+const HOUSEHOLD_FRAGMENT_PREFIX = 'h=';
 export const HOUSEHOLD_STORAGE_KEY = 'hawa-ghadi:household';
 export const PLAN_PATH = '/plan';
 export const LINK_ERROR_MESSAGE =
   'This share link is damaged or from an older version, so it could not be opened.';
 
 /** Where the household came from: a share link, this session, or the form just now. */
-export type HouseholdOrigin = 'none' | 'link' | 'session' | 'saved';
+type HouseholdOrigin = 'none' | 'link' | 'session' | 'saved';
 
 export interface HouseholdSnapshot {
   readonly household: Household | undefined;
@@ -33,7 +33,7 @@ export interface HouseholdSnapshot {
 
 /**
  * The household as URL-safe base64 of its JSON.
- * Efficiency: plain JSON, no compression step — a family of four with six outings is about 2 kB,
+ * Plain JSON, no compression step — a family of four with six outings is about 2 kB,
  * well inside any address bar, and encoding stays synchronous.
  * @example
  * decodeHousehold(encodeHousehold(household)); // the same household

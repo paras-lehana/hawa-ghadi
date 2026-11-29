@@ -43,7 +43,7 @@ function affordable(spec: HomeSwapSpec, budget: Budget): boolean {
 
 /** The household's inhaled PM2.5 over the planned days (µg) in a home, planned outings kept. */
 function householdDose(input: HomeSwapInput, home: Home): Range {
-  // Efficiency: one indoor model run per home, shared by every person and day.
+  // One indoor model run per home, shared by every person and day.
   const indoor = indoorByPick(input.outdoor, home, true);
   return sumRanges(
     input.days.flatMap((day) =>

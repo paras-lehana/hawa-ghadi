@@ -24,7 +24,7 @@ import { COOKING_FUEL_PROFILE, GRID_CO2_KG_PER_KWH } from './fuels.js';
 import { HABIT_PROFILE } from './habits.js';
 
 /** What a swap saves per day: street PM2.5 (g) and CO2 (kg), positive = less than now; running cost saved in ₹ (negative = costs more). */
-export interface HomeSwapEffect {
+interface HomeSwapEffect {
   readonly pm25G: Range;
   readonly co2Kg: Range;
   readonly inr: number | null;

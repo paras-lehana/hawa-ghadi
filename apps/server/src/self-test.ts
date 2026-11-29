@@ -27,7 +27,7 @@ export function runSelfTest(config: ServerConfig): SelfTestResult {
       ([name]) => `upstreams.${name} is not on the upstream allow-list; air data stays offline.`,
     );
   const problems = [...llm, ...upstreams];
-  // Security: in production a refused outbound setting is a deploy error, so fail closed.
+  // In production a refused outbound setting is a deploy error, so fail closed.
   const refuse = problems.length > 0 && config.nodeEnv === 'production';
   return { decision: refuse ? 'refuse' : 'start', problems };
 }

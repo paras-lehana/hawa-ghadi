@@ -114,13 +114,13 @@ export function json(body: unknown, status = 200): Promise<Response> {
 export const recordedUpstream: Upstream = (url) =>
   url.hostname.startsWith('air-quality') ? json(AIR_FIXTURE) : json(PLACES_FIXTURE);
 
-export interface FakeFetch {
+interface FakeFetch {
   readonly fetch: typeof fetch;
   readonly urls: URL[];
 }
 
 /** A fetch that records every URL and answers with `upstream`. */
-export function fakeFetch(upstream: Upstream = recordedUpstream): FakeFetch {
+function fakeFetch(upstream: Upstream = recordedUpstream): FakeFetch {
   const urls: URL[] = [];
   return {
     urls,

@@ -98,6 +98,13 @@ describe('error envelope', () => {
 });
 
 describe('security headers and request ids', () => {
+  it('upgrades plain-http sub-resources in production only', async () => {
+    const res = await request(makeApp({ config: { nodeEnv: 'production' } }).app).get(
+      '/api/health',
+    );
+    expect(String(res.headers['content-security-policy'])).toContain('upgrade-insecure-requests');
+  });
+
   it('sends a strict CSP, hardening headers and geolocation for this origin only', async () => {
     const res = await request(makeApp().app).get('/api/health');
     const csp = String(res.headers['content-security-policy']);
@@ -106,10 +113,15 @@ describe('security headers and request ids', () => {
       "script-src 'self'",
       "style-src 'self'",
       "frame-ancestors 'none'",
+      "frame-src 'none'",
+      "worker-src 'none'",
+      "script-src-attr 'none'",
+      "manifest-src 'self'",
     ]) {
       expect(csp).toContain(directive);
     }
     expect(csp).not.toContain('unsafe-inline');
+    expect(csp).not.toContain('upgrade-insecure-requests');
     expect(res.headers['cross-origin-opener-policy']).toBe('same-origin');
     expect(res.headers['strict-transport-security']).toContain('preload');
     expect(res.headers['referrer-policy']).toBe('strict-origin-when-cross-origin');

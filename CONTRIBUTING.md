@@ -14,7 +14,7 @@ npm start            # http://localhost:8080 — works with no keys (the offline
 ## Before you open a pull request
 
 ```bash
-npm run verify       # type-check (source, tests, e2e) + lint (zero warnings) + tests with coverage gates + build
+npm run verify       # type-check + lint (zero warnings) + format + duplicates + tests with coverage gates + build
 npm run dup-check    # jscpd: no copy-pasted blocks
 npm run format:check
 npm run e2e          # Playwright journeys + axe, desktop and a 390×844 phone
@@ -38,8 +38,8 @@ bash scripts/preflight.sh   # private files, secrets, banned patterns, casts, en
 - **Comments say why.** Every file opens with its responsibility and boundary. No `any`, non-null `!`, casts other than
   `as const`, `console`, TODO or inline lint suppressions. Files stay under 250 lines; components under 150.
 - **Tests ride along.** Every change lands with tests in its workspace's `src/__tests__/` folder (core: a test file per
-  engine, guard and table; server: supertest against the real app; web: Testing Library per panel). Expected values are
-  derived from the code under test, never hand-computed.
+  engine, guard and table; server: supertest against the real app; web: Testing Library per panel). Expected values come
+  from the sourced tables, hand-checked points or properties that must hold (see TESTING.md).
 - **Accessible by default.** Every control has a name, every status change is announced, nothing depends on colour or
   motion alone, and the strict CSP (no inline styles or scripts) stays strict.
 - **Information, not medical advice.** Copy informs and prepares; it never diagnoses, names medicines or doses, and

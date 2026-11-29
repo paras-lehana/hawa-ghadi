@@ -19,7 +19,7 @@ import { LiveRegion } from '../components/ui/LiveRegion';
 import { PLAN_PATH, householdFragment, useHousehold } from '../lib/household-state';
 import { usePageTitle } from '../lib/use-page-title';
 
-export const APPLIED_MESSAGE =
+const APPLIED_MESSAGE =
   'Applied to the form below. Choose your place, check the details, then make your plan.';
 
 export function HomePage(): ReactElement {

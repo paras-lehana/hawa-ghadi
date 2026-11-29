@@ -146,7 +146,7 @@ export function buildPlan({ household, air, today }: PlanInput): Result<Househol
   const outingsOf = indexOutings(sets.flatMap(({ results }) => results));
   const decisions = sets.flatMap(({ results }) => results.map((result) => result.decision));
 
-  // Efficiency: both indoor scenarios are modelled once and shared by every person and day.
+  // Both indoor scenarios are modelled once and shared by every person and day.
   const indoorNow = indoorByPick(pm, home, false);
   const indoorPlan = indoorByPick(pm, home, true);
   const doses = days.flatMap((day) =>

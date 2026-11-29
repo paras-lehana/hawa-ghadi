@@ -144,7 +144,7 @@ export function createGenAiClient(options: {
     const { system, prompt, maxOutputTokens } = req;
     let [timedOut, hint] = [false, 'no attempt made'];
     for (const model of order) {
-      // Efficiency: a client that already left needs no further attempt.
+      // A client that already left needs no further attempt.
       if (req.signal?.aborted === true) break;
       budget.spend(model);
       const startedAt = now();

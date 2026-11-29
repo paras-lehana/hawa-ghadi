@@ -10,6 +10,7 @@ import type { ReactElement } from 'react';
 import type { Exchange } from '../../../lib/plan/use-ask';
 import type { Proposal } from '../../../lib/plan/proposal';
 import { ProvenanceBadge } from '../../ui/ProvenanceBadge';
+import { Words } from '../../ui/Words';
 import { ProposalCard } from './ProposalCard';
 
 export interface AskExchangeProps {
@@ -32,14 +33,16 @@ export function AskExchange({ exchange, onApply, onSettle }: AskExchangeProps): 
     <li className="ask__exchange">
       <p className="ask__question">
         <span className="visually-hidden">You asked: </span>
-        {question.text}
+        <Words text={question.text} />
       </p>
       {reply === undefined ? (
         <p className="muted">Looking at your plan…</p>
       ) : (
         <div className={`ask__answer ask__answer--${reply.kind}`}>
           <p className="ask__kind">{KIND_LABELS[reply.kind]}</p>
-          <p>{reply.text}</p>
+          <p>
+            <Words text={reply.text} />
+          </p>
           {reply.provenance === undefined ? null : (
             <ProvenanceBadge provenance={reply.provenance} />
           )}

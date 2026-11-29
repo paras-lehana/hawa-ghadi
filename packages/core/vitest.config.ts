@@ -3,7 +3,7 @@
  *
  * Responsibility: run every `src/**\/__tests__` file in plain Node — core is pure (no DOM, no
  * network, no clock), so the node environment is enough — and enforce the coverage floor
- * (95/95/95/90, the core target in SPEC-MVP §A). Boundary: test tooling only.
+ * (95% statements, lines and functions, 90% branches). Boundary: test tooling only.
  */
 import { defineConfig } from 'vitest/config';
 

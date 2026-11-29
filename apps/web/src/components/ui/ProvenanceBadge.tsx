@@ -11,7 +11,7 @@ import { CACHE_ENGINE, type OfflineReason, type Provenance } from '@hawa-ghadi/c
 import { formatSeconds } from '../../lib/format';
 
 /** Why the offline twin answered, in the family's words. */
-export const OFFLINE_REASON_WORDS: Readonly<Record<OfflineReason, string>> = {
+const OFFLINE_REASON_WORDS: Readonly<Record<OfflineReason, string>> = {
   daily_quota: 'today’s free AI limit is used up',
   upstream_error: 'the AI model did not answer',
   not_configured: 'no AI model is set up here',

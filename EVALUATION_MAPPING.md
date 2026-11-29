@@ -62,9 +62,8 @@ Where each evaluation area is delivered, with a path for every claim.
 - Plan computed in the browser; one upstream air call per cell per hour shared by concurrent requests; answer cache;
   concurrency gate; daily budget; model failover; lazy routes; subpath exports →
   [ARCHITECTURE.md: Efficiency decisions](ARCHITECTURE.md#efficiency-decisions)
-- `// Efficiency:` comments mark each decision in the code (`grep -rn "Efficiency:"`).
-- A single stateless service with a read-only filesystem and a 384 MB limit → [`docs/self-host`](docs/self-host) is private;
-  the [`Dockerfile`](Dockerfile) is public.
+- One stateless service with no database: the [`Dockerfile`](Dockerfile) builds a single non-root image that serves
+  both the API and the web app.
 
 ## 5. Testing
 

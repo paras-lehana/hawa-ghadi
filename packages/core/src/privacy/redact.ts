@@ -120,7 +120,7 @@ function asciiDigit(digit: string): string {
  * The lambda passes the digit alone, never `replace`'s offset and input arguments.
  */
 function asciiDigits(text: string): string {
-  // Efficiency: one linear scan; the run walk (at most fifty steps) happens once per
+  // One linear scan; the run walk (at most fifty steps) happens once per
   // non-ASCII digit, so an all-ASCII brief pays for that scan only.
   return text.replace(NON_ASCII_DIGIT, (digit) => asciiDigit(digit));
 }

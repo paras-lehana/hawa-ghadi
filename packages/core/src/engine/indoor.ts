@@ -95,7 +95,7 @@ export function indoorSeries(
     (home.purifierCadrM3h * PURIFIER_FIELD_FACTOR[PURIFIER_PICK[pick]]) / roomVolumeM3(home);
   const source = addedPm25(home, sourceMgPerDay(home, pick), exchange);
   const withPurifier = exchange + DEPOSITION_PER_H + cadrPerVolume;
-  // Efficiency: the loop constants are computed once per scenario, not per hour.
+  // The loop constants are computed once per scenario, not per hour.
   return outdoor.map((cOut, hour) => {
     const without = (PENETRATION * exchange * cOut) / (exchange + DEPOSITION_PER_H) + source;
     if (purifierOn[hour] !== true) return without;

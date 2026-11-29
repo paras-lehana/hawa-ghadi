@@ -12,10 +12,9 @@ import viteConfig from './vite.config.ts';
 const TOKEN_SHEET = /styles[\\/]tokens\.css/;
 
 /**
- * The coverage floor `npm run test:coverage` enforces. Source: the measured runs of 2026-10-21
- * (lines 97.8–98.5%, statements 95.7–96.6%, functions 97.7–98.3%, branches 86.2–87.7%), each
- * rounded down about three points so one new component does not fail the build while a real
- * slide does; branches sit lower because each JSX conditional counts both arms.
+ * The coverage floor `npm run test:coverage` enforces, just under the measured run (lines 97.5%,
+ * statements 96.1%, functions 96.7%, branches 84.0%, TESTING.md): a real slide fails the build.
+ * Branches sit lower because each JSX conditional counts both arms.
  */
 const COVERAGE_THRESHOLDS = { lines: 95, statements: 93, functions: 95, branches: 83 } as const;
 
@@ -34,7 +33,7 @@ export default mergeConfig(
       testTimeout: TEST_TIMEOUT_MS,
       setupFiles: ['./src/__tests__/setup.ts'],
       include: ['src/**/__tests__/**/*.test.{ts,tsx}'],
-      // Efficiency: stylesheets are not processed in tests, except the token sheet, which the
+      // Stylesheets are not processed in tests, except the token sheet, which the
       // contrast test reads as text (`?raw`) to measure every colour pair.
       css: { include: [TOKEN_SHEET] },
       coverage: {

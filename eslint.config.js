@@ -83,6 +83,8 @@ export default tseslint.config(
       ...jsxA11y.flatConfigs.strict.rules,
       // WebKit drops list semantics from `list-style: none` lists, so explicit role="list" is required.
       'jsx-a11y/no-redundant-roles': ['error', { ul: ['list'], ol: ['list'] }],
+      // The WAI-ARIA tabs pattern makes a tab panel focusable when its first content is not.
+      'jsx-a11y/no-noninteractive-tabindex': ['error', { tags: [], roles: ['tabpanel'] }],
     },
   },
   prettier,

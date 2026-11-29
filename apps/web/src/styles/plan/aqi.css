@@ -104,3 +104,11 @@
 .aqi-text {
   font-weight: 700;
 }
+
+/* High-contrast mode keeps the category colours, so the key still matches the dial. */
+@media (forced-colors: active) {
+  .aqi-swatch,
+  .aqi-pill {
+    forced-color-adjust: none;
+  }
+}

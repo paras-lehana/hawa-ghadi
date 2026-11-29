@@ -29,7 +29,7 @@ import {
 } from '@hawa-ghadi/core/schemas';
 
 /** A failure the UI can show: always a known code and a user-safe message. */
-export interface ApiError {
+interface ApiError {
   readonly code: ErrorCode;
   readonly message: string;
   /** HTTP status, or 0 when the request never reached the server (offline, aborted). */

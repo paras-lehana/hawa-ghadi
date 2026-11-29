@@ -30,6 +30,15 @@ export interface AskPromptInput {
   readonly nonce: string;
 }
 
+/** A turn's text on one line: its line breaks become single spaces. */
+function oneLine(text: string): string {
+  return text
+    .split('\n')
+    .map((part) => part.trim())
+    .filter((part) => part !== '')
+    .join(' ');
+}
+
 /**
  * The prompt that answers a question about the plan.
  * @example
@@ -37,8 +46,9 @@ export interface AskPromptInput {
  */
 export function askPrompt({ question, history, facts, language, nonce }: AskPromptInput): Prompt {
   // "Q:" and "A:" rather than role names: the fence strips lines that look like role headers.
+  // Each turn is one line, so text typed into a turn cannot start a forged "A:" line of its own.
   const turns = history
-    .map((turn) => `${turn.role === 'user' ? 'Q' : 'A'}: ${turn.text}`)
+    .map((turn) => `${turn.role === 'user' ? 'Q' : 'A'}: ${oneLine(turn.text)}`)
     .join('\n');
   const user = [
     `Plan facts for ${facts.day}:`,

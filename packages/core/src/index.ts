@@ -3,8 +3,9 @@
  *
  * Responsibility: re-export every subpath (schemas, domain, engine, genai, integrations) plus
  * the server-only helpers (result and error types, formatting, dates, PII redaction, text
- * hygiene, the Google services catalog). Boundary: everything here is pure; the web imports the
- * narrower subpaths so it never bundles server-only code.
+ * hygiene, the Google services catalog). Boundary: everything here is pure. The web takes domain
+ * logic from the subpaths and only small shared helpers (dates, errors, results) from here; the
+ * package has no side effects, so the bundler drops everything the web does not use.
  */
 export * from './result.js';
 export * from './errors.js';

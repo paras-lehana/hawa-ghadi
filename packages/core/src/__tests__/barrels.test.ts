@@ -1,7 +1,7 @@
 /**
  * Tests for the package barrels.
  *
- * Responsibility: every name the server and the web import (SPEC-MVP section 10) is exported from
+ * Responsibility: every name the server and the web import is exported from
  * its subpath, the root re-exports every subpath without a name clash (a clash would silently drop
  * the name), and GenAI keeps its helpers internal. Boundary: reads exports only.
  */
@@ -45,7 +45,7 @@ const REQUIRED: readonly (readonly [string, object, readonly string[]])[] = [
     'integrations',
     integrations,
     words(
-      'calendarTemplateLink mapsDirectionsLink mapsSearchLink gmailComposeLink youtubeSearchLink whatsappShareLink',
+      'calendarTemplateLink mapsSearchLink gmailComposeLink youtubeSearchLink whatsappShareLink',
     ),
   ],
 ];

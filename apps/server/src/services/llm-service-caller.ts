@@ -64,6 +64,8 @@ export function createLlmServiceCaller(options: LlmServiceOptions): ModelCaller 
         json_mode: true,
       }),
       signal: call.signal,
+      // The request carries the gateway key and the model key: never let a redirect take them elsewhere.
+      redirect: 'error',
     });
     if (!response.ok) {
       // Only the status leaves this function; genai-client.ts decides whether to fail over.

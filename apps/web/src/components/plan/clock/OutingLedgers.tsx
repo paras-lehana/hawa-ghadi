@@ -27,7 +27,7 @@ export function OutingLedgers({ decision, household }: OutingLedgersProps): Reac
   const { current, suggested } = decision;
   return (
     <div className="ledgers">
-      <section className="ledger" aria-label="Breathe less">
+      <section className="ledger">
         <h4>Breathe less</h4>
         <ul className="plain-list" role="list">
           {savedDoses(household, decision).map((line) => (
@@ -41,7 +41,7 @@ export function OutingLedgers({ decision, household }: OutingLedgersProps): Reac
           ))}
         </ul>
       </section>
-      <section className="ledger" aria-label="Emit less">
+      <section className="ledger">
         <h4>Emit less</h4>
         <dl className="ledger__facts">
           <dt>To the street, PM2.5</dt>

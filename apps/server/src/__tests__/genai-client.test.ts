@@ -15,7 +15,7 @@ import {
   createGenAiClient,
   createOfflineGenAiClient,
 } from '../services/genai-client.js';
-import { dropBlankStrings, parseModelJson } from '../services/model-json.js';
+import { cleanModelStrings, dropBlankStrings, parseModelJson } from '../services/model-json.js';
 import { TEST_MODELS, createFakeClock, makeClient, statusError } from './helpers.js';
 
 const answerSchema = z.object({ answer: z.string().min(1), note: z.string().min(1).optional() });
@@ -173,6 +173,21 @@ describe('failover helpers and model JSON', () => {
     expect(invalid.ok ? '' : invalid.error.internalHint).toBe(
       'model output failed schema validation',
     );
+  });
+
+  it('removes hidden and bidi characters from every string the model returns', () => {
+    const hidden = {
+      paragraphs: ['Walk at \u{202E}14:00\u{2066}.'],
+      nested: { list: ['a\u{200B}b', 3] },
+    };
+    expect(cleanModelStrings(hidden)).toEqual({
+      paragraphs: ['Walk at 14:00.'],
+      nested: { list: ['ab', 3] },
+    });
+    expect(parseModelJson(String.raw`{"answer":"x‮y"}`, answerSchema)).toEqual({
+      ok: true,
+      value: { answer: 'xy' },
+    });
   });
 });
 

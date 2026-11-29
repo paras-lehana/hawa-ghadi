@@ -46,7 +46,7 @@ const BLANK_LINE_RUN = /\n{3,}/g;
  * sanitizeUserText('a   b\n\n\n\nc', 100); // 'a b\n\nc'
  */
 export function sanitizeUserText(text: string, maxChars: number): string {
-  // Efficiency: a fixed chain of linear regex passes; the property class compiles once at
+  // A fixed chain of linear regex passes; the property class compiles once at
   // module load, so no per-character table lookup or string concatenation remains.
   const collapsed = text
     .replace(LINE_BREAKS, '\n')

@@ -55,7 +55,7 @@ const replySchema = z.object({
 });
 type Hourly = z.infer<typeof replySchema>['hourly'];
 
-// Efficiency: the contract's own concentration bound, so it is never restated here.
+// The contract's own concentration bound, so it is never restated here.
 const concentration = airHourSchema.shape.pm25;
 /** Core plans from today 00:00, so a reply without a whole day from then is not usable. */
 const DAY_HOURS = 24;
@@ -92,7 +92,7 @@ export async function fetchCamsSeries(
   const { timezone, hourly } = reply.value;
   const today = localDate(deps.now(), timezone);
   const [from, to] = [`${addDaysIso(today, -1)}T00:00`, `${addDaysIso(today, 1)}T23:00`];
-  // Efficiency: the day after tomorrow is dropped; nothing plans or averages over it.
+  // The day after tomorrow is dropped; nothing plans or averages over it.
   const hours = hourly.time.flatMap((t, i) => (t >= from && t <= to ? [toHour(hourly, i)] : []));
   const usable = hours.filter((hour) => hour.t >= `${today}T00:00`).length >= DAY_HOURS;
   const series = {

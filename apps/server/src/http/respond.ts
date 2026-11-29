@@ -35,7 +35,7 @@ export function sendResult<T>(res: Response, result: Result<T>): void {
  */
 export function abortOnClose(res: Response): AbortSignal {
   const controller = new AbortController();
-  // Efficiency: a client that left gets no further model attempts.
+  // A client that left gets no further model attempts.
   res.on('close', () => !res.writableEnded && controller.abort());
   return controller.signal;
 }

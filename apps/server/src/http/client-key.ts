@@ -22,7 +22,7 @@ const IPV6_GROUPS = 8;
 const IPV6_BUCKET_GROUPS = 4;
 const HEX_DIGITS_PER_GROUP = 4;
 
-// Efficiency: one immutable list for the process; a check is a lookup, not a CIDR parse.
+// One immutable list for the process; a check is a lookup, not a CIDR parse.
 const CLOUDFLARE = new BlockList();
 for (const [ranges, family] of [
   [CLOUDFLARE_IPV4_RANGES, 'ipv4'],
@@ -72,7 +72,7 @@ export function ipv6Bucket(address: string): string {
   const left = writtenGroups(head);
   const right = writtenGroups(tail);
   const zeros = Array.from({ length: IPV6_GROUPS - left.width - right.width }, () => '0');
-  // Efficiency: only the four prefix groups are padded; the interface half is never read.
+  // Only the four prefix groups are padded; the interface half is never read.
   const prefix = [...left.groups, ...zeros, ...right.groups]
     .slice(0, IPV6_BUCKET_GROUPS)
     .map((group) => group.toLowerCase().padStart(HEX_DIGITS_PER_GROUP, '0'));
@@ -96,7 +96,7 @@ export function clientKey(
 ): ClientKey {
   const peer = unmapIp(peerIp ?? 'unknown');
   const claimed = unmapIp(cfConnectingIp?.trim() ?? '');
-  // Security: the header is believed only from Cloudflare's own edges.
+  // The header is believed only from Cloudflare's own edges.
   return isCloudflareIp(peer) && isIP(claimed) !== 0
     ? { key: bucketOf(claimed), source: 'cloudflare' }
     : { key: bucketOf(peer), source: 'direct' };

@@ -9,7 +9,7 @@
  */
 
 /** A value with `undefined` removed from its type. */
-export type Defined<T> = Exclude<T, undefined>;
+type Defined<T> = Exclude<T, undefined>;
 
 /** The named fields of `T`, each optional and never `undefined`. */
 export type DefinedPick<T, K extends keyof T> = { [P in K]?: Defined<T[P]> };

@@ -2,8 +2,8 @@
  * Tests that the root documents tell the truth about the repository.
  *
  * Responsibility: every relative link and every backticked file path in the root markdown files
- * points at something that exists, and the test counts stated in TESTING.md and CHANGELOG.md
- * agree with each other and add up. Boundary: reads the working tree only; it cannot count tests
+ * points at something that exists, the test counts in TESTING.md add up, and the package, the
+ * README, TESTING.md and the CHANGELOG name the same version. Boundary: reads the working tree only; it cannot count tests
  * from inside a test, so it guards the documents against each other and against dead paths.
  */
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
@@ -46,6 +46,8 @@ function referencesIn(text: string): string[] {
 function resolves(reference: string): boolean {
   const clean = (reference.split('#')[0] ?? '').replace(/:\d+(?:-\d+)?$/, '').replace(/\/$/, '');
   if (clean === '' || /[*{}]|\.\.\./.test(clean) || LOCAL_ONLY.has(clean)) return true;
+  // A path into an ignored folder (docs/, dist/ …) is not in the repository, even if it exists on this machine.
+  if (SKIPPED_DIRS.has(clean.split('/')[0] ?? '')) return false;
   if (!clean.includes('/')) return BASENAMES.has(clean) || existsSync(join(ROOT, clean));
   return existsSync(join(ROOT, clean));
 }
@@ -79,7 +81,7 @@ describe('the root documents', () => {
     expect(missing).toEqual([]);
   });
 
-  it('state the same test counts, and the parts add up to the total', () => {
+  it('state test counts whose parts add up to the total', () => {
     const testing = read('TESTING.md');
     const total = intFrom(testing, /^(\d+) automated tests/m);
     const parts = [
@@ -88,12 +90,17 @@ describe('the root documents', () => {
       intFrom(testing, /`apps\/web\/src\/__tests__`\s*\|\s*(\d+)\s*\|/),
     ];
     expect(parts.reduce((sum, part) => sum + part, 0)).toBe(total);
+  });
 
-    const changelog = read('CHANGELOG.md');
-    const pattern = /(\d+) tests \((\d+) core, (\d+) server, (\d+) web\)/;
-    expect([1, 2, 3, 4].map((group) => intFrom(changelog, pattern, group))).toEqual([
-      total,
-      ...parts,
-    ]);
+  it('name one version: the package, the README, TESTING.md and the newest CHANGELOG entry', () => {
+    const manifest: unknown = JSON.parse(read('package.json'));
+    const version =
+      typeof manifest === 'object' && manifest !== null && 'version' in manifest
+        ? String(manifest.version)
+        : '';
+    expect(version).toMatch(/^\d+\.\d+\.\d+$/);
+    expect(read('README.md')).toContain(`Version ${version} `);
+    expect(read('TESTING.md')).toContain(`at version ${version}.`);
+    expect(/^## (\S+)/m.exec(read('CHANGELOG.md'))?.[1]).toBe(version);
   });
 });

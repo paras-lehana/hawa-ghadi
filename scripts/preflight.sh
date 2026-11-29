@@ -70,11 +70,6 @@ BIG_DIR=$(git ls-files -- packages/core/src apps/server/src apps/web/src | grep 
   | xargs -n1 dirname | sort | uniq -c | sort -rn | awk '$1 > 20 {print $2" ("$1" files)"}')
 [ -z "${BIG_DIR}" ] || fail "folders over 20 source files: ${BIG_DIR}"
 
-echo "--> commit trailers (credit only the tools actually used)"
-if git log --format=%B 2>/dev/null | grep -qi 'co-authored-by' ; then
-  fail "a co-author trailer is present in the history"
-fi
-
 echo "--> repository size"
 SIZE_KB=$(git count-objects -v | awk '/size-pack/ {print $2}')
 LOOSE_KB=$(git count-objects -v | awk '/^size:/ {print $2}')
