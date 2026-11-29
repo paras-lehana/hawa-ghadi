@@ -14,6 +14,8 @@ const PLAN_WAIT_MS = 30_000;
 /** The air grid is one forecast call for 49 points; the first answer can take a few seconds. */
 const MAP_WAIT_MS = 30_000;
 const GRID_CELLS = 49;
+/** Place names can carry their diacritics: the basic search answers "Dwārka". */
+const DWARKA = /Dw[aā]rka/;
 
 /** Collects console messages about blocked content, so a tile the CSP refuses fails the test. */
 function cspErrors(page: Page): string[] {
@@ -34,17 +36,16 @@ test('a place is found, chosen and confirmed on a map', async ({ page }) => {
   if (health.includes('"places":"google"')) {
     await box.pressSequentially('Dwar', { delay: 80 });
     const suggestions = page.getByRole('listbox', { name: 'Suggested places' });
-    await suggestions
-      .getByRole('option', { name: /dwarka/i })
-      .first()
-      .click();
+    await suggestions.getByRole('option', { name: DWARKA }).first().click();
   } else {
     await box.fill('Dwarka');
     await box.press('Enter');
     await page.getByRole('list', { name: 'Places found' }).getByRole('button').first().click();
   }
-  await expect(page.getByText(/^Place: .*Dwarka/)).toBeVisible();
-  await expect(page.getByRole('img', { name: /^Map around .*Dwarka/ })).toBeVisible();
+  await expect(page.getByText(new RegExp(`^Place: .*${DWARKA.source}`))).toBeVisible();
+  await expect(
+    page.getByRole('img', { name: new RegExp(`^Map around .*${DWARKA.source}`) }),
+  ).toBeVisible();
   expect(blocked).toEqual([]);
 });
 
