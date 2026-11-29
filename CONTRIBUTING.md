@@ -14,11 +14,9 @@ npm start            # http://localhost:8080 — works with no keys (the offline
 ## Before you open a pull request
 
 ```bash
-npm run verify       # type-check + lint (zero warnings) + format + duplicates + tests with coverage gates + build
-npm run dup-check    # jscpd: no copy-pasted blocks
-npm run format:check
-npm run e2e          # Playwright journeys + axe, desktop and a 390×844 phone
-bash scripts/preflight.sh   # private files, secrets, banned patterns, casts, encoding, duplicates, size, trailers
+npm run verify              # type-check, lint (zero warnings), format, duplicates, tests with coverage gates, build
+npm run e2e                 # Playwright journeys + axe, desktop and a 390×844 phone
+bash scripts/preflight.sh   # private files, local paths, secrets, banned patterns, casts, encoding, one definition, size
 ```
 
 ## House rules

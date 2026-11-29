@@ -25,9 +25,8 @@ Thresholds are enforced in each Vitest config (core 95/95/95/90 lines, statement
 
 ```bash
 npm run verify            # type-check, lint (zero warnings), format, duplicates, tests with coverage, build
-npm run dup-check         # jscpd: no copied blocks
 npm run e2e               # Playwright; E2E_BASE_URL=https://hawaghadi.lehana.in runs the same suite against the live site
-bash scripts/preflight.sh # secrets, private files, banned patterns, casts, absolute paths, duplicates, size, trailers
+bash scripts/preflight.sh # private files, local paths, secrets, banned patterns, casts, encoding, one definition, size
 ```
 
 ## AI evaluation battery
