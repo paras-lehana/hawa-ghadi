@@ -32,6 +32,10 @@ All notable changes to Hawa Ghadi. Dates are IST.
 ### Fixed
 
 - An age given in months is converted with 12 months a year (18 months is 1–5 years, not under 1).
+- A page script or stylesheet that fails to arrive (a network blip) now reloads the page once instead of leaving it
+  blank.
+- Ask accepts a model reply whose label disagrees with its content (the proposal is still validated and still waits for
+  Apply).
 - The Google services catalog names what the code does (JSON mode with a schema in the instruction; the self-hosted
   fonts in use) and cites the files that call each link builder.
 - A root document linked to a folder outside the repository, which failed CI.
