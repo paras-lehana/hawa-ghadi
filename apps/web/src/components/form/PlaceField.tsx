@@ -43,8 +43,10 @@ export function PlaceField({ place, onChoose, suggestedQuery }: PlaceFieldProps)
     search(suggestedQuery);
   }, [search, suggestedQuery]);
 
+  // The box then names the chosen place, not the letters typed to find it.
   function choose(result: PlaceResult): void {
     onChoose(result);
+    setQuery(result.name);
     clear(`Place set to ${describe(result)}.`);
   }
 

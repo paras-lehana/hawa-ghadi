@@ -92,6 +92,7 @@ describe('Google suggestions', () => {
     expect(await screen.findByText('Place: Dwarka, Delhi, IN')).toBeInTheDocument();
     expect(screen.getByText('Place set to Dwarka, Delhi, IN.')).toBeInTheDocument();
     expect(box()).toHaveAttribute('aria-expanded', 'false');
+    expect(box()).toHaveValue('Dwarka');
     const [details] = callsTo(fetchMock, '/api/places/details');
     expect(details).toContain('id=ChIJ-dwarka&');
     expect(sessionOf(details)).toBe(sessionOf(callsTo(fetchMock, '/api/places/suggest')[0]));

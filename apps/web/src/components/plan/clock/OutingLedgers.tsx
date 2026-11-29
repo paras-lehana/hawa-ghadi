@@ -3,7 +3,7 @@
  * and the saving) and Emit less (what the trip adds to the street, the time and the one-way cost).
  */
 import type { ReactElement } from 'react';
-import type { Decision } from '@hawa-ghadi/core/schemas';
+import type { Decision, Range } from '@hawa-ghadi/core/schemas';
 import { formatAmount, formatRupees, formatShare, midWithRange } from '../../../lib/plan/numbers';
 import { savedDoses } from '../../../lib/plan/plan-view';
 import { usePlanContext } from '../plan-context';
@@ -17,6 +17,16 @@ function minutesWords(minutes: number): string {
   return minutes > 0
     ? `${minutes} min longer than today’s way`
     : `${-minutes} min quicker than today’s way`;
+}
+
+/** What the trip adds to the street now against the suggestion; a walk that adds nothing says so. */
+function emitWords(current: Range, suggested: Range, unit: string): string {
+  const none = [current, suggested].every(
+    (range) => range.low === 0 && range.mid === 0 && range.high === 0,
+  );
+  return none
+    ? 'Nothing, now or as suggested'
+    : `${midWithRange(current, unit)} now → ${midWithRange(suggested, unit)}`;
 }
 
 export function OutingLedgers({ decision }: OutingLedgersProps): ReactElement {
@@ -42,13 +52,9 @@ export function OutingLedgers({ decision }: OutingLedgersProps): ReactElement {
         <h4>Emit less</h4>
         <dl className="ledger__facts">
           <dt>To the street, PM2.5</dt>
-          <dd>
-            {midWithRange(current.emitPm25G, 'g')} now → {midWithRange(suggested.emitPm25G, 'g')}
-          </dd>
+          <dd>{emitWords(current.emitPm25G, suggested.emitPm25G, 'g')}</dd>
           <dt>Carbon dioxide</dt>
-          <dd>
-            {midWithRange(current.emitCo2Kg, 'kg')} now → {midWithRange(suggested.emitCo2Kg, 'kg')}
-          </dd>
+          <dd>{emitWords(current.emitCo2Kg, suggested.emitCo2Kg, 'kg')}</dd>
           <dt>Time</dt>
           <dd>{minutesWords(suggested.extraMinutes)}</dd>
           {suggested.costInr === null ? null : (

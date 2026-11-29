@@ -102,6 +102,22 @@ describe('guardAskAnswer', () => {
     ).toBe('metro');
   });
 
+  it("names the outing where a model echoed the facts' id, and leaves other words alone", () => {
+    const [id, label] = [walk?.id ?? '', walk?.label ?? ''];
+    const summary = `Moving ${label} (outing ${id}) to 15:00 is suggested.`;
+    const accepted = guardAskAnswer(
+      { ...proposalOf({ start: '15:00', summary }), answer: `Move outing ${id}? Press Apply.` },
+      facts,
+      household,
+    );
+    expect([accepted?.answer, accepted?.proposal?.summary]).toEqual([
+      `Move ${label}? Press Apply.`,
+      `Moving ${label} to 15:00 is suggested.`,
+    ]);
+    const plain = { kind: 'answer', answer: 'The outing at the cleanest hour is best.' } as const;
+    expect(guardAskAnswer(plain, facts, household)?.answer).toBe(plain.answer);
+  });
+
   it.each([
     ['an unknown routine', { start: '15:00', routineId: 'no-such' }],
     ['a proposal that changes nothing', {}],

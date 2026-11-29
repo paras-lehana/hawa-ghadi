@@ -85,6 +85,13 @@ describe('Air clock tab', () => {
     );
   });
 
+  it('says a walk adds nothing to the street, in words rather than "0 g now → 0 g"', () => {
+    renderClock();
+    const walk = screen.getAllByRole('article').find((card) => /walk/i.test(card.textContent));
+    if (walk === undefined) throw new Error('the sample plans a walk today');
+    expect(within(walk).getAllByText('Nothing, now or as suggested')).toHaveLength(2);
+  });
+
   it('gives each outing a numbered card with both ledgers and a "Why this?" that opens', async () => {
     renderClock();
     const decisions = forDay(plan.decisions, 'today');

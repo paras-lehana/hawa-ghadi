@@ -4,8 +4,9 @@
  * Responsibility: accept a reply when every number in it occurs in the plan facts, and a proposal
  * only when it names a routine of this household (by id or label) and changes its start or mode to
  * a valid, different value. The proposed start is the one number code validates itself, so it may
- * be written even when the facts do not print it. Boundary: pure; undefined sends the server to the
- * offline twin, and an accepted proposal still waits for the user's Apply.
+ * be written even when the facts do not print it. The facts name outings by id for the model; an
+ * id it echoes is shown to the family as the outing's name. Boundary: pure; undefined sends the
+ * server to the offline twin, and an accepted proposal still waits for the user's Apply.
  */
 import type { FactLines } from '../engine/facts.js';
 import { canChangeMode } from '../engine/routine-options.js';
@@ -16,6 +17,26 @@ import { figuresGrounded } from './faithfulness.js';
 import { quoteKey } from './readers.js';
 
 type Proposal = NonNullable<AskReply['proposal']>;
+
+/** "(outing r1)" or "outing r1": how the facts name an outing for the model, which a model may echo. */
+const OUTING_ID_MENTION = /\s*\(\s*outing\s+([^\s()]+)\s*\)|\bouting\s+([^\s(),.;:!?]+)/giu;
+
+/**
+ * The text with each mention of one of this household's outing ids replaced by the outing's name
+ * (a bracketed mention is dropped, since the name is beside it); any other words stay as written.
+ * @example
+ * withoutOutingIds('Moving Dadi walk (outing r1) to 15:00 is suggested.', household); // 'Moving Dadi walk to 15:00 is suggested.'
+ */
+function withoutOutingIds(text: string, household: Household): string {
+  return text.replace(
+    OUTING_ID_MENTION,
+    (mention: string, bracketed: string | undefined, bare: string | undefined): string => {
+      const routine = household.routines.find((entry) => entry.id === (bracketed ?? bare));
+      if (routine === undefined) return mention;
+      return bracketed === undefined ? routine.label : '';
+    },
+  );
+}
 
 /** A start the engine can plan: a real clock time, and the outing still ends before midnight. */
 function validStart(start: string, routine: Routine): boolean {
@@ -59,15 +80,17 @@ export function guardAskAnswer(
   const kind = settledKind(reply);
   if (kind === undefined) return undefined;
   const { proposal } = reply;
+  const answer = withoutOutingIds(reply.answer, household);
   if (proposal === undefined) {
-    return figuresGrounded([reply.answer], facts.lines) ? { ...reply, kind } : undefined;
+    return figuresGrounded([reply.answer], facts.lines) ? { ...reply, kind, answer } : undefined;
   }
   const routine =
     household.routines.find((entry) => entry.id === proposal.routineId) ??
     household.routines.find((entry) => quoteKey(entry.label) === quoteKey(proposal.routineId));
   if (routine === undefined || !validChange(proposal, routine)) return undefined;
   const lines = proposal.start === undefined ? facts.lines : [...facts.lines, proposal.start];
+  const summary = withoutOutingIds(proposal.summary, household);
   return figuresGrounded([reply.answer, proposal.summary], lines)
-    ? { ...reply, kind, proposal: { ...proposal, routineId: routine.id } }
+    ? { ...reply, kind, answer, proposal: { ...proposal, routineId: routine.id, summary } }
     : undefined;
 }

@@ -108,7 +108,7 @@ const PURIFIER_SWAPS: readonly HomeSwapSpec[] = [
   ...DIY_FILTERS.map((filter): HomeSwapSpec => ({
     id: `purifier-diy-${filter.id}`,
     group: 'home:purifier',
-    title: `Build a filter: ${filter.name.toLowerCase()}`,
+    title: `Build a filter: ${filter.name}`,
     detail: () =>
       `Measured about ${filter.cadrM3h} m³/h of smoke cleaning for parts of about ₹${filter.costInr}. Change the filters when they turn grey (a smoke-loaded filter loses almost all of its cleaning) and never leave it running unattended.`,
     effort: 'medium',

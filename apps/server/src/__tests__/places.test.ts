@@ -1,7 +1,8 @@
 /**
  * Tests for GET /api/places (the Open-Meteo geocoding client and its day-long cache): Indian places
- * only, every hit inside India's bounds in the upstream's order, and a plain 502 message when the
- * search fails. Expected values are read from the recorded fixture.
+ * only, every hit inside India's bounds in the upstream's order, places that read the same listed
+ * once, and a plain 502 message when the search fails. Expected values are read from the recorded
+ * fixture.
  */
 import { placeResultsSchema } from '@hawa-ghadi/core';
 import request from 'supertest';
@@ -70,6 +71,21 @@ describe('GET /api/places', () => {
     expect((await request(empty.app).get('/api/places?q=Zzqxv')).body).toEqual({ results: [] });
     const dropped = makeApp({ upstream: () => json(odd) });
     expect((await request(dropped.app).get('/api/places?q=Odd')).body).toEqual({ results: [] });
+  });
+
+  it('lists places that read the same once, keeping the first (the best ranked)', async () => {
+    const hit = { name: 'Dwārkāpur', admin1: 'Uttar Pradesh', country_code: 'IN' };
+    const results = [
+      { ...hit, latitude: 26.1, longitude: 80.1 },
+      { ...hit, latitude: 26.2, longitude: 80.2 },
+      { ...hit, admin1: 'Bihar', latitude: 25.6, longitude: 85.1 },
+    ];
+    const { app } = makeApp({ upstream: () => json({ results }) });
+    const places = placeResultsSchema.parse((await request(app).get('/api/places?q=Dwarka')).body);
+    expect(places.results.map((place) => [place.region, place.lat])).toEqual([
+      ['Uttar Pradesh', 26.1],
+      ['Bihar', 25.6],
+    ]);
   });
 
   it('answers 502 with a plain message when the search fails, and redacts PII before the upstream sees it', async () => {

@@ -48,6 +48,20 @@ function toPlace(raw: unknown): PlaceResult[] {
 }
 
 /**
+ * Places that read the same in the list (villages sharing a name and a state) are one choice to the
+ * family, so only the first of each, the best match Open-Meteo ranks highest, is kept.
+ */
+function distinctByLabel(results: readonly PlaceResult[]): PlaceResult[] {
+  const seen = new Set<string>();
+  return results.filter((place) => {
+    const label = [place.name, place.region ?? '', place.countryCode].join('|');
+    if (seen.has(label)) return false;
+    seen.add(label);
+    return true;
+  });
+}
+
+/**
  * Searches Indian places by name; an empty list when nothing matched.
  * @example
  * await searchPlaces({ fetch, url }, 'Lucknow'); // ok({ results: [{ name: 'Lucknow', … }] })
@@ -70,5 +84,5 @@ export async function searchPlaces(
     label: 'places',
   });
   if (!reply.ok) return reply;
-  return ok({ results: reply.value.results.flatMap(toPlace) });
+  return ok({ results: distinctByLabel(reply.value.results.flatMap(toPlace)) });
 }
