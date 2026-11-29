@@ -27,6 +27,15 @@ export const MAX_DESCRIPTION_CHARS = 2000;
 export const MAX_QUESTION_CHARS = 500;
 /** A place search ("Dwarka Sector 10, New Delhi"). */
 export const MAX_PLACE_QUERY_CHARS = 80;
+/** Google returns up to five suggestions per keystroke; a phone list stays short. */
+export const MAX_PLACE_SUGGESTIONS = 5;
+/** Google place ids are opaque; the documented ones run to a few hundred characters. */
+export const MAX_PLACE_ID_CHARS = 512;
+/** The air grid around a place: seven by seven cells at most. */
+export const MAX_AIR_GRID_CELLS = 49;
+/** Heatmap tiles: from a whole region (zoom 6) down to a neighbourhood (zoom 16). */
+export const MIN_HEATMAP_ZOOM = 6;
+export const MAX_HEATMAP_ZOOM = 16;
 /** Ask keeps this many earlier turns as context. */
 export const MAX_ASK_TURNS = 6;
 /** One quote per field the family reader filled: the largest household, its place and home fit. */

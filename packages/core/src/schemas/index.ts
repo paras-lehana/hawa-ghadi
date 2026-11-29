@@ -13,6 +13,7 @@ export * from './community.js';
 export * from './google-services.js';
 export * from './household.js';
 export * from './limits.js';
+export * from './maps.js';
 export * from './plan.js';
 export * from './privacy.js';
 export * from './provenance.js';
