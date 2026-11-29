@@ -13,7 +13,7 @@ import type {
   Grade,
   IndoorHabit,
   Language,
-  READING_SOURCES,
+  Reading,
   RoutineKind,
   TravelMode,
   WindowSeal,
@@ -89,12 +89,17 @@ export const BUDGET_LABELS: Readonly<Record<Budget, string>> = {
   any: 'Whatever helps',
 };
 
-export const READING_SOURCE_LABELS: Readonly<Record<(typeof READING_SOURCES)[number], string>> = {
+export const READING_KIND_LABELS: Readonly<Record<Reading['kind'], string>> = {
+  pm25: 'PM2.5 in µg/m³',
+  aqi: 'AQI number',
+};
+
+export const READING_SOURCE_LABELS: Readonly<Record<Reading['source'], string>> = {
   'cpcb-station': 'Nearest CPCB station (Sameer app or CPCB site)',
   'outdoor-monitor': 'An air monitor kept outdoors',
 };
 
-/** Evidence grades of a sourced factor (core common.ts). */
+/** Evidence grades of a sourced factor. */
 export const GRADE_LABELS: Readonly<Record<Grade, string>> = {
   A: 'A · official or peer-reviewed',
   B: 'B · institutional',

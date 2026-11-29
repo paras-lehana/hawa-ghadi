@@ -1,14 +1,13 @@
 /**
- * The household's outings: school runs, commutes, walks, errands, play and outdoor work.
- *
- * Responsibility: list, add (up to core's MAX_ROUTINES) and remove outings; each new outing takes
- * core's default duration and mode for its kind. Boundary: one outing's fields live in RoutineEntry.
+ * The household's outings: school runs, commutes, walks, errands, play and outdoor work. Lists,
+ * adds (up to core's MAX_ROUTINES) and removes them; a new outing takes core's default duration
+ * and mode for its kind.
  */
 import { type ReactElement, useState } from 'react';
 import { MAX_ROUTINES, ROUTINE_KINDS, type RoutineKind } from '@hawa-ghadi/core/schemas';
 import { ROUTINE_KIND_LABELS } from '../../lib/labels';
 import { Icon } from '../ui/Icon';
-import { Field, optionsFor, pick } from './Field';
+import { SelectField } from './Field';
 import { type SectionProps, newRoutine, replaceAt } from './form-state';
 import { RoutineEntry } from './RoutineEntry';
 
@@ -40,17 +39,14 @@ export function RoutinesSection({ form, update }: SectionProps): ReactElement {
       ))}
       {form.routines.length < MAX_ROUTINES ? (
         <div className="field-row">
-          <Field id="routine-new-kind" label="Add an outing">
-            {(control) => (
-              <select
-                {...control}
-                value={kind}
-                onChange={(e) => setKind(pick(ROUTINE_KINDS, e.target.value, kind))}
-              >
-                {optionsFor(ROUTINE_KINDS, ROUTINE_KIND_LABELS)}
-              </select>
-            )}
-          </Field>
+          <SelectField
+            id="routine-new-kind"
+            label="Add an outing"
+            values={ROUTINE_KINDS}
+            labels={ROUTINE_KIND_LABELS}
+            value={kind}
+            onChange={setKind}
+          />
           <button
             type="button"
             className="button"

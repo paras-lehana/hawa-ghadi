@@ -1,12 +1,10 @@
 /**
- * Responsibility: the form's pure steps — ids, drafts applied to the form, clock shifts, and
- * validation mapped to field ids with family-facing messages built from core's limits.
- * Boundary: no rendering; the page test covers the same steps through the UI.
+ * Validation mapped to field ids with family-facing messages built from core's limits, including
+ * the rules core states about a whole outing and the checks the product adds on top.
  */
 import { describe, expect, it } from 'vitest';
-import { MAX_DURATION_MIN, type ProfileDraft, type Routine } from '@hawa-ghadi/core/schemas';
-import { FLEX_WINDOW_MIN, applyDraft, shiftTime } from '../../components/form/form-draft';
-import { type FormState, emptyForm, nextId, removePerson } from '../../components/form/form-state';
+import { MAX_DURATION_MIN, type Routine } from '@hawa-ghadi/core/schemas';
+import { type FormState, emptyForm } from '../../components/form/form-state';
 import {
   FUTURE_READING_MESSAGE,
   fieldId,
@@ -14,83 +12,6 @@ import {
 } from '../../components/form/form-validation';
 import { FORM_OUTSIDE_INDIA_MESSAGE } from '../../lib/geo';
 import { sampleHousehold } from '../helpers';
-
-const DRAFT: ProfileDraft = {
-  people: [
-    { label: 'Dadi', ageBand: '61-plus', conditions: ['asthma'] },
-    { label: 'Riya', ageBand: '6-10', conditions: [] },
-  ],
-  routines: [
-    {
-      kind: 'walk',
-      label: 'Evening walk',
-      peopleLabels: ['dadi'],
-      start: '18:00',
-      durationMin: 40,
-      mode: 'on-foot',
-      distanceKm: 0,
-      flexible: true,
-    },
-    {
-      kind: 'school-run',
-      label: 'School',
-      peopleLabels: ['Nobody'],
-      start: '07:15',
-      durationMin: 30,
-      mode: 'school-bus',
-      distanceKm: 4,
-      flexible: false,
-    },
-  ],
-  home: { purifier: true, cooking: 'png' },
-  quotes: [],
-  missing: [],
-};
-
-describe('form steps', () => {
-  it.each([
-    ['p', [], 'p1'],
-    ['p', ['p1', 'p3'], 'p4'],
-    ['r', ['r2', 'x9'], 'r3'],
-  ] as const)('nextId(%s, %j) is %s', (prefix, taken, expected) => {
-    expect(nextId(prefix, taken)).toBe(expected);
-  });
-
-  it.each([
-    ['07:30', -FLEX_WINDOW_MIN, '05:30'],
-    ['01:00', -FLEX_WINDOW_MIN, '00:00'],
-    ['23:00', FLEX_WINDOW_MIN, '23:59'],
-    ['09:45', 30, '10:15'],
-  ] as const)('shiftTime(%s, %i) is %s', (time, minutes, expected) => {
-    expect(shiftTime(time, minutes)).toBe(expected);
-  });
-
-  it('applies a draft: people by label, a flexible window, a fixed school bus, an unknown CADR', () => {
-    const form = applyDraft(emptyForm(), DRAFT, 'hi');
-    const [walk, school] = form.routines;
-    expect(form.people.map((p) => [p.id, p.label])).toEqual([
-      ['p1', 'Dadi'],
-      ['p2', 'Riya'],
-    ]);
-    expect(walk).toMatchObject({
-      personIds: ['p1'],
-      timing: { kind: 'flexible', earliest: '16:00', latest: '20:00' },
-      modeCanChange: true,
-    });
-    expect(school).toMatchObject({
-      personIds: ['p1'],
-      timing: { kind: 'fixed' },
-      modeCanChange: false,
-    });
-    expect(form.home).toMatchObject({ cooking: 'png', purifierCadrM3h: Number.NaN });
-    expect(form.language).toBe('hi');
-  });
-
-  it('removes a person from the outings they were on', () => {
-    const form = removePerson(applyDraft(emptyForm(), DRAFT, 'en'), 'p1');
-    expect(form.routines.map((r) => r.personIds)).toEqual([[], []]);
-  });
-});
 
 describe('validateForm', () => {
   it('accepts a complete household (core sample) as it is', () => {
@@ -168,6 +89,23 @@ describe('validateForm: rules the schema states about a whole outing or the prod
 
   it.each(OUTING_CASES)('puts the message for %j on %s', (patch, id, message) => {
     expect(errorsOf(withOuting(patch))[id]).toMatch(message);
+  });
+
+  it('shows only the first rule an outing breaks, on its field', () => {
+    const errors = errorsOf(
+      withOuting({
+        start: '23:30',
+        durationMin: 60,
+        timing: { kind: 'flexible', earliest: '23:00', latest: '22:00' },
+      }),
+    );
+    expect(Object.keys(errors)).toEqual(['routines-0-start']);
+    expect(errors['routines-0-start']).toMatch(/before midnight/i);
+  });
+
+  it('shows a rule about the whole household on the outings section', () => {
+    const errors = errorsOf(withOuting({ personIds: ['nobody'] }));
+    expect(errors['routines']).toMatch(/people from the household/i);
   });
 
   it('refuses a place outside India on the place field, before anything else', () => {

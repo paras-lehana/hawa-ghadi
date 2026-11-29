@@ -1,8 +1,8 @@
 /**
  * Applies what the family reader proposed (a `ProfileDraft`) to the household form.
  *
- * Responsibility: turn the draft's people and outings into the form's own shapes — ids, people
- * named on an outing matched by their label, a flexible outing given a window around its time —
+ * Responsibility: turn the draft's people and outings into the form's own shapes (ids, people
+ * named on an outing matched by their label, a flexible outing given a window around its time)
  * and merge the home details it found. Runs only when the reader presses Apply. Boundary: pure;
  * the place is not set here (the draft only has words), it becomes a search the form runs.
  */
@@ -13,6 +13,7 @@ import {
   type Person,
   type ProfileDraft,
   type Routine,
+  type Timing,
   minutesOfDay,
 } from '@hawa-ghadi/core/schemas';
 import type { FormState } from './form-state';
@@ -28,6 +29,19 @@ export const FLEX_WINDOW_MIN = 120;
  */
 export function shiftTime(hhmm: string, minutes: number): string {
   return clockOf(Math.min(MINUTES_PER_DAY - 1, Math.max(0, minutesOfDay(hhmm) + minutes)));
+}
+
+/**
+ * The window a flexible outing opens with: FLEX_WINDOW_MIN either side of its usual start.
+ * @example
+ * flexibleAround('07:30'); // { kind: 'flexible', earliest: '05:30', latest: '09:30' }
+ */
+export function flexibleAround(start: string): Timing {
+  return {
+    kind: 'flexible',
+    earliest: shiftTime(start, -FLEX_WINDOW_MIN),
+    latest: shiftTime(start, FLEX_WINDOW_MIN),
+  };
 }
 
 function draftPeople(draft: ProfileDraft): Person[] {
@@ -46,13 +60,7 @@ function draftRoutines(draft: ProfileDraft, people: readonly Person[]): Routine[
       personIds: named.length > 0 ? named : first === undefined ? [] : [first],
       start: r.start,
       durationMin: r.durationMin,
-      timing: r.flexible
-        ? {
-            kind: 'flexible',
-            earliest: shiftTime(r.start, -FLEX_WINDOW_MIN),
-            latest: shiftTime(r.start, FLEX_WINDOW_MIN),
-          }
-        : { kind: 'fixed' },
+      timing: r.flexible ? flexibleAround(r.start) : { kind: 'fixed' },
       mode: r.mode,
       distanceKm: r.distanceKm,
       // A school bus runs on the school's route and time; the family cannot change how it travels.

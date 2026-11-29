@@ -1,9 +1,7 @@
 /**
  * The home: how the windows seal, the bedroom the purifier plan is sized for, any purifier, the
- * cooking fuel, habits that add smoke indoors, and what the family can spend.
- *
- * Responsibility: every field of core's `Home`, with hints that say where to find a number (a
- * purifier's CADR is printed on its box). Boundary: controlled; the form owns the state.
+ * cooking fuel, habits that add smoke indoors, and what the family can spend. The hints say where
+ * to find a number (a purifier's CADR is printed on its box).
  */
 import type { ReactElement } from 'react';
 import {
@@ -20,8 +18,9 @@ import {
   WINDOW_SEAL_LABELS,
 } from '../../lib/labels';
 import { CheckGroup } from './CheckGroup';
-import { Field, numberText, optionsFor, pick } from './Field';
+import { SelectField } from './Field';
 import type { SectionProps } from './form-state';
+import { NumberField } from './NumberField';
 
 type NumberKey = 'bedroomM2' | 'ceilingM' | 'purifierCadrM3h';
 
@@ -54,49 +53,36 @@ export function HomeSection({ form, update }: SectionProps): ReactElement {
     <section className="form-section" aria-labelledby="home-heading">
       <h2 id="home-heading">Your home</h2>
       <div className="field-row">
-        <Field id="home-windowSeal" label="Windows and doors">
-          {(control) => (
-            <select
-              {...control}
-              value={home.windowSeal}
-              onChange={(e) =>
-                set({ windowSeal: pick(WINDOW_SEALS, e.target.value, home.windowSeal) })
-              }
-            >
-              {optionsFor(WINDOW_SEALS, WINDOW_SEAL_LABELS)}
-            </select>
-          )}
-        </Field>
-        <Field id="home-cooking" label="Cooking fuel">
-          {(control) => (
-            <select
-              {...control}
-              value={home.cooking}
-              onChange={(e) => set({ cooking: pick(COOKING_FUELS, e.target.value, home.cooking) })}
-            >
-              {optionsFor(COOKING_FUELS, COOKING_FUEL_LABELS)}
-            </select>
-          )}
-        </Field>
+        <SelectField
+          id="home-windowSeal"
+          label="Windows and doors"
+          values={WINDOW_SEALS}
+          labels={WINDOW_SEAL_LABELS}
+          value={home.windowSeal}
+          onChange={(windowSeal) => set({ windowSeal })}
+        />
+        <SelectField
+          id="home-cooking"
+          label="Cooking fuel"
+          values={COOKING_FUELS}
+          labels={COOKING_FUEL_LABELS}
+          value={home.cooking}
+          onChange={(cooking) => set({ cooking })}
+        />
       </div>
       <div className="field-row">
         {NUMBER_FIELDS.map(({ key, label, hint, step }) => (
-          <Field key={key} id={`home-${key}`} label={label} hint={hint}>
-            {(control) => (
-              <input
-                {...control}
-                type="number"
-                inputMode="decimal"
-                min={0}
-                step={step}
-                value={numberText(home[key])}
-                onChange={(e) => {
-                  const value = e.target.valueAsNumber;
-                  update((f) => ({ ...f, home: { ...f.home, [key]: value } }));
-                }}
-              />
-            )}
-          </Field>
+          <NumberField
+            key={key}
+            id={`home-${key}`}
+            label={label}
+            hint={hint}
+            min={0}
+            step={step}
+            decimal
+            value={home[key]}
+            onChange={(value) => set({ [key]: value })}
+          />
         ))}
       </div>
       <CheckGroup
@@ -107,17 +93,14 @@ export function HomeSection({ form, update }: SectionProps): ReactElement {
         selected={home.habits}
         onChange={(habits) => set({ habits })}
       />
-      <Field id="home-budget" label="What you can spend on cleaner air">
-        {(control) => (
-          <select
-            {...control}
-            value={home.budget}
-            onChange={(e) => set({ budget: pick(BUDGETS, e.target.value, home.budget) })}
-          >
-            {optionsFor(BUDGETS, BUDGET_LABELS)}
-          </select>
-        )}
-      </Field>
+      <SelectField
+        id="home-budget"
+        label="What you can spend on cleaner air"
+        values={BUDGETS}
+        labels={BUDGET_LABELS}
+        value={home.budget}
+        onChange={(budget) => set({ budget })}
+      />
     </section>
   );
 }

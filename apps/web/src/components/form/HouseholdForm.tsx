@@ -3,21 +3,24 @@
  * language and "Make our plan".
  *
  * Responsibility: compose the sections, validate with core's `householdSchema` on submit, and on
- * a problem announce it (role="alert"), then scroll to, focus and glow the first invalid field;
- * after a first attempt every message updates as the family types. A valid household goes to the
- * caller. Boundary: the state is the page's (the describe box applies drafts to it too).
+ * a problem announce it, then scroll to, focus and glow the first invalid field; after a first
+ * attempt every message updates as the family types. A valid household goes to the caller.
+ * Boundary: the state is the page's (the describe box applies drafts to it too).
  */
-import { type FormEvent, type ReactElement, useMemo, useState } from 'react';
 import { type Household, LANGUAGES } from '@hawa-ghadi/core/schemas';
+import { type FormEvent, type ReactElement, useMemo, useState } from 'react';
 import { LANGUAGE_LABELS } from '../../lib/labels';
+import { ELEMENT_IDS } from '../ui/element-ids';
 import { LiveRegion } from '../ui/LiveRegion';
-import { Field, optionsFor, pick } from './Field';
+import { SelectField } from './Field';
+import { focusField } from './focus-field';
 import { FormErrorsContext } from './form-context';
 import type { SectionProps } from './form-state';
-import { focusField, validateForm } from './form-validation';
+import { validateForm } from './form-validation';
 import { HomeSection } from './HomeSection';
 import { PeopleSection } from './PeopleSection';
 import { PlaceField } from './PlaceField';
+import { ProblemsNotice } from './ProblemsNotice';
 import { ReadingSection } from './ReadingSection';
 import { RoutinesSection } from './RoutinesSection';
 import { SampleButtons } from './SampleButtons';
@@ -41,7 +44,6 @@ export function HouseholdForm({
   // family fixes them without validating an untouched form on every keystroke.
   const result = useMemo(() => (tried ? validateForm(form) : undefined), [tried, form]);
   const errors = result === undefined || result.ok ? {} : result.error;
-  const problems = Object.keys(errors).length;
 
   function submit(event: FormEvent<HTMLFormElement>): void {
     event.preventDefault();
@@ -58,7 +60,7 @@ export function HouseholdForm({
   return (
     <FormErrorsContext value={errors}>
       <form
-        id="household-form"
+        id={ELEMENT_IDS.householdForm}
         className="household-form"
         noValidate
         onSubmit={submit}
@@ -86,25 +88,15 @@ export function HouseholdForm({
         <RoutinesSection form={form} update={update} />
         <HomeSection form={form} update={update} />
         <ReadingSection form={form} update={update} />
-        <Field id="language" label="Explain our plan in">
-          {(control) => (
-            <select
-              {...control}
-              value={form.language}
-              onChange={(e) =>
-                update((f) => ({ ...f, language: pick(LANGUAGES, e.target.value, f.language) }))
-              }
-            >
-              {optionsFor(LANGUAGES, LANGUAGE_LABELS)}
-            </select>
-          )}
-        </Field>
-        {problems === 0 ? null : (
-          <p className="notice notice--error" role="alert">
-            {problems === 1 ? 'One detail needs' : `${problems} details need`} attention; the first
-            is highlighted.
-          </p>
-        )}
+        <SelectField
+          id="language"
+          label="Explain our plan in"
+          values={LANGUAGES}
+          labels={LANGUAGE_LABELS}
+          value={form.language}
+          onChange={(language) => update((f) => ({ ...f, language }))}
+        />
+        <ProblemsNotice count={Object.keys(errors).length} />
         <button type="submit" className="button button--cta button--large">
           {SUBMIT_LABEL}
         </button>

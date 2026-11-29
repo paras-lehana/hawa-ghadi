@@ -19,22 +19,17 @@ export const PLAN_PATH = '/plan';
 export const LINK_ERROR_MESSAGE =
   'This share link is damaged or from an older version, so it could not be opened.';
 
-/** Where the household came from: a share link, this session, or the form just now. */
-type HouseholdOrigin = 'none' | 'link' | 'session' | 'saved';
-
 export interface HouseholdSnapshot {
   readonly household: Household | undefined;
   /** Why a `#h=` link could not be opened (the household then falls back to the session's). */
   readonly linkError: string | undefined;
-  readonly origin: HouseholdOrigin;
   /** Bumps on every change, so a plan, an announcement or a request can key off it. */
   readonly version: number;
 }
 
 /**
- * The household as URL-safe base64 of its JSON.
- * Plain JSON, no compression step — a family of four with six outings is about 2 kB,
- * well inside any address bar, and encoding stays synchronous.
+ * The household as URL-safe base64 of its JSON. There is no compression step: a family of four
+ * with six outings is about 2 kB, well inside any address bar, and encoding stays synchronous.
  * @example
  * decodeHousehold(encodeHousehold(household)); // the same household
  */
@@ -69,15 +64,6 @@ export function householdFragment(household: Household): string {
   return `#${HOUSEHOLD_FRAGMENT_PREFIX}${encodeHousehold(household)}`;
 }
 
-/**
- * The share link for a household on an origin.
- * @example
- * shareLink(household, 'https://hawaghadi.lehana.in'); // 'https://hawaghadi.lehana.in/plan#h=…'
- */
-export function shareLink(household: Household, origin: string): string {
-  return `${origin}${PLAN_PATH}${householdFragment(household)}`;
-}
-
 /** The code after `#h=`, or undefined when the hash is something else (a tab, a section). */
 function fragmentCode(hash: string): string | undefined {
   const fragment = hash.replace(/^#/, '');
@@ -92,12 +78,12 @@ function readSnapshot(version: number): HouseholdSnapshot {
   const linked = code === undefined ? undefined : decodeHousehold(code);
   if (code !== undefined && linked !== undefined) {
     writeStored('session', HOUSEHOLD_STORAGE_KEY, code);
-    return { household: linked, linkError: undefined, origin: 'link', version };
+    return { household: linked, linkError: undefined, version };
   }
   const linkError = code === undefined ? undefined : LINK_ERROR_MESSAGE;
   const stored = readStored('session', HOUSEHOLD_STORAGE_KEY);
   const household = stored === null ? undefined : decodeHousehold(stored);
-  return { household, linkError, origin: household === undefined ? 'none' : 'session', version };
+  return { household, linkError, version };
 }
 
 let snapshot: HouseholdSnapshot | undefined;
@@ -135,7 +121,7 @@ export function saveHousehold(household: Household): void {
     const url = `${PLAN_PATH}${window.location.search}#${HOUSEHOLD_FRAGMENT_PREFIX}${code}`;
     window.history.replaceState(window.history.state, '', url);
   }
-  publish({ household, linkError: undefined, origin: 'saved', version: current().version + 1 });
+  publish({ household, linkError: undefined, version: current().version + 1 });
 }
 
 function onHashChange(): void {

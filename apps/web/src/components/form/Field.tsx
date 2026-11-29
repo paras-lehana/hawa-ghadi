@@ -1,19 +1,31 @@
 /**
- * One labelled form field: label, optional hint, the control, and its error when it has one.
+ * One labelled form field (label, optional hint, the control and its error) and the select field
+ * built on it.
  *
- * Responsibility: the same accessible frame for every text, number, time and select box — the
- * label points at the control, and the hint and the error are tied to it by aria-describedby.
- * Boundary: the caller renders the native control (a render prop receives the ARIA props), so
- * each field keeps its own value type without a wrapper per input kind.
+ * Responsibility: the label points at the control, and the hint and the error are tied to it by
+ * aria-describedby. Boundary: `Field` takes the native control as a render prop that receives the
+ * ARIA props, so each control keeps its own value type; `SelectField` and `NumberField` are that
+ * render prop written once.
  */
 import type { ReactElement, ReactNode } from 'react';
 import { type ControlProps, useControl } from './form-context';
 
-export interface FieldProps {
+/** What every field shows around its control: a label and an optional hint, tied to its id. */
+export interface FieldFrameProps {
   readonly id: string;
   readonly label: string;
-  readonly hint?: string;
+  readonly hint?: string | undefined;
+}
+
+export interface FieldProps extends FieldFrameProps {
   readonly children: (control: ControlProps) => ReactNode;
+}
+
+export interface SelectFieldProps<T extends string> extends FieldFrameProps {
+  readonly values: readonly T[];
+  readonly labels: Readonly<Record<T, string>>;
+  readonly value: T;
+  readonly onChange: (next: T) => void;
 }
 
 /**
@@ -41,15 +53,6 @@ export function pick<T extends string>(values: readonly T[], raw: string, fallba
   return values.find((value) => value === raw) ?? fallback;
 }
 
-/**
- * A number box's text: empty for NaN (the form's "not filled in yet").
- * @example
- * numberText(Number.NaN); // ''
- */
-export function numberText(value: number): string {
-  return Number.isFinite(value) ? String(value) : '';
-}
-
 export function Field({ id, label, hint, children }: FieldProps): ReactElement {
   const { error, control } = useControl(id, hint !== undefined);
   return (
@@ -75,5 +78,33 @@ export function Field({ id, label, hint, children }: FieldProps): ReactElement {
         </div>
       )}
     </div>
+  );
+}
+
+/**
+ * A select over a closed list; `onChange` receives a member of the list, never raw text.
+ * @example
+ * <SelectField id="home-cooking" label="Cooking fuel" values={COOKING_FUELS}
+ *   labels={COOKING_FUEL_LABELS} value={home.cooking} onChange={(cooking) => set({ cooking })} />
+ */
+export function SelectField<T extends string>({
+  values,
+  labels,
+  value,
+  onChange,
+  ...frame
+}: SelectFieldProps<T>): ReactElement {
+  return (
+    <Field {...frame}>
+      {(control) => (
+        <select
+          {...control}
+          value={value}
+          onChange={(event) => onChange(pick(values, event.target.value, value))}
+        >
+          {optionsFor(values, labels)}
+        </select>
+      )}
+    </Field>
   );
 }

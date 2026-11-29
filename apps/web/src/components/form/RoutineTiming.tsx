@@ -1,14 +1,11 @@
 /**
  * Whether an outing's time can move, and if so the earliest and latest start the plan may use.
- *
- * Responsibility: switch core's `Timing` between fixed and flexible; ticking "can move" opens a
- * window of FLEX_WINDOW_MIN either side of the usual start for the family to adjust. Boundary:
- * controlled; the outing owns the value.
+ * Ticking "can move" opens a window around the usual start for the family to adjust.
  */
 import type { ReactElement } from 'react';
 import type { Routine } from '@hawa-ghadi/core/schemas';
 import { Field } from './Field';
-import { FLEX_WINDOW_MIN, shiftTime } from './form-draft';
+import { flexibleAround } from './form-draft';
 
 export interface RoutineTimingProps {
   /** The outing's id prefix, e.g. `routines-0`. */
@@ -19,18 +16,16 @@ export interface RoutineTimingProps {
 
 export function RoutineTiming({ id, routine, onChange }: RoutineTimingProps): ReactElement {
   const flexible = routine.timing.kind === 'flexible' ? routine.timing : undefined;
-  const opened = {
-    kind: 'flexible',
-    earliest: shiftTime(routine.start, -FLEX_WINDOW_MIN),
-    latest: shiftTime(routine.start, FLEX_WINDOW_MIN),
-  } as const;
+  function setMovable(movable: boolean): void {
+    onChange({ timing: movable ? flexibleAround(routine.start) : { kind: 'fixed' } });
+  }
   return (
     <>
       <label className="check">
         <input
           type="checkbox"
           checked={flexible !== undefined}
-          onChange={(e) => onChange({ timing: e.target.checked ? opened : { kind: 'fixed' } })}
+          onChange={(e) => setMovable(e.target.checked)}
         />
         The time can move
       </label>

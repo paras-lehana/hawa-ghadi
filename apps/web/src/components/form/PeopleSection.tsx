@@ -1,16 +1,15 @@
 /**
  * The people in the household: a name, an age band and any condition that changes the advice.
- *
- * Responsibility: add, edit and remove people (at least one stays; up to core's MAX_PEOPLE).
- * Removing someone also takes them off their outings. Boundary: state lives in the form.
+ * At least one person stays, up to core's MAX_PEOPLE; removing someone also takes them off their
+ * outings.
  */
 import type { ReactElement } from 'react';
 import { AGE_BANDS, CONDITIONS, MAX_PEOPLE } from '@hawa-ghadi/core/schemas';
 import { AGE_BAND_LABELS, CONDITION_LABELS } from '../../lib/labels';
 import { Icon } from '../ui/Icon';
 import { CheckGroup } from './CheckGroup';
-import { Field, optionsFor, pick } from './Field';
-import { type SectionProps, newPerson, removePerson, replaceAt } from './form-state';
+import { Field, SelectField } from './Field';
+import { type SectionProps, entryTitle, newPerson, removePerson, replaceAt } from './form-state';
 
 export function PeopleSection({ form, update }: SectionProps): ReactElement {
   return (
@@ -19,14 +18,15 @@ export function PeopleSection({ form, update }: SectionProps): ReactElement {
       {form.people.map((person, i) => (
         <div key={person.id} className="entry">
           <div className="entry__head">
-            <h3>{person.label === '' ? `Person ${i + 1}` : person.label}</h3>
+            <h3>{entryTitle(person.label, 'Person', i)}</h3>
             {form.people.length > 1 ? (
               <button
                 type="button"
                 className="button button--quiet"
                 onClick={() => update((f) => removePerson(f, person.id))}
               >
-                Remove <span className="visually-hidden">{person.label || `person ${i + 1}`}</span>
+                Remove{' '}
+                <span className="visually-hidden">{entryTitle(person.label, 'person', i)}</span>
               </button>
             ) : null}
           </div>
@@ -47,20 +47,16 @@ export function PeopleSection({ form, update }: SectionProps): ReactElement {
                 />
               )}
             </Field>
-            <Field id={`people-${i}-ageBand`} label="Age">
-              {(control) => (
-                <select
-                  {...control}
-                  value={person.ageBand}
-                  onChange={(e) => {
-                    const ageBand = pick(AGE_BANDS, e.target.value, person.ageBand);
-                    update((f) => ({ ...f, people: replaceAt(f.people, i, { ageBand }) }));
-                  }}
-                >
-                  {optionsFor(AGE_BANDS, AGE_BAND_LABELS)}
-                </select>
-              )}
-            </Field>
+            <SelectField
+              id={`people-${i}-ageBand`}
+              label="Age"
+              values={AGE_BANDS}
+              labels={AGE_BAND_LABELS}
+              value={person.ageBand}
+              onChange={(ageBand) =>
+                update((f) => ({ ...f, people: replaceAt(f.people, i, { ageBand }) }))
+              }
+            />
           </div>
           <CheckGroup
             id={`people-${i}-conditions`}

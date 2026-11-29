@@ -3,7 +3,7 @@
  *
  * Responsibility: the form holds core's own shapes (Person, Routine, Home, Reading), with `NaN`
  * standing for an empty number box and `undefined` for a place not chosen yet, so validation is
- * one `householdSchema` parse and a sample or a share link IS a form state, with no conversion.
+ * one `householdSchema` parse and a sample or a share link is already a form state.
  * Boundary: no React and no network; components call these helpers and the form validates.
  */
 import { ROUTINE_KIND_DEFAULTS } from '@hawa-ghadi/core/domain';
@@ -60,6 +60,17 @@ export function nextId(prefix: string, taken: readonly string[]): string {
     .map((id) => Number(id.slice(prefix.length)))
     .filter(Number.isFinite);
   return `${prefix}${Math.max(0, ...numbers) + 1}`;
+}
+
+/**
+ * What a person or an outing is called: its label, or the noun and its place in the list while
+ * the label is empty.
+ * @example
+ * entryTitle('', 'Person', 1); // 'Person 2'
+ * entryTitle('Dadi', 'Person', 1); // 'Dadi'
+ */
+export function entryTitle(label: string, noun: string, index: number): string {
+  return label === '' ? `${noun} ${index + 1}` : label;
 }
 
 /**

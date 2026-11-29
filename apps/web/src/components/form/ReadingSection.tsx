@@ -2,30 +2,27 @@
  * An optional outdoor reading the family trusts more than the model (the nearest CPCB station or
  * a monitor kept outside), which calibrates the forecast's level while keeping its hourly shape.
  *
- * Responsibility: switch the reading on or off and fill core's `Reading` (PM2.5 in µg/m³ or an
- * AQI number, the day and time it was read, where from). Indoor monitors and purifier displays
- * read indoor air, a different quantity, so they are not offered, and an AQI number counts only
- * from a CPCB or SAMEER station (a home monitor shows the US scale). A reading survives in a saved
- * session or a share link, so one from another day says it is out of date. Boundary: the
- * calibration itself is core's; this only collects the reading.
+ * Responsibility: switch the reading on or off and fill core's `Reading`. Indoor monitors and
+ * purifier displays read indoor air, a different quantity, so they are not offered, and an AQI
+ * number counts only from a CPCB or SAMEER station (a home monitor shows the US scale). A reading
+ * survives in a saved session or a share link, so one from another day says it is out of date.
+ * Boundary: the calibration itself is core's; this only collects the reading.
  */
-import type { ReactElement } from 'react';
 import {
   READING_SOURCES,
   type Reading,
   MAX_AQI,
   MAX_READING_PM25_UGM3,
 } from '@hawa-ghadi/core/schemas';
+import type { ReactElement } from 'react';
 import { browserToday, clockTime, toIsoDay } from '../../lib/format';
-import { READING_SOURCE_LABELS } from '../../lib/labels';
-import { Field, numberText, optionsFor, pick } from './Field';
+import { READING_KIND_LABELS, READING_SOURCE_LABELS } from '../../lib/labels';
+import { ELEMENT_IDS } from '../ui/element-ids';
+import { Field, SelectField } from './Field';
 import type { SectionProps } from './form-state';
+import { NumberField } from './NumberField';
 
-const READING_KINDS = ['pm25', 'aqi'] as const;
-const READING_KIND_LABELS: Readonly<Record<Reading['kind'], string>> = {
-  pm25: 'PM2.5 in µg/m³',
-  aqi: 'AQI number',
-};
+const READING_KINDS: readonly Reading['kind'][] = ['pm25', 'aqi'];
 const MAX_VALUE: Readonly<Record<Reading['kind'], number>> = {
   pm25: MAX_READING_PM25_UGM3,
   aqi: MAX_AQI,
@@ -56,7 +53,7 @@ export function ReadingSection({ form, update }: SectionProps): ReactElement {
   const set = (next: Reading | undefined): void => update((f) => ({ ...f, reading: next }));
   return (
     <section className="form-section" aria-labelledby="reading-heading">
-      <h2 id="reading-heading">A reading you trust (optional)</h2>
+      <h2 id={ELEMENT_IDS.readingHeading}>A reading you trust (optional)</h2>
       <p className="muted">
         Forecast models often read lower than city stations in winter. Enter an outdoor reading from
         today and the plan keeps the forecast’s hour-by-hour shape at your level.
@@ -78,32 +75,23 @@ export function ReadingSection({ form, update }: SectionProps): ReactElement {
             </p>
           )}
           <div className="field-row">
-            <Field id="reading-kind" label="What it shows">
-              {(control) => (
-                <select
-                  {...control}
-                  value={reading.kind}
-                  onChange={(e) =>
-                    set(withKind(reading, pick(READING_KINDS, e.target.value, reading.kind)))
-                  }
-                >
-                  {optionsFor(READING_KINDS, READING_KIND_LABELS)}
-                </select>
-              )}
-            </Field>
-            <Field id="reading-value" label="Value" hint={`1 to ${MAX_VALUE[reading.kind]}`}>
-              {(control) => (
-                <input
-                  {...control}
-                  type="number"
-                  inputMode="numeric"
-                  min={1}
-                  max={MAX_VALUE[reading.kind]}
-                  value={numberText(reading.value)}
-                  onChange={(e) => set({ ...reading, value: e.target.valueAsNumber })}
-                />
-              )}
-            </Field>
+            <SelectField
+              id="reading-kind"
+              label="What it shows"
+              values={READING_KINDS}
+              labels={READING_KIND_LABELS}
+              value={reading.kind}
+              onChange={(kind) => set(withKind(reading, kind))}
+            />
+            <NumberField
+              id="reading-value"
+              label="Value"
+              hint={`1 to ${MAX_VALUE[reading.kind]}`}
+              min={1}
+              max={MAX_VALUE[reading.kind]}
+              value={reading.value}
+              onChange={(value) => set({ ...reading, value })}
+            />
             <Field id="reading-at" label="Read at">
               {(control) => (
                 <input
@@ -116,26 +104,15 @@ export function ReadingSection({ form, update }: SectionProps): ReactElement {
             </Field>
           </div>
           {reading.kind === 'pm25' ? (
-            <Field
+            <SelectField
               id="reading-source"
               label="Measured outside, from"
               hint="Not a purifier or indoor monitor: they read indoor air"
-            >
-              {(control) => (
-                <select
-                  {...control}
-                  value={reading.source}
-                  onChange={(e) =>
-                    set({
-                      ...reading,
-                      source: pick(READING_SOURCES, e.target.value, reading.source),
-                    })
-                  }
-                >
-                  {optionsFor(READING_SOURCES, READING_SOURCE_LABELS)}
-                </select>
-              )}
-            </Field>
+              values={READING_SOURCES}
+              labels={READING_SOURCE_LABELS}
+              value={reading.source}
+              onChange={(source) => set({ ...reading, source })}
+            />
           ) : (
             <p className="muted">
               An AQI number counts only from the nearest CPCB or SAMEER station: home monitors show

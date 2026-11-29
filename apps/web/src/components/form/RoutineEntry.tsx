@@ -1,16 +1,15 @@
 /**
- * One outing: what it is, who goes, when, how long, how far, how it is done, and whether its time
- * or its way of travel can change.
- *
- * Responsibility: every field of core's `Routine`, phone first (one column, short fields paired
- * once there is room); the timing window is RoutineTiming's. Boundary: controlled; the section
- * owns the list.
+ * One outing: what it is, who goes, when, how long, how far, how it is done, and whether its way
+ * of travel can change. Phone first: one column, short fields paired once there is room; the
+ * timing window is RoutineTiming's.
  */
 import type { ReactElement } from 'react';
 import { type Person, ROUTINE_KINDS, type Routine, TRAVEL_MODES } from '@hawa-ghadi/core/schemas';
 import { ROUTINE_KIND_LABELS, TRAVEL_MODE_LABELS } from '../../lib/labels';
 import { CheckGroup } from './CheckGroup';
-import { Field, numberText, optionsFor, pick } from './Field';
+import { Field, SelectField } from './Field';
+import { entryTitle } from './form-state';
+import { NumberField } from './NumberField';
 import { RoutineTiming } from './RoutineTiming';
 
 export interface RoutineEntryProps {
@@ -29,8 +28,8 @@ export function RoutineEntry({
   onRemove,
 }: RoutineEntryProps): ReactElement {
   const id = `routines-${index}`;
-  const title = routine.label === '' ? `Outing ${index + 1}` : routine.label;
-  const names = Object.fromEntries(people.map((p, i) => [p.id, p.label || `Person ${i + 1}`]));
+  const title = entryTitle(routine.label, 'Outing', index);
+  const names = Object.fromEntries(people.map((p, i) => [p.id, entryTitle(p.label, 'Person', i)]));
   return (
     <div className="entry">
       <div className="entry__head">
@@ -40,19 +39,14 @@ export function RoutineEntry({
         </button>
       </div>
       <div className="field-row">
-        <Field id={`${id}-kind`} label="Kind of outing">
-          {(control) => (
-            <select
-              {...control}
-              value={routine.kind}
-              onChange={(e) =>
-                onChange({ kind: pick(ROUTINE_KINDS, e.target.value, routine.kind) })
-              }
-            >
-              {optionsFor(ROUTINE_KINDS, ROUTINE_KIND_LABELS)}
-            </select>
-          )}
-        </Field>
+        <SelectField
+          id={`${id}-kind`}
+          label="Kind of outing"
+          values={ROUTINE_KINDS}
+          labels={ROUTINE_KIND_LABELS}
+          value={routine.kind}
+          onChange={(kind) => onChange({ kind })}
+        />
         <Field id={`${id}-label`} label="Name it" hint="Office, evening walk">
           {(control) => (
             <input
@@ -83,48 +77,33 @@ export function RoutineEntry({
             />
           )}
         </Field>
-        <Field id={`${id}-durationMin`} label="Minutes outside">
-          {(control) => (
-            <input
-              {...control}
-              type="number"
-              inputMode="numeric"
-              min={1}
-              value={numberText(routine.durationMin)}
-              onChange={(e) => onChange({ durationMin: e.target.valueAsNumber })}
-            />
-          )}
-        </Field>
+        <NumberField
+          id={`${id}-durationMin`}
+          label="Minutes outside"
+          min={1}
+          value={routine.durationMin}
+          onChange={(durationMin) => onChange({ durationMin })}
+        />
       </div>
       <div className="field-row">
-        <Field id={`${id}-mode`} label="How it is done">
-          {(control) => (
-            <select
-              {...control}
-              value={routine.mode}
-              onChange={(e) => onChange({ mode: pick(TRAVEL_MODES, e.target.value, routine.mode) })}
-            >
-              {optionsFor(TRAVEL_MODES, TRAVEL_MODE_LABELS)}
-            </select>
-          )}
-        </Field>
-        <Field
+        <SelectField
+          id={`${id}-mode`}
+          label="How it is done"
+          values={TRAVEL_MODES}
+          labels={TRAVEL_MODE_LABELS}
+          value={routine.mode}
+          onChange={(mode) => onChange({ mode })}
+        />
+        <NumberField
           id={`${id}-distanceKm`}
           label="Distance one way (km)"
           hint="0 if it stays in one place"
-        >
-          {(control) => (
-            <input
-              {...control}
-              type="number"
-              inputMode="decimal"
-              min={0}
-              step={0.1}
-              value={numberText(routine.distanceKm)}
-              onChange={(e) => onChange({ distanceKm: e.target.valueAsNumber })}
-            />
-          )}
-        </Field>
+          min={0}
+          step={0.1}
+          decimal
+          value={routine.distanceKm}
+          onChange={(distanceKm) => onChange({ distanceKm })}
+        />
       </div>
       <label className="check">
         <input

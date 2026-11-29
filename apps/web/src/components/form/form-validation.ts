@@ -1,11 +1,11 @@
 /**
- * Validates the household form with core's own contract and sends the reader to the first problem.
+ * Validates the household form with core's own contract.
  *
  * Responsibility: one `householdSchema` parse (the same schema the server and share links use),
  * each issue turned into a field id (`['people', 0, 'label']` → `people-0-label`) and a message
- * written for a family, bounds taken from core's limits; the checks the schema leaves to the
- * product (a place inside India, a reading not from the future) on top; then scroll + glow + focus
- * on the first invalid field. Boundary: no React; the form renders the messages.
+ * written for a family, with bounds from core's limits, plus the checks the schema leaves to the
+ * product (a place inside India, a reading not from the future). Boundary: pure; the form shows
+ * the messages and moves focus to the first one.
  */
 import type { Result } from '@hawa-ghadi/core';
 import { isInsideIndia } from '@hawa-ghadi/core/domain';
@@ -27,12 +27,17 @@ import { clockTime, toIsoDay } from '../../lib/format';
 import { FORM_OUTSIDE_INDIA_MESSAGE } from '../../lib/geo';
 import type { FormState } from './form-state';
 
+// The describe box and the community tab import focusField from here.
+export { focusField } from './focus-field';
+
 /** Field id → message, in the order the fields appear. */
 export type FieldErrors = Readonly<Record<string, string>>;
 
-/** How long the first invalid field glows (matches --duration-glow in tokens.css). */
-const ATTENTION_MS = 3000;
-const ATTENTION_CLASS = 'field--attention';
+/**
+ * Where a problem that names no field is shown: the outings section, which can take focus. Core's
+ * household-wide rules (an outing names only people who live here; ids are unique) land here.
+ */
+const FORM_FALLBACK_FIELD_ID = 'routines';
 
 /** Messages by the field's own key (the last part of its path). */
 const MESSAGES: Readonly<Record<string, string>> = {
@@ -61,19 +66,25 @@ export const FUTURE_READING_MESSAGE = 'That time is still ahead. Enter when you 
  * fieldId([]); // 'routines'
  */
 export function fieldId(path: readonly PropertyKey[]): string {
-  return path.length === 0 ? 'routines' : path.map(String).join('-');
+  return path.length === 0 ? FORM_FALLBACK_FIELD_ID : path.map(String).join('-');
+}
+
+/** Our words for a problem with one field, found by the field's own key. */
+function fieldMessage(path: readonly PropertyKey[]): string {
+  const key = path.at(-1);
+  return (typeof key === 'string' ? MESSAGES[key] : undefined) ?? FALLBACK_MESSAGE;
 }
 
 /**
- * The field a refinement message belongs to. An outing's own rules (it must end before midnight,
- * its window must not run backwards, nobody listed twice) report on the outing as a whole, so
- * the first of these the outing breaks picks the field that shows the message.
+ * The field that shows a rule core checks on a whole outing: it must end before midnight, its
+ * window must not run backwards, nobody is listed twice. Core reports these on the outing, not on
+ * a field, so the first rule the outing breaks picks the field the family changes to fix it.
  */
 function refinementFieldId(state: FormState, path: readonly PropertyKey[]): string {
   const [section, index] = path;
   const routine =
     section === 'routines' && typeof index === 'number' ? state.routines[index] : undefined;
-  if (routine === undefined) return fieldId([]);
+  if (routine === undefined) return FORM_FALLBACK_FIELD_ID;
   const base = `routines-${String(index)}`;
   if (minutesOfDay(routine.start) + routine.durationMin > MINUTES_PER_DAY) return `${base}-start`;
   const { timing } = routine;
@@ -108,32 +119,13 @@ export function validateForm(
   const parsed = householdSchema.safeParse(state);
   if (!parsed.success) {
     for (const issue of parsed.error.issues) {
-      const custom = issue.code === 'custom';
-      const id = custom ? refinementFieldId(state, issue.path) : fieldId(issue.path);
-      const key = String(issue.path.at(-1) ?? 'routines');
-      errors[id] ??= custom ? issue.message : (MESSAGES[key] ?? FALLBACK_MESSAGE);
+      const rule = issue.code === 'custom';
+      const id = rule ? refinementFieldId(state, issue.path) : fieldId(issue.path);
+      errors[id] ??= rule ? issue.message : fieldMessage(issue.path);
     }
   }
   if (readingIsAhead(state.reading, now)) errors['reading-at'] ??= FUTURE_READING_MESSAGE;
   return parsed.success && Object.keys(errors).length === 0
     ? { ok: true, value: parsed.data }
     : { ok: false, error: errors };
-}
-
-/**
- * Scrolls a field into view, focuses it and makes it glow for three seconds (no alert()).
- * @example
- * focusField('people-0-label');
- */
-export function focusField(id: string): void {
-  const element = document.getElementById(id);
-  if (element === null) return;
-  const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? true;
-  if (typeof element.scrollIntoView === 'function') {
-    element.scrollIntoView({ block: 'center', behavior: reduced ? 'auto' : 'smooth' });
-  }
-  element.focus({ preventScroll: true });
-  const frame = element.closest('.field, fieldset') ?? element;
-  frame.classList.add(ATTENTION_CLASS);
-  window.setTimeout(() => frame.classList.remove(ATTENTION_CLASS), ATTENTION_MS);
 }
