@@ -1,0 +1,67 @@
+/**
+ * The Air clock's "Air around you now" card: its rhythm, the map's height, the heatmap switch, the
+ * key's swatches in a row and the readings in words.
+ *
+ * Responsibility: layout only, phone first; the card itself is surfaces.css, colours come from
+ * tokens.css and the plan's category variables, and the tab's grid spaces it from its neighbours.
+ * Boundary: the map's box and Leaflet's controls are styled in map.css.
+ */
+.air-around {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.air-around > h2,
+.air-around p {
+  margin: 0;
+}
+
+/* Tall enough for the 7 × 7 squares on a phone, never taller than a laptop screen can spare. */
+.air-around__box {
+  height: clamp(16rem, 70vw, 26rem);
+}
+
+.air-around__switch {
+  justify-self: start;
+}
+
+.air-around__key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  font-size: var(--text-sm);
+}
+
+.air-around__key li {
+  display: inline-flex;
+  gap: var(--space-1);
+  align-items: center;
+}
+
+.air-around__note {
+  padding: var(--space-2) var(--space-3);
+  border-left: 4px solid var(--color-haze-text);
+  border-radius: var(--radius-field);
+  background: var(--color-bg-alt);
+  font-size: var(--text-sm);
+}
+
+.air-around__readings > summary {
+  min-height: var(--touch-target);
+  padding-block: var(--space-2);
+  color: var(--color-link);
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.air-around__readings ul {
+  display: grid;
+  gap: var(--space-1) var(--space-4);
+  font-size: var(--text-sm);
+}
+
+@media (min-width: 48rem) {
+  .air-around__readings ul {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

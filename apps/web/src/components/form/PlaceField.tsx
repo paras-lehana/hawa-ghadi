@@ -1,25 +1,26 @@
 /**
- * Where the family lives: a place search (through the server's geocoder) or "Use my location".
+ * Where the family lives: Google place suggestions while typing (when the server has them), the
+ * basic search through the server's geocoder, or "Use my location" (rounded to about 1 km).
  *
- * Responsibility: list the matches as buttons and announce what happened; round a device location
- * to 2 decimals (about 1 km) before it is kept, so an exact address never leaves the phone, and
- * refuse one outside India with the reason. The family always chooses: the first match is never
- * picked for them. Boundary: the chosen place is the form's; Enter here searches and never
- * submits the household form.
+ * Responsibility: the box as a WAI-ARIA combobox over the suggestions, the basic search on a
+ * button or Enter with its matches listed as buttons, every outcome in words on the status line,
+ * and a small map of the chosen place. The family always chooses: no match is picked for them.
+ * Boundary: the chosen place is the form's; Enter here searches and never submits the form.
  */
-import { isInsideIndia } from '@hawa-ghadi/core/domain';
 import type { Place, PlaceResult } from '@hawa-ghadi/core/schemas';
 import { type KeyboardEvent, type ReactElement, useEffect, useState } from 'react';
-import { FORM_OUTSIDE_INDIA_MESSAGE, roundCoord } from '../../lib/geo';
+import { locateDevice } from '../../lib/map/device-location';
+import { usePlaceSuggestions } from '../../lib/map/use-place-suggestions';
+import { PlacePreview } from '../map/PlacePreview';
+import { PlaceSuggestions } from '../map/PlaceSuggestions';
 import { ELEMENT_IDS } from '../ui/element-ids';
 import { Icon } from '../ui/Icon';
 import { LiveRegion } from '../ui/LiveRegion';
 import { Field } from './Field';
 import { usePlaceSearch } from './use-place-search';
 
-/** A location fix up to ten minutes old is fine for a city-scale forecast. */
-const LOCATION_MAX_AGE_MS = 600_000;
-const LOCATION_TIMEOUT_MS = 10_000;
+/** The suggestion listbox's id, which the box's aria-controls names. */
+const SUGGESTIONS_ID = 'place-suggestions';
 
 export interface PlaceFieldProps {
   readonly place: Place | undefined;
@@ -42,63 +43,70 @@ export function PlaceField({ place, onChoose, suggestedQuery }: PlaceFieldProps)
     search(suggestedQuery);
   }, [search, suggestedQuery]);
 
-  function onKeyDown(event: KeyboardEvent<HTMLInputElement>): void {
-    if (event.key !== 'Enter') return;
-    event.preventDefault();
-    search(query);
-  }
-
   function choose(result: PlaceResult): void {
     onChoose(result);
     clear(`Place set to ${describe(result)}.`);
   }
 
-  function locate(): void {
-    if (!('geolocation' in navigator)) {
-      announce('This browser cannot share a location. Search for your area instead.');
-      return;
-    }
-    announce('Asking for your location…');
-    navigator.geolocation.getCurrentPosition(
-      ({ coords }) => {
-        const lat = roundCoord(coords.latitude);
-        const lon = roundCoord(coords.longitude);
-        if (!isInsideIndia(lat, lon)) {
-          announce(FORM_OUTSIDE_INDIA_MESSAGE);
-          return;
-        }
-        choose({ name: 'My location', region: `${lat}, ${lon}`, countryCode: 'IN', lat, lon });
-      },
-      () => announce('Location was not shared. Search for your area instead.'),
-      { maximumAge: LOCATION_MAX_AGE_MS, timeout: LOCATION_TIMEOUT_MS },
-    );
+  const suggest = usePlaceSuggestions({
+    listId: SUGGESTIONS_ID,
+    onPlace: choose,
+    onStatus: announce,
+  });
+
+  function searchNow(): void {
+    suggest.close();
+    search(query);
+  }
+
+  // The list's keys first (arrows, Enter on a suggestion, Escape); a plain Enter runs the search.
+  function onKeyDown(event: KeyboardEvent<HTMLInputElement>): void {
+    const listKey = suggest.press(event.key);
+    if (listKey || event.key === 'Enter') event.preventDefault();
+    if (!listKey && event.key === 'Enter') searchNow();
   }
 
   return (
     <section className="form-section" aria-labelledby="place-heading">
       <h2 id="place-heading">Where you live</h2>
       {place === undefined ? null : <p className="notice notice--ok">Place: {describe(place)}</p>}
-      <Field
-        id={ELEMENT_IDS.placeInput}
-        label="Search your area or city"
-        hint="Dwarka, Lucknow, Koramangala"
-      >
-        {(control) => (
-          <input
-            {...control}
-            type="search"
-            autoComplete="address-level2"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            onKeyDown={onKeyDown}
-          />
-        )}
-      </Field>
+      <div className="place-combobox">
+        <Field
+          id={ELEMENT_IDS.placeInput}
+          label="Search your area or city"
+          hint="Dwarka, Lucknow, Koramangala"
+        >
+          {(control) => (
+            <input
+              {...control}
+              type="search"
+              role="combobox"
+              aria-autocomplete="list"
+              aria-expanded={suggest.list.open}
+              aria-controls={SUGGESTIONS_ID}
+              aria-activedescendant={suggest.activeId}
+              autoComplete="address-level2"
+              value={query}
+              onChange={(event) => {
+                setQuery(event.target.value);
+                suggest.type(event.target.value);
+              }}
+              onKeyDown={onKeyDown}
+              onBlur={suggest.close}
+            />
+          )}
+        </Field>
+        <PlaceSuggestions id={SUGGESTIONS_ID} suggest={suggest} />
+      </div>
       <div className="actions">
-        <button type="button" className="button" onClick={() => search(query)}>
+        <button type="button" className="button" onClick={searchNow}>
           <Icon name="search" /> Search
         </button>
-        <button type="button" className="button" onClick={locate}>
+        <button
+          type="button"
+          className="button"
+          onClick={() => locateDevice({ onPlace: choose, onStatus: announce })}
+        >
           <Icon name="pin" /> Use my location
         </button>
       </div>
@@ -114,6 +122,7 @@ export function PlaceField({ place, onChoose, suggestedQuery }: PlaceFieldProps)
           ))}
         </ul>
       )}
+      {place === undefined ? null : <PlacePreview place={place} />}
     </section>
   );
 }

@@ -1,0 +1,170 @@
+/**
+ * The map module: the place box's suggestion list, the place preview, every map's box, the
+ * basemap's day and night look, and Leaflet's controls dressed in the app's tokens.
+ *
+ * Responsibility: sizes and colours from tokens.css in both themes; every control keeps the 44 px
+ * target and a 3:1 edge, and the active suggestion shows an edge and a fill, never colour alone.
+ * Boundary: Leaflet's own stylesheet arrives with the map chunk, after this one, so the overrides
+ * below carry one class more than the rule they replace; the air section's layout is
+ * plan/air-map.css.
+ */
+
+/* ---------- the place box's suggestions ---------- */
+.place-combobox {
+  position: relative;
+}
+
+.place-suggestions {
+  position: absolute;
+  inset-inline: 0;
+  top: 100%;
+  z-index: 10;
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-1);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-field);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+}
+
+.place-suggestions[hidden] {
+  display: none;
+}
+
+.place-suggestions__option {
+  display: grid;
+  min-height: var(--touch-target);
+  padding: var(--space-2) var(--space-3);
+  border: 2px solid transparent;
+  border-radius: var(--radius-field);
+  background: transparent;
+  color: var(--color-ink);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.place-suggestions__option:hover,
+.place-suggestions__option[aria-selected='true'] {
+  border-color: var(--color-focus);
+  background: var(--color-surface-selected);
+}
+
+.place-suggestions__name {
+  font-weight: 650;
+}
+
+.place-suggestions__detail {
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+}
+
+/* ---------- every map's box ---------- */
+.map-canvas {
+  display: grid;
+  gap: var(--space-2);
+}
+
+/* Its own stacking context, so Leaflet's high z-indices never rise over the sticky header or
+   the suggestion list. */
+.map-canvas__box {
+  isolation: isolate;
+  overflow: hidden;
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-card);
+  background: var(--color-bg-alt);
+}
+
+.map-canvas__box--waiting {
+  display: grid;
+  place-items: center;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.map-canvas__tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  align-items: center;
+  justify-content: space-between;
+}
+
+.map-canvas__hint,
+.map-attribution {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+}
+
+/* ---------- the place preview: small and quiet ---------- */
+.map-preview {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+}
+
+.map-preview__box {
+  height: 10rem;
+}
+
+.map-preview__caption {
+  display: grid;
+  gap: var(--space-1);
+  font-size: var(--text-sm);
+}
+
+/* ---------- Leaflet's parts in the app's tokens ---------- */
+.map-canvas .map-canvas__box.leaflet-container {
+  background: var(--color-bg-alt);
+  font: inherit;
+}
+
+.map-canvas .map-canvas__box .leaflet-bar {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-field);
+  box-shadow: none;
+}
+
+.map-canvas .map-canvas__box .leaflet-bar a {
+  width: var(--touch-target);
+  height: var(--touch-target);
+  border-bottom-color: var(--color-rule);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font-size: var(--text-lg);
+  line-height: var(--touch-target);
+}
+
+.map-canvas .map-canvas__box .leaflet-bar a:hover,
+.map-canvas .map-canvas__box .leaflet-bar a:focus-visible {
+  background: var(--color-surface-selected);
+}
+
+.map-canvas .map-canvas__box .leaflet-bar a.leaflet-disabled {
+  background: var(--color-bg-alt);
+  color: var(--color-text-muted);
+}
+
+/* The basemap in the page's theme: OpenStreetMap's tiles turned grey by day and inverted to a
+   dark grey by night, so the CPCB squares and the home dot carry the only colour on the map. */
+.map-canvas {
+  --map-base-filter: grayscale(1) contrast(0.9) brightness(1.06);
+}
+
+:root[data-theme='dark'] .map-canvas {
+  --map-base-filter: grayscale(1) invert(1) contrast(0.85) brightness(0.9);
+}
+
+.map-base {
+  filter: var(--map-base-filter);
+}
+
+/* Home: an ink dot in a light ring, clear on both basemaps. */
+.map-home {
+  fill: var(--color-ink);
+  fill-opacity: 1;
+  stroke: var(--color-surface);
+  stroke-width: 3;
+}

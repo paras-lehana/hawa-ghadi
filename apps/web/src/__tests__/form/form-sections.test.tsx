@@ -160,7 +160,7 @@ describe('place search and location', () => {
   ])('says what a search found', async (reply, message) => {
     stubFetch(reply);
     renderAt(<HomePage />);
-    const box = screen.getByRole('searchbox', { name: /search your area/i });
+    const box = screen.getByRole('combobox', { name: /search your area/i });
     await userEvent.type(box, 'Atlantis{Enter}');
     expect(await screen.findByText(message)).toBeInTheDocument();
   });
@@ -176,7 +176,7 @@ describe('place search and location', () => {
     );
     renderAt(<HomePage />);
     await userEvent.type(
-      screen.getByRole('searchbox', { name: /search your area/i }),
+      screen.getByRole('combobox', { name: /search your area/i }),
       'Gurgaon{Enter}',
     );
     const found = within(await screen.findByRole('list', { name: /places found/i }));
@@ -184,6 +184,7 @@ describe('place search and location', () => {
     expect(screen.queryByText(/^Place:/)).not.toBeInTheDocument();
     await userEvent.click(found.getByRole('button', { name: /gurugram, haryana/i }));
     expect(screen.getByText('Place: Gurugram, Haryana, IN')).toBeInTheDocument();
+    expect(screen.getByText('Is this your area?')).toBeInTheDocument();
   });
 
   it('uses a device location rounded to 2 decimals', async () => {

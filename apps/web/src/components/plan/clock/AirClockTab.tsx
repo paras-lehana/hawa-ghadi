@@ -1,12 +1,14 @@
 /**
- * The Air clock tab for the chosen day: the summary, the 24-hour dial with its key, the cleanest
- * and worst windows, the hour table, a card per outing, each person's dose and "Explain this plan".
+ * The Air clock tab for the chosen day: the summary, the air around home now, the 24-hour dial
+ * with its key, the cleanest and worst windows, the hour table, a card per outing, each person's
+ * dose and "Explain this plan".
  */
 import { type ReactElement, useMemo, useState } from 'react';
 import { AQI_ESTIMATE_LABEL } from '@hawa-ghadi/core/domain';
 import type { AirSeries, HouseholdPlan, PlanDay } from '@hawa-ghadi/core/schemas';
 import { buildDialModel } from '../../../lib/plan/dial-model';
 import { forDay } from '../../../lib/plan/plan-view';
+import { AirAroundYou } from '../../map/AirAroundYou';
 import { usePlanContext } from '../plan-context';
 import { DecisionCard } from './DecisionCard';
 import { DaySummaryCard } from './DaySummaryCard';
@@ -41,6 +43,7 @@ export function AirClockTab({ plan, air }: AirClockTabProps): ReactElement {
     <div className="clock">
       <DaySwitch days={plan.days.map((entry) => entry.day)} value={day} onChange={setChosen} />
       <DaySummaryCard summary={summary} plan={plan} />
+      <AirAroundYou home={household.place} />
       <section className="clock__stage" aria-label={`${AQI_ESTIMATE_LABEL} by hour`}>
         <DayDial model={model} summary={summary} />
         <DialLegend calibrated={plan.calibration.applied} />

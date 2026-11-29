@@ -8,20 +8,28 @@
 import { z } from 'zod';
 import { ERROR_CODES, type ErrorCode, type Result } from '@hawa-ghadi/core';
 import {
+  type AirGrid,
   type AirSeries,
   type AskRequest,
   type AskResponse,
   type ExplainRequest,
   type ExplainResponse,
   type GoogleServicesResponse,
+  type MapCapabilities,
+  type PlaceDetails,
   type PlaceResults,
+  type PlaceSuggestions,
   type ReadProfileRequest,
   type ReadProfileResponse,
+  airGridSchema,
   airResponseSchema,
   askResponseSchema,
   explainResponseSchema,
   googleServicesResponseSchema,
+  mapCapabilitiesSchema,
+  placeDetailsSchema,
   placeResultsSchema,
+  placeSuggestionsSchema,
   readProfileResponseSchema,
 } from '@hawa-ghadi/core/schemas';
 
@@ -37,8 +45,14 @@ export type ApiResult<T> = Result<T, ApiError>;
 
 /** Every route the web calls, in one table. */
 export const API_PATHS = {
+  health: '/api/health',
   places: '/api/places',
+  placeSuggest: '/api/places/suggest',
+  placeDetails: '/api/places/details',
   air: '/api/air',
+  airGrid: '/api/air/grid',
+  /** Map tiles below it, `/{z}/{x}/{y}`, loaded by the map as images rather than fetched. */
+  airHeatmap: '/api/air/heatmap',
   readProfile: '/api/ai/read-profile',
   explain: '/api/ai/explain',
   ask: '/api/ai/ask',
@@ -57,8 +71,17 @@ const errorEnvelopeSchema = z.object({
   error: z.object({ code: z.enum(ERROR_CODES), message: z.string().min(1) }),
 });
 
+/** The one part of the health report the web reads: which map features are switched on. */
+const healthMapsSchema = z.object({ maps: mapCapabilitiesSchema }).transform(({ maps }) => maps);
+
 function failure(code: ErrorCode, message: string, status: number): ApiResult<never> {
   return { ok: false, error: { code, message, status } };
+}
+
+/** A path with its query string, every value encoded. */
+function withQuery(path: string, params: Readonly<Record<string, string | number>>): string {
+  const entries = Object.entries(params).map(([key, value]) => [key, String(value)]);
+  return `${path}?${new URLSearchParams(entries).toString()}`;
 }
 
 /** GET when there is no payload, else POST it as JSON; the reply must match `schema`. */
@@ -95,13 +118,48 @@ async function request<S extends z.ZodType>(
 }
 
 /**
+ * GET /api/health, read for its map capabilities: Google place suggestions and the heatmap.
+ * @example
+ * const maps = await fetchMapCapabilities(); // { ok: true, value: { places: 'basic', heatmap: false } }
+ */
+export function fetchMapCapabilities(signal?: AbortSignal): Promise<ApiResult<MapCapabilities>> {
+  return request(API_PATHS.health, healthMapsSchema, signal);
+}
+
+/**
  * GET /api/places — places matching a search (Open-Meteo Geocoding, cached by the server).
  * @example
  * const found = await searchPlaces('Lucknow');
  */
 export function searchPlaces(q: string, signal?: AbortSignal): Promise<ApiResult<PlaceResults>> {
-  const query = new URLSearchParams({ q }).toString();
-  return request(`${API_PATHS.places}?${query}`, placeResultsSchema, signal);
+  return request(withQuery(API_PATHS.places, { q }), placeResultsSchema, signal);
+}
+
+/**
+ * GET /api/places/suggest — Google's suggestions for the text typed so far, in one session.
+ * @example
+ * const found = await fetchPlaceSuggestions('Dwar', crypto.randomUUID());
+ */
+export function fetchPlaceSuggestions(
+  q: string,
+  session: string,
+  signal?: AbortSignal,
+): Promise<ApiResult<PlaceSuggestions>> {
+  const path = withQuery(API_PATHS.placeSuggest, { q, session });
+  return request(path, placeSuggestionsSchema, signal);
+}
+
+/**
+ * GET /api/places/details — the place a chosen suggestion names; it ends the search's session.
+ * @example
+ * const found = await fetchPlaceDetails(suggestion.id, session);
+ */
+export function fetchPlaceDetails(
+  id: string,
+  session: string,
+  signal?: AbortSignal,
+): Promise<ApiResult<PlaceDetails>> {
+  return request(withQuery(API_PATHS.placeDetails, { id, session }), placeDetailsSchema, signal);
 }
 
 /**
@@ -114,8 +172,20 @@ export function fetchAir(
   lon: number,
   signal?: AbortSignal,
 ): Promise<ApiResult<AirSeries>> {
-  const query = new URLSearchParams({ lat: String(lat), lon: String(lon) }).toString();
-  return request(`${API_PATHS.air}?${query}`, airResponseSchema, signal);
+  return request(withQuery(API_PATHS.air, { lat, lon }), airResponseSchema, signal);
+}
+
+/**
+ * GET /api/air/grid — this hour's air in the 7 × 7 cells around a place, for the air map.
+ * @example
+ * const grid = await fetchAirGrid(28.59, 77.05);
+ */
+export function fetchAirGrid(
+  lat: number,
+  lon: number,
+  signal?: AbortSignal,
+): Promise<ApiResult<AirGrid>> {
+  return request(withQuery(API_PATHS.airGrid, { lat, lon }), airGridSchema, signal);
 }
 
 /**

@@ -1,17 +1,27 @@
 /**
- * The Air clock tab as a family meets it: the headline in words, the dial and its table, a numbered
- * card per outing with both ledgers and "Why this?", each person's day, the calibration chip and
- * "Explain this plan". The plan is core's own; fetch is stubbed only for the explainer.
+ * The Air clock tab as a family meets it: the headline in words, the air around home just below
+ * it, the dial and its table, a numbered card per outing with both ledgers and "Why this?", each
+ * person's day, the calibration chip and "Explain this plan". The plan is core's own; fetch is
+ * stubbed only for the explainer. The air map section is a stand-in here: it fetches its own grid
+ * and has its own tests (__tests__/map/air-around.test.tsx), and the plan page test runs it whole.
  */
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { AirClockTab } from '../../components/plan/clock/AirClockTab';
 import { CATEGORY_WORDS } from '../../lib/plan/words';
 import { forDay } from '../../lib/plan/plan-view';
 import { GEMINI_PROVENANCE, jsonResponse, stubFetch } from '../helpers';
 import { READING, TODAY, airFor, planFor, sampleHousehold } from './plan-fixture';
 import { renderInPlan } from './render-in-plan';
+
+vi.mock('../../components/map/AirAroundYou', async () => {
+  const { createElement } = await import('react');
+  return {
+    AirAroundYou: ({ home }: { readonly home: { readonly name: string } }) =>
+      createElement('p', null, `The air map around ${home.name}`),
+  };
+});
 
 function renderClock(reading = false): void {
   const base = sampleHousehold();
@@ -22,6 +32,15 @@ function renderClock(reading = false): void {
 const plan = planFor(sampleHousehold());
 
 describe('Air clock tab', () => {
+  it('puts the air around home between the day’s summary and the dial', () => {
+    renderClock();
+    const map = screen.getByText(`The air map around ${sampleHousehold().place.name}`);
+    const summary = screen.getByRole('heading', { level: 2, name: `Today in ${plan.placeName}` });
+    const dial = screen.getByRole('img', { name: /Air clock/ });
+    expect(summary.compareDocumentPosition(map) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(map.compareDocumentPosition(dial) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
   it('opens on today with the headline, the estimate in words and the dial', () => {
     renderClock();
     const summary = plan.days[0];
