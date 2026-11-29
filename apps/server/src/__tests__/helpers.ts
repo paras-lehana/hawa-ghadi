@@ -184,6 +184,7 @@ export function makeConfig(overrides: Partial<ServerConfig> = {}): ServerConfig 
     llmTimeoutMs: 1_000,
     trustProxyHops: 1,
     webDistDir: join(tmpdir(), 'hawa-ghadi-no-web-build'),
+    mediaDir: undefined,
     nodeEnv: 'test',
     appVersion: '9.9.9',
     upstreams: OPEN_METEO_URLS,

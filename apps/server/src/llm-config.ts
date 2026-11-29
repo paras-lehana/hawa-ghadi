@@ -40,8 +40,8 @@ function splitList(value: string | undefined): string[] {
     .filter((item) => item.length > 0);
 }
 
-/** A value that is blank after trimming counts as absent. */
-const blankIsAbsent = z
+/** A value that is blank after trimming counts as absent (config.ts reuses it for MEDIA_DIR). */
+export const blankIsAbsent = z
   .string()
   .trim()
   .transform((value) => (value === '' ? undefined : value))

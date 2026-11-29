@@ -3,8 +3,7 @@
  * limits, security headers, request ids, rate limiting and static web serving. Expected values come
  * from core or the test config.
  */
-import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { GOOGLE_SERVICES } from '@hawa-ghadi/core';
 import request from 'supertest';
@@ -23,6 +22,7 @@ import {
   makeConfig,
   replyWith,
 } from './helpers.js';
+import { webBuild } from './web-build.js';
 
 /** Just over the 64 kb JSON limit. */
 const OVERSIZE_CHARS = 70 * 1024;
@@ -180,18 +180,6 @@ describe('rate limiting', () => {
     expect((await request(app).post('/api/ai/ask').send({})).status).toBe(400);
   });
 });
-
-/** A temporary web build: index.html and one hashed asset. */
-function webBuild(): { readonly dir: string; readonly html: string } {
-  const dir = mkdtempSync(join(tmpdir(), 'hawa-ghadi-web-'));
-  mkdirSync(join(dir, 'assets'));
-  writeFileSync(
-    join(dir, 'index.html'),
-    '<!doctype html><title>Hawa Ghadi</title><div id="root"></div>',
-  );
-  writeFileSync(join(dir, 'assets', 'app-abc123.js'), 'export {};');
-  return { dir, html: readFileSync(join(dir, 'index.html'), 'utf8') };
-}
 
 describe('static web', () => {
   it('serves the shell for client routes with no-cache, revalidates with 304 and marks assets immutable', async () => {

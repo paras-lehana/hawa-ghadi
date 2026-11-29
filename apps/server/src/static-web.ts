@@ -3,18 +3,21 @@
  *
  * Responsibility: cache fingerprinted assets for good, revalidate index.html every time so a
  * deploy takes effect at once, and answer every client route with index.html. Boundary: never
- * handles /api paths; without a web build no fallback is registered, so navigations get the 404
- * envelope.
+ * handles /api or /media paths; without a web build no fallback is registered, so navigations get
+ * the 404 envelope.
  */
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import { join, sep } from 'node:path';
 import express, { type Express } from 'express';
+import { MEDIA_ROUTE } from './static-media.js';
 
 /** One year: Vite fingerprints /assets/* names, so their content never changes. */
 const IMMUTABLE_CACHE = 'public, max-age=31536000, immutable';
 /** Revalidate every time, so a new deploy's shell (and asset names) is picked up. */
 const NO_CACHE = 'no-cache';
+/** Addresses with their own 404 envelope: a missing file there is never answered with the page. */
+const NOT_PAGES = ['/api', MEDIA_ROUTE] as const;
 
 /**
  * Mounts static serving and the SPA fallback for `webDistDir`.
@@ -37,7 +40,8 @@ export function registerStaticWeb(app: Express, webDistDir: string): void {
   // Weak: compression may gzip the body, and gzip and identity bytes differ.
   const etag = `W/"${createHash('sha256').update(html).digest('base64url')}"`;
   app.use((req, res, next) => {
-    if ((req.method !== 'GET' && req.method !== 'HEAD') || req.path.startsWith('/api')) {
+    const notPage = NOT_PAGES.some((prefix) => req.path.startsWith(prefix));
+    if ((req.method !== 'GET' && req.method !== 'HEAD') || notPage) {
       next();
       return;
     }
