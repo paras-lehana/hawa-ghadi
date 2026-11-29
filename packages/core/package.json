@@ -1,6 +1,6 @@
 {
   "name": "@hawa-ghadi/core",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "private": true,
   "description": "Pure, deterministic engines for Hawa Ghadi: Indian AQI from concentrations, forecast calibration, exposure dose, routine planning, indoor air, emissions and impact ledgers, with every factor sourced.",
   "type": "module",

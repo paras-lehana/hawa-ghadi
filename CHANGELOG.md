@@ -2,6 +2,26 @@
 
 All notable changes to Hawa Ghadi. Dates are IST.
 
+## 0.4.1 — 2026-11-30
+
+### Fixed
+
+- Plans use India's date and clock wherever the reader is. A reader abroad, or a device clock set to UTC, planned by
+  their own date; during an Open-Meteo outage the typical-day fallback starts at India's today, so they got "Some
+  details look incomplete" instead of a plan. The reading's default date and time, and the check that a reading is
+  not in the future, are India's too. Found by CI, whose runner is in UTC.
+- Ask never shows an outing's internal id: a model that echoes the facts' "outing r1" has it replaced by the outing's
+  name in the answer and in the proposal.
+- The basic place search lists places that read the same once (it showed "Dwārkāpur, Uttar Pradesh" four times).
+- Choosing a place puts its name in the search box instead of the letters typed to find it.
+- A walk's Emit ledger says "Nothing, now or as suggested" instead of "0 g now → 0 g"; the DIY filter swap keeps the
+  proper noun ("Build a filter: Corsi-Rosenthal box (four filters)").
+
+### Changed
+
+- India's time zone and the zoned date helper live in core, shared by the server and the web.
+- CI keeps the Playwright report and traces for 7 days when a browser test fails.
+
 ## 0.4.0 — 2026-11-30
 
 ### Added

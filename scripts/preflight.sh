@@ -70,7 +70,9 @@ SRC_LINES=$(git ls-files -- packages/core/src apps/server/src apps/web/src | gre
 # tiles (server 0.5k, contracts 0.1k), the map components and their lib (web 1.5k), the redesigned
 # home page with hand-drawn SVG and its motion (1.8k, of which 0.8k CSS), the demo pages and short
 # links (0.4k), and the 0.4 polish (quote labels, the article helper, mask advice with its trace).
-BUDGET=26000
+# 0.4.1: 26.0k with the fixes CI and the launch-video capture found (India's date and clock for
+# every plan with the zone helper moved into core, Ask without outing ids, one row per place).
+BUDGET=26100
 echo "    ${SRC_LINES} lines (budget ${BUDGET})"
 [ "${SRC_LINES}" -le "${BUDGET}" ] || fail "source is ${SRC_LINES} lines (budget ${BUDGET})"
 BIG_DIR=$(git ls-files -- packages/core/src apps/server/src apps/web/src | grep -vE '__tests__' \
