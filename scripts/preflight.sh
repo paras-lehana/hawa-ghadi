@@ -63,8 +63,9 @@ SRC_LINES=$(git ls-files -- packages/core/src apps/server/src apps/web/src | gre
 # A ceiling, not a target: measured 2026-11-29 at 20.9k non-test lines (core 9.2k incl. 2.5k of domain
 # tables; server 2.7k; web 9.0k incl. 1.8k CSS) for four engines, three AI jobs and a five-tab app. The
 # rise from 19.8k (2026-11-19) is long functions split into small named modules, each with its header.
-# Raise it only with a reason in the commit.
-BUDGET=21000
+# Raise it only with a reason in the commit. 2026-11-30: 21.4k with the /demo and /demo-reel pages and
+# the /media folder (about 0.4k lines: two lazy pages, the player, the caption, the media route).
+BUDGET=21500
 echo "    ${SRC_LINES} lines (budget ${BUDGET})"
 [ "${SRC_LINES}" -le "${BUDGET}" ] || fail "source is ${SRC_LINES} lines (budget ${BUDGET})"
 BIG_DIR=$(git ls-files -- packages/core/src apps/server/src apps/web/src | grep -vE '__tests__' \

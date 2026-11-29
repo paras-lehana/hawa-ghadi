@@ -3,6 +3,8 @@
  * outbound allow-lists that guard against SSRF, and the fail-closed self-test. Plain env records
  * only; nothing reads the real environment or the network.
  */
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { isAllowedUpstream } from '../air/upstream.js';
 import { loadConfig } from '../config.js';
@@ -29,6 +31,7 @@ describe('loadConfig', () => {
       llmService: undefined,
       llmTimeoutMs: 45_000,
       trustProxyHops: 1,
+      mediaDir: undefined,
       nodeEnv: 'development',
       refused: [],
     });
@@ -94,8 +97,15 @@ describe('loadConfig', () => {
     ['a heatmap switch that is neither on nor off', { GOOGLE_HEATMAP: 'yes' }],
     ['a zero Google cap', { GOOGLE_PLACES_DAILY_LIMIT: '0' }],
     ['a non-numeric Google cap', { GOOGLE_HEATMAP_DAILY_LIMIT: 'lots' }],
+    ['a relative media folder', { MEDIA_DIR: 'media' }],
   ])('throws at startup for %s', (_label, env) => {
     expect(() => loadConfig(env)).toThrow();
+  });
+
+  it('takes an absolute MEDIA_DIR as it is, and a blank one as no media at all', () => {
+    const dir = join(tmpdir(), 'hawa-ghadi-media');
+    expect(loadConfig({ MEDIA_DIR: ` ${dir} ` }).mediaDir).toBe(dir);
+    expect(loadConfig({ MEDIA_DIR: '   ' }).mediaDir).toBeUndefined();
   });
 });
 

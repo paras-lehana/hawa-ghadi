@@ -7,6 +7,7 @@
  * else receives config as a parameter, so tests never touch the env.
  */
 import { readFileSync } from 'node:fs';
+import { isAbsolute } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { z } from 'zod';
 import { OPEN_METEO_URLS, type UpstreamUrls } from './air/upstream.js';
@@ -58,6 +59,8 @@ export interface ServerConfig {
   readonly llmTimeoutMs: number;
   readonly trustProxyHops: number;
   readonly webDistDir: string;
+  /** The folder served read-only at /media (the launch video and the reel). Absent: /media is 404. */
+  readonly mediaDir: string | undefined;
   readonly nodeEnv: NodeEnv;
   readonly appVersion: string;
   readonly upstreams: UpstreamUrls;
@@ -69,11 +72,17 @@ export interface ServerConfig {
 const int = (min: number, max: number, fallback: number) =>
   z.coerce.number().int().min(min).max(max).default(fallback);
 
+/** A folder named from the root: a relative one would depend on where the process was started. */
+const absoluteDir = blankIsAbsent.refine((dir) => dir === undefined || isAbsolute(dir), {
+  message: 'must be an absolute path',
+});
+
 const envSchema = z.object({
   PORT: int(1, 65_535, 8080),
   LLM_TIMEOUT_MS: int(1, MAX_LLM_TIMEOUT_MS, DEFAULT_LLM_TIMEOUT_MS),
   TRUST_PROXY_HOPS: int(0, MAX_TRUST_PROXY_HOPS, 1),
   WEB_DIST_DIR: z.string().trim().min(1).optional(),
+  MEDIA_DIR: absoluteDir,
   NODE_ENV: z.enum(NODE_ENVS).default('development'),
   GOOGLE_MAPS_API_KEY: blankIsAbsent,
   GOOGLE_HEATMAP: z.enum(['on', 'off']).default('off'),
@@ -92,8 +101,8 @@ function readAppVersion(): string {
 }
 
 /**
- * Parses the environment. Invalid numbers throw at startup on purpose: a misconfigured service
- * should fail its deploy, not serve.
+ * Parses the environment. Invalid numbers and a relative MEDIA_DIR throw at startup on purpose: a
+ * misconfigured service should fail its deploy, not serve.
  * @example
  * loadConfig({ PORT: '3000' }).port; // 3000
  */
@@ -108,6 +117,7 @@ export function loadConfig(
     llmTimeoutMs: parsed.LLM_TIMEOUT_MS,
     trustProxyHops: parsed.TRUST_PROXY_HOPS,
     webDistDir: parsed.WEB_DIST_DIR ?? DEFAULT_WEB_DIST_DIR,
+    mediaDir: parsed.MEDIA_DIR,
     nodeEnv: parsed.NODE_ENV,
     appVersion: readAppVersion(),
     upstreams: OPEN_METEO_URLS,

@@ -2,7 +2,8 @@
  * Express application: the API and the static web on one origin, fully dependency-injected.
  *
  * Responsibility: put request ids and logging, security headers, compression, rate limits, the API
- * routes, static serving and the error envelope in the right order around the services.
+ * routes, the media folder, static serving and the error envelope in the right order around the
+ * services.
  * Boundary: no listening, env reads, real clock, network or random ids (index.ts supplies those), so
  * tests build the exact production app with fakes.
  */
@@ -18,6 +19,7 @@ import { createRateLimiter } from './middleware/rate-limit.js';
 import { createRequestLog } from './middleware/request-log.js';
 import { registerRoutes } from './routes.js';
 import { type ServiceDeps, type Services, createServices } from './services/compose.js';
+import { MEDIA_ROUTE, mediaHandlers } from './static-media.js';
 import { registerStaticWeb } from './static-web.js';
 
 /** Model-backed routes cost free-tier quota; 30 a minute per client is generous for a family. */
@@ -87,6 +89,8 @@ export function assembleApp(config: ServerConfig, services: Services, deps: Http
   api.use(notFound);
   app.use('/api', api);
 
+  // Before the web app's fallback, with its own 404, so a media address never gets the page.
+  app.use(MEDIA_ROUTE, ...mediaHandlers(config.mediaDir), notFound);
   registerStaticWeb(app, config.webDistDir);
   app.use(notFound);
   app.use(createErrorHandler(logger));

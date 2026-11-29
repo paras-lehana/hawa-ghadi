@@ -1,7 +1,7 @@
 /**
- * The site footer: the city at night rising from it, what the product is, the medical boundary,
- * the attribution the air data's licence asks for (Open-Meteo, Copernicus CAMS, CC BY 4.0) and the
- * privacy promise.
+ * The site footer: the city at night rising from it, what the product is (with the way to the demo
+ * video), the medical boundary, the attribution the air data's licence asks for (Open-Meteo,
+ * Copernicus CAMS, CC BY 4.0) and the privacy promise.
  */
 import type { ReactElement } from 'react';
 import { Link } from 'react-router-dom';
@@ -41,6 +41,7 @@ export function Footer(): ReactElement {
             of your lungs and off your street. Code computes every number; Gemini reads and
             explains.
           </p>
+          <Link to="/demo">Watch the two-minute demo</Link>
         </div>
         <div>
           <p className="site-footer__title">Not medical advice</p>

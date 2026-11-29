@@ -42,7 +42,13 @@ const genai =
 const app = buildApp(config, { genai, fetch, now: Date.now, logger, newRequestId: randomUUID });
 const server = app.listen(config.port, () => {
   const models = genai.models.join(',');
-  logger.log('INFO', 'server listening', { port: config.port, version: config.appVersion, models });
+  const media = config.mediaDir === undefined ? 'off' : 'on';
+  logger.log('INFO', 'server listening', {
+    port: config.port,
+    version: config.appVersion,
+    models,
+    media,
+  });
 });
 applyServerLimits(
   server,
