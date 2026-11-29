@@ -108,8 +108,7 @@ export function doseLine(input: DoseLineInput): DoseLine {
         value: `${roundTo(now.twa, 0)} to ${roundTo(plan.twa, 0)} µg/m³ time-weighted`,
       },
     ],
-    formula:
-      'dose = outings + Σ hours at home × C_in × breathing rate; cigarettes = 24-hour average / 22',
+    formula: `dose = outings + Σ hours at home × C_in × breathing rate; cigarettes = 24-hour average / ${CIGARETTE_UGM3}`,
     sourceIds: ['epa-efh', 'goel-2015', 'liao-2019', 'berkeley-earth'],
     grade: 'B',
   });

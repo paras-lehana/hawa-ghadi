@@ -9,11 +9,9 @@
 import { describe, expect, it } from 'vitest';
 import { planFacts } from '../engine/plan-facts.js';
 import { askOffline, askPrompt, classifyQuestion, guardAskAnswer } from '../genai/index.js';
-import { type AskResponse, askResponseSchema } from '../schemas/api.js';
+import { type AskReply, askResponseSchema } from '../schemas/api.js';
 import { NONCE } from './genai-fixtures.js';
 import { dwarka, planOf } from './helpers.js';
-
-type Reply = Omit<AskResponse, 'provenance'>;
 
 const household = dwarka();
 const plan = planOf(household);
@@ -25,7 +23,7 @@ const movable = household.routines.find(
 );
 const replySchema = askResponseSchema.omit({ provenance: true });
 
-const proposalOf = (patch: Partial<NonNullable<Reply['proposal']>>): Reply => ({
+const proposalOf = (patch: Partial<NonNullable<AskReply['proposal']>>): AskReply => ({
   kind: 'proposal',
   answer: 'You could change it. Press Apply.',
   proposal: { summary: 'Change the outing', routineId: walk?.id ?? '', ...patch },
@@ -71,7 +69,7 @@ describe('classifyQuestion', () => {
 
 describe('guardAskAnswer', () => {
   const window = plan.cleanest[0];
-  const grounded: Reply = {
+  const grounded: AskReply = {
     kind: 'answer',
     answer: `The cleanest window is ${window?.start} to ${window?.end}.`,
   };
@@ -136,7 +134,7 @@ describe('guardAskAnswer', () => {
 });
 
 describe('askOffline', () => {
-  const answer = (question: string, language: 'en' | 'hi' = 'en'): Reply =>
+  const answer = (question: string, language: 'en' | 'hi' = 'en'): AskReply =>
     askOffline(question, plan, { ...household, language });
   const decision = plan.decisions.find(
     (entry) => entry.routineId === walk?.id && entry.day === 'today',

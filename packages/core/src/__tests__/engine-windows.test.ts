@@ -50,40 +50,52 @@ describe('meanOver', () => {
 describe('cleanest and worst windows', () => {
   const hours = hoursOf(shaped);
   it('find each day’s own cleanest and worst two hours by PM2.5', () => {
-    expect(cleanestWindow(hours, 'today', 6, 23, 120)).toMatchObject({
-      day: 'today',
-      start: '14:00',
-      end: '16:00',
-      meanPm25: 20,
-    });
-    expect(worstWindow(hours, 'today', 6, 23, 120)).toMatchObject({
+    expect(cleanestWindow(hours, 'today', { fromHour: 6, toHour: 23, minutes: 120 })).toMatchObject(
+      {
+        day: 'today',
+        start: '14:00',
+        end: '16:00',
+        meanPm25: 20,
+      },
+    );
+    expect(worstWindow(hours, 'today', { fromHour: 6, toHour: 23, minutes: 120 })).toMatchObject({
       start: '21:00',
       end: '23:00',
       meanPm25: 300,
       category: 'severe',
     });
-    expect(cleanestWindow(hours, 'tomorrow', 6, 23, 120)).toMatchObject({
+    expect(
+      cleanestWindow(hours, 'tomorrow', { fromHour: 6, toHour: 23, minutes: 120 }),
+    ).toMatchObject({
       day: 'tomorrow',
       start: '10:00',
       meanPm25: 15,
     });
   });
   it('steps by half an hour, takes the earliest of equal windows and reports the mean index', () => {
-    const window = cleanestWindow(hours, 'today', 10, 17, 30);
+    const window = cleanestWindow(hours, 'today', { fromHour: 10, toHour: 17, minutes: 30 });
     expect(window?.start).toBe('14:00');
     const dip = hoursOf((index) => (index === 15 ? 20 : 100));
-    expect(cleanestWindow(dip, 'today', 10, 17, 60)?.start).toBe('15:00');
+    expect(cleanestWindow(dip, 'today', { fromHour: 10, toHour: 17, minutes: 60 })?.start).toBe(
+      '15:00',
+    );
     expect(window?.meanAqi).toBe(hours[14]?.aqi);
   });
   it('shows a window that ends at midnight as 23:59 and refuses one that does not fit', () => {
-    expect(cleanestWindow(hours, 'today', 22, 24, 120)).toMatchObject({
+    expect(
+      cleanestWindow(hours, 'today', { fromHour: 22, toHour: 24, minutes: 120 }),
+    ).toMatchObject({
       start: '22:00',
       end: '23:59',
     });
-    expect(cleanestWindow(hours, 'today', 23, 24, 120)).toBeUndefined();
+    expect(
+      cleanestWindow(hours, 'today', { fromHour: 23, toHour: 24, minutes: 120 }),
+    ).toBeUndefined();
   });
   it('has no candidate where the forecast ends', () => {
-    expect(cleanestWindow(hoursOf(shaped, 30), 'tomorrow', 6, 23, 120)).toBeUndefined();
+    expect(
+      cleanestWindow(hoursOf(shaped, 30), 'tomorrow', { fromHour: 6, toHour: 23, minutes: 120 }),
+    ).toBeUndefined();
   });
   it('knows where each day starts', () => {
     expect([dayOffsetHours('today'), dayOffsetHours('tomorrow')]).toEqual([0, 24]);

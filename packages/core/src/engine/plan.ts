@@ -8,6 +8,12 @@
  * clock, no I/O, no randomness; the model never touches a number here.
  */
 import { appError, type AppError } from '../errors.js';
+import {
+  CAL_HALF_LIFE_HOURS,
+  CAL_HOLD_HOURS,
+  CAL_RATIO_MAX,
+  CAL_RATIO_MIN,
+} from '../domain/air/calibration.js';
 import { clipText } from '../format.js';
 import { DISCLAIMER } from '../domain/copy.js';
 import { hasMetroNear, isInsideIndia } from '../domain/air/cities.js';
@@ -31,13 +37,14 @@ import { buildIndoor, indoorByPick } from './indoor.js';
 import { categoryOf } from './aqi.js';
 import { planRoutineDay, type RoutineDayResult } from './routine.js';
 import { toPlanHours } from './series.js';
-import { createTrace, type TraceLog } from './trace.js';
-import { cleanestWindow, worstWindow } from './windows.js';
+import { createTrace, TRACE_IDS, type TraceLog } from './trace.js';
+import { cleanestWindow, type WindowSpan, worstWindow } from './windows.js';
 
-/** Outings are searched between dawn and 11 pm; a window must lie inside them. */
-const OUTING_HOURS = { from: 6, to: 23 } as const;
-/** The cleanest and worst stretch of a day is two hours: long enough to plan a trip around. */
-const HEADLINE_WINDOW_MIN = 120;
+/**
+ * The headline cleanest and worst stretches: two hours (long enough to plan a trip around)
+ * between dawn and 11 pm, when outings happen.
+ */
+const HEADLINE_SPAN: WindowSpan = { fromHour: 6, toHour: 23, minutes: 120 };
 /** The contract shows at most 16 swaps. */
 const MAX_SWAPS = 16;
 
@@ -67,15 +74,14 @@ function recordCalibration(
       ? 'none'
       : `${reading.kind === 'pm25' ? 'PM2.5' : 'AQI'} ${reading.value} at ${reading.at} on ${reading.date}`;
   return trace.add({
-    id: 'calibration',
+    id: TRACE_IDS.calibration,
     rule: calibrated.calibration.note,
     inputs: [
       { label: 'Reading', value: what },
       { label: 'Factor applied', value: String(calibrated.calibration.factor) },
       { label: 'Air data', value: source },
     ],
-    formula:
-      'calibrated = model × (1 + (r − 1) × w); r = reading ÷ model (clamped 0.5 to 4); w = 1 until 6 h after the reading, then halves every 12 h',
+    formula: `calibrated = model × (1 + (r − 1) × w); r = reading ÷ model (clamped ${CAL_RATIO_MIN} to ${CAL_RATIO_MAX}); w = 1 until ${CAL_HOLD_HOURS} h after the reading, then halves every ${CAL_HALF_LIFE_HOURS} h`,
     sourceIds: ['cams-bias', 'openmeteo-aq', 'cpcb-naqi'],
     grade: 'D',
   });
@@ -166,9 +172,7 @@ export function buildPlan({ household, air, today }: PlanInput): Result<Househol
   const indoor = buildIndoor({ home, hours, daysAqi: dailyAqis, trace });
   const grap = buildGrap(place, dailyAqis, trace);
   const windows = (pick: typeof cleanestWindow): HouseholdPlan['cleanest'] =>
-    days.flatMap(
-      (day) => pick(hours, day, OUTING_HOURS.from, OUTING_HOURS.to, HEADLINE_WINDOW_MIN) ?? [],
-    );
+    days.flatMap((day) => pick(hours, day, HEADLINE_SPAN) ?? []);
   const cleanest = windows(cleanestWindow);
 
   const homeList = homeSwaps({

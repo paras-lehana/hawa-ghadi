@@ -10,34 +10,35 @@
  * only when the user presses Apply.
  */
 import {
-  type AskRequest,
-  type Household,
-  type HouseholdPlan,
-  type AskResponse,
-  type ExplainRequest,
-  type ExplainResponse,
-  MAX_LINE_CHARS,
-  type ProfileDraft,
-  type ReadProfileRequest,
-  type ReadProfileResponse,
-  type Result,
   askOffline,
   askPrompt,
+  type AskReply,
+  type AskRequest,
+  type AskResponse,
   askResponseSchema,
   buildPlan,
   classifyQuestion,
   explainOffline,
   explainPrompt,
+  type ExplainRequest,
+  type ExplainResponse,
   explainResponseSchema,
   guardAskAnswer,
   guardProfileDraft,
+  type Household,
+  type HouseholdPlan,
   isExplainFaithful,
+  MAX_LINE_CHARS,
   ok,
   planFacts,
+  type ProfileDraft,
   profileDraftSchema,
   profilePrompt,
   readProfileOffline,
+  type ReadProfileRequest,
+  type ReadProfileResponse,
   redactPii,
+  type Result,
   sanitizeUserText,
 } from '@hawa-ghadi/core';
 import type { AirService } from '../air/air-service.js';
@@ -48,8 +49,6 @@ import { type ServiceDeps, createAnswerCache, runModelJob } from './service-kit.
 const MAX_TOKENS = { profile: 4_096, explain: 4_096, ask: 2_048 } as const;
 /** The schema's history turns hold up to two lines of text. */
 const MAX_TURN_CHARS = MAX_LINE_CHARS * 2;
-
-type AskReply = Omit<AskResponse, 'provenance'>;
 
 export interface AiServices {
   readProfile(req: ReadProfileRequest, signal: AbortSignal): Promise<Result<ReadProfileResponse>>;

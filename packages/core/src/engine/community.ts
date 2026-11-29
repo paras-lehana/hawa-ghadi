@@ -11,6 +11,7 @@
  * engines did not compute. The totals say "more" when a switch emits more.
  */
 import { GRAP_STAGES } from '../domain/air/grap.js';
+import { TRACE_IDS } from './trace.js';
 import { AQI_CATEGORY_INFO } from '../domain/air/naqi.js';
 import { DISCLAIMER, GROUP_ACTIVITY_PROFILE, type GroupActivityProfile } from '../domain/copy.js';
 import { MODE_EMISSION } from '../domain/emissions/modes.js';
@@ -25,6 +26,8 @@ import { cleanestWindow } from './windows.js';
 /** A household makes the trip twice a day (there and back) on five days a week: a school or office week. */
 const TRIPS_PER_DAY = 2;
 const WORKDAYS_PER_WEEK = 5;
+/** The plan entries a notice cites: how the air numbers were calibrated, and the GRAP stage. */
+const ADVISORY_TRACE_IDS: ReadonlySet<string> = new Set([TRACE_IDS.calibration, TRACE_IDS.grap]);
 /** One traveller per switching household: the collective ledger counts households, not passengers. */
 const TRAVELLERS_PER_HOUSEHOLD = 1;
 
@@ -52,13 +55,7 @@ export function buildAdvisory(input: CommunityInput, plan: HouseholdPlan): Commu
   const activityWindows = input.activities.flatMap((activity) => {
     const profile = GROUP_ACTIVITY_PROFILE[activity];
     return plan.days.flatMap(({ day }) => {
-      const window = cleanestWindow(
-        plan.hours,
-        day,
-        profile.fromHour,
-        profile.toHour,
-        profile.minutes,
-      );
+      const window = cleanestWindow(plan.hours, day, profile);
       return window === undefined
         ? []
         : [{ activity, day, window, advice: slotLine(profile, day, window) }];
@@ -82,7 +79,7 @@ export function buildAdvisory(input: CommunityInput, plan: HouseholdPlan): Commu
           ? `GRAP (Delhi NCR): the forecast implies no stage (worst daily AQI estimate ${grap.basisAqi}).`
           : `GRAP (Delhi NCR): the forecast implies ${stage.name}. CAQM announces the actual stage; check caqm.nic.in.`,
       ];
-  const groupLine = `If ${switching} of ${input.households} households go ${MODE_EMISSION[input.switchTo].label} instead of ${MODE_EMISSION[input.usualMode].label} for a ${input.tripKm} km trip (two trips a day, five days a week), the street gets about ${lessOrMore(collective.emitLessPm25GPerWeek.mid, 'g', 'PM2.5')} and ${lessOrMore(collective.emitLessCo2KgPerWeek.mid, 'kg', 'CO2')} a week.`;
+  const groupLine = `If ${switching} of ${input.households} households go ${MODE_EMISSION[input.switchTo].label} instead of ${MODE_EMISSION[input.usualMode].label} for a ${input.tripKm} km trip (${TRIPS_PER_DAY} trips a day, ${WORKDAYS_PER_WEEK} days a week), the street gets about ${lessOrMore(collective.emitLessPm25GPerWeek.mid, 'g', 'PM2.5')} and ${lessOrMore(collective.emitLessCo2KgPerWeek.mid, 'kg', 'CO2')} a week.`;
   const head = [`Smog notice: ${input.name}`, ...plan.days.map((day) => day.headline)];
   const tail = [...grapLine, groupLine, DISCLAIMER];
   // The notice fits one printed page: the activity lines take whatever room the fixed lines leave.
@@ -96,7 +93,7 @@ export function buildAdvisory(input: CommunityInput, plan: HouseholdPlan): Commu
     collective,
     notice: [...head, ...windowLines, ...tail],
     traceIds: plan.trace
-      .filter((entry) => entry.id === 'calibration' || entry.id === 'grap')
+      .filter((entry) => ADVISORY_TRACE_IDS.has(entry.id))
       .map((entry) => entry.id)
       .slice(0, MAX_TRACE_REFS),
   };

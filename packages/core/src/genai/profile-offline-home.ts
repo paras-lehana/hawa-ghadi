@@ -15,19 +15,17 @@ import {
   PURIFIER_WORD,
   SEAL_WORDS,
 } from '../domain/genai/hinglish.js';
-import type { ProfileDraft } from '../schemas/api.js';
+import type { HomeDraft, ProfileQuote } from '../schemas/api.js';
 import type { IndoorHabit } from '../schemas/household.js';
 import { MAX_LABEL_CHARS, MAX_LINE_CHARS } from '../schemas/limits.js';
 import { foldForMatch } from '../security/normalise.js';
 import { budgetIn, lookup, lookupAll } from './readers.js';
 
-type Quote = ProfileDraft['quotes'][number];
-
 /** What the home reader adds to: the quotes so far and the home fields found. */
 export interface HomeNotes {
-  readonly quotes: Quote[];
+  readonly quotes: ProfileQuote[];
   readonly habits: Set<IndoorHabit>;
-  readonly home: NonNullable<ProfileDraft['home']>;
+  readonly home: HomeDraft;
 }
 
 /** "Dwarka mein rehte", "live in Lucknow", "दिल्ली में रहते": the word before or after the living verb. */
@@ -50,7 +48,7 @@ const CITY_PATTERNS: readonly (readonly [RegExp, string])[] = [
 ];
 
 export const capitalise = (word: string): string => word.charAt(0).toUpperCase() + word.slice(1);
-export const quoteOf = (field: string, value: string, fragment: string): Quote => ({
+export const quoteOf = (field: string, value: string, fragment: string): ProfileQuote => ({
   field,
   value: value.slice(0, MAX_LABEL_CHARS),
   quote: fragment.slice(0, MAX_LINE_CHARS),

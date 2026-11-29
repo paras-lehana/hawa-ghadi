@@ -106,6 +106,10 @@ export const profileDraftSchema = z.strictObject({
   missing: z.array(lineSchema).max(8),
 });
 export type ProfileDraft = z.infer<typeof profileDraftSchema>;
+/** One quoted field of a draft: the field, the value read and the words it was read from. */
+export type ProfileQuote = ProfileDraft['quotes'][number];
+/** The home part of a draft, when the reader found one. */
+export type HomeDraft = NonNullable<ProfileDraft['home']>;
 
 export const readProfileResponseSchema = z.strictObject({
   draft: profileDraftSchema,
@@ -163,3 +167,5 @@ export type ExplainRequest = z.infer<typeof explainRequestSchema>;
 export type ExplainResponse = z.infer<typeof explainResponseSchema>;
 export type AskRequest = z.infer<typeof askRequestSchema>;
 export type AskResponse = z.infer<typeof askResponseSchema>;
+/** An Ask reply before the server stamps its provenance: what the classifier, the guard and the offline twin produce. */
+export type AskReply = Omit<AskResponse, 'provenance'>;

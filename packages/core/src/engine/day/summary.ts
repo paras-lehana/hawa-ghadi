@@ -8,6 +8,7 @@
  * at most six, and every number printed here is the number the screen prints.
  */
 import { AIRING_MINUTES, NCDC_AIRING_HOURS } from '../../domain/exposure/indoor-model.js';
+import { MASK_AQI_STEPS } from '../../domain/exposure/masks.js';
 import { AQI_CATEGORY_INFO } from '../../domain/air/naqi.js';
 import { clipText } from '../../format.js';
 import type { Pollutant } from '../../schemas/air.js';
@@ -74,7 +75,7 @@ export function daySummary(input: DaySummaryInput): DaySummary {
   const stay = labelsWith(input, ['avoid-outing']);
   const masks = labelsWith(input, ['n95-recommended', 'n95-strongly']);
   const slot = poor
-    ? `between ${clockOf(NCDC_AIRING_HOURS.from * MINUTES_PER_HOUR)} and ${clockOf(NCDC_AIRING_HOURS.to * MINUTES_PER_HOUR)} (NCDC advice on days above AQI 200)`
+    ? `between ${clockOf(NCDC_AIRING_HOURS.from * MINUTES_PER_HOUR)} and ${clockOf(NCDC_AIRING_HOURS.to * MINUTES_PER_HOUR)} (NCDC advice on days above AQI ${MASK_AQI_STEPS[0]})`
     : 'in the cleanest half hour';
   const actions = [
     poor ? 'Keep windows and doors shut except while airing.' : '',

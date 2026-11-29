@@ -15,6 +15,9 @@ const MAX_ENTRIES = 120;
 const MAX_INPUTS = 12;
 const MAX_SOURCES = 6;
 
+/** Ids of the plan-wide entries that other modules cite by name (the advisory, the indoor plan). */
+export const TRACE_IDS = { calibration: 'calibration', grap: 'grap', indoor: 'indoor' } as const;
+
 /** What an engine hands in: a trace entry whose source list may be a shared read-only table row. */
 export type TraceInput = Omit<TraceEntry, 'sourceIds'> & { readonly sourceIds: readonly string[] };
 

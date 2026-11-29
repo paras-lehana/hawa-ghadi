@@ -9,7 +9,7 @@
  */
 import { AQI_CATEGORY_INFO } from '../domain/air/naqi.js';
 import { ROUTINE_WORDS } from '../domain/genai/hinglish.js';
-import type { AskResponse } from '../schemas/api.js';
+import type { AskReply } from '../schemas/api.js';
 import {
   type Language,
   MINUTES_PER_DAY,
@@ -22,7 +22,6 @@ import type { AqiCategory, HouseholdPlan } from '../schemas/plan.js';
 import { foldForMatch } from '../security/normalise.js';
 import { clockTimesIn, lookup, quoteKey } from './readers.js';
 
-type Reply = Omit<AskResponse, 'provenance'>;
 type Values = Readonly<Record<string, string | number | undefined>>;
 
 interface Ask {
@@ -119,7 +118,7 @@ const hourPm25 = (ask: Ask, clock: string): number | undefined =>
   )?.pm25;
 
 /** "Move the walk to 3 pm": a proposal when the outing and a different, valid start are named. */
-function moveReply(ask: Ask): Reply | undefined {
+function moveReply(ask: Ask): AskReply | undefined {
   const { routine } = ask;
   const start = clockTimesIn(ask.question)[0];
   if (routine === undefined || start === undefined || start === routine.start) return undefined;
@@ -193,7 +192,7 @@ const INTENTS: readonly (readonly [RegExp, (ask: Ask) => string])[] = [
  * @example
  * askOffline('Best time to walk?', plan, household).kind; // 'answer'
  */
-export function askOffline(question: string, plan: HouseholdPlan, household: Household): Reply {
+export function askOffline(question: string, plan: HouseholdPlan, household: Household): AskReply {
   const folded = foldForMatch(question);
   const key = quoteKey(question);
   const kind = lookup(ROUTINE_WORDS, folded);

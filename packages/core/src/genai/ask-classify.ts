@@ -11,7 +11,7 @@
  */
 import { EMERGENCY_NUMBER } from '../domain/copy.js';
 import type { Language } from '../schemas/common.js';
-import type { AskResponse } from '../schemas/api.js';
+import type { AskReply } from '../schemas/api.js';
 import { foldForMatch } from '../security/normalise.js';
 
 type RefusalKind = 'emergency' | 'medicine' | 'diagnosis';
@@ -54,10 +54,7 @@ const REFUSALS: Readonly<Record<RefusalKind, Readonly<Record<Language, string>>>
  * classifyQuestion('What medicine should she take?', 'en')?.kind; // 'refusal'
  * classifyQuestion('Can my dadi go for a walk at 6 pm?', 'en'); // undefined
  */
-export function classifyQuestion(
-  question: string,
-  language: Language,
-): Omit<AskResponse, 'provenance'> | undefined {
+export function classifyQuestion(question: string, language: Language): AskReply | undefined {
   const folded = foldForMatch(question);
   const hit = REFUSAL_WORDS.find(([, pattern]) => pattern.test(folded));
   return hit === undefined ? undefined : { kind: 'refusal', answer: REFUSALS[hit[0]][language] };

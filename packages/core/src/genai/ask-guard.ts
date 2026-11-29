@@ -11,14 +11,13 @@
  */
 import type { PlanFacts } from '../engine/facts.js';
 import { canChangeMode } from '../engine/routine-options.js';
-import type { AskResponse } from '../schemas/api.js';
+import type { AskReply } from '../schemas/api.js';
 import { MINUTES_PER_DAY, hhmmSchema, minutesOfDay } from '../schemas/common.js';
 import type { Household, Routine } from '../schemas/household.js';
 import { figuresGrounded } from './faithfulness.js';
 import { quoteKey } from './readers.js';
 
-type Reply = Omit<AskResponse, 'provenance'>;
-type Proposal = NonNullable<Reply['proposal']>;
+type Proposal = NonNullable<AskReply['proposal']>;
 
 /** A start the engine can plan: a real clock time, and the outing still ends before midnight. */
 function validStart(start: string, routine: Routine): boolean {
@@ -44,7 +43,7 @@ function validChange(proposal: Proposal, routine: Routine): boolean {
  * @example
  * settledKind({ kind: 'answer', answer: 'Move it.', proposal }); // 'proposal'
  */
-function settledKind(reply: Reply): Reply['kind'] | undefined {
+function settledKind(reply: AskReply): AskReply['kind'] | undefined {
   if (reply.kind === 'refusal') return reply.proposal === undefined ? 'refusal' : undefined;
   return reply.proposal === undefined ? 'answer' : 'proposal';
 }
@@ -55,10 +54,10 @@ function settledKind(reply: Reply): Reply['kind'] | undefined {
  * guardAskAnswer({ kind: 'answer', answer: 'The cleanest window is 14:00 to 16:00.' }, { day: 'today', lines: ['Cleanest window on today: 14:00 to 16:00.'] }, household); // the same reply
  */
 export function guardAskAnswer(
-  reply: Reply,
+  reply: AskReply,
   facts: PlanFacts,
   household: Household,
-): Reply | undefined {
+): AskReply | undefined {
   const kind = settledKind(reply);
   if (kind === undefined) return undefined;
   const { proposal } = reply;

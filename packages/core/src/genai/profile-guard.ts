@@ -20,7 +20,7 @@ import {
 } from '../domain/genai/hinglish.js';
 import { ROUTINE_KIND_DEFAULTS } from '../domain/exposure/routine-kinds.js';
 import { clipText } from '../format.js';
-import type { ProfileDraft } from '../schemas/api.js';
+import type { HomeDraft, ProfileDraft, ProfileQuote } from '../schemas/api.js';
 import { MINUTES_PER_DAY, minutesOfDay } from '../schemas/common.js';
 import { MAX_LINE_CHARS, MIN_DURATION_MIN } from '../schemas/limits.js';
 import { foldForMatch } from '../security/normalise.js';
@@ -37,17 +37,15 @@ import {
   quoteKey,
 } from './readers.js';
 
-type Quote = ProfileDraft['quotes'][number];
 type PersonDraft = ProfileDraft['people'][number];
 type RoutineDraft = ProfileDraft['routines'][number];
-type HomeDraft = NonNullable<ProfileDraft['home']>;
 
 /** A one-character quote is found in any text, so it proves nothing. */
 const MIN_QUOTE_CHARS = 2;
 const MAX_MISSING = 8;
 
 /** The quotes the text really contains. */
-function groundedQuotes(draft: ProfileDraft, text: string): Quote[] {
+function groundedQuotes(draft: ProfileDraft, text: string): ProfileQuote[] {
   const textKey = quoteKey(text);
   return draft.quotes.filter((quote) => {
     const key = quoteKey(quote.quote);
@@ -56,18 +54,19 @@ function groundedQuotes(draft: ProfileDraft, text: string): Quote[] {
 }
 
 /** Grounded quotes filed under one field name (`person:Dadi` and `person Dadi` are the same). */
-function evidenceFor(quotes: readonly Quote[], field: string): Quote[] {
+function evidenceFor(quotes: readonly ProfileQuote[], field: string): ProfileQuote[] {
   const key = quoteKey(field);
   return quotes.filter((quote) => quoteKey(quote.field) === key);
 }
 
-const phraseOf = (quotes: readonly Quote[]): string => quotes.map((quote) => quote.quote).join(' ');
+const phraseOf = (quotes: readonly ProfileQuote[]): string =>
+  quotes.map((quote) => quote.quote).join(' ');
 
 function keepPlace(
   draft: ProfileDraft,
-  quotes: readonly Quote[],
+  quotes: readonly ProfileQuote[],
   text: string,
-): { place?: string; used: Quote[] } {
+): { place?: string; used: ProfileQuote[] } {
   const used = evidenceFor(quotes, 'place');
   const word = quoteKey((draft.placeQuery ?? '').split(',')[0] ?? '');
   // The place must be the family's own word, not one the model supplied from its own knowledge.
@@ -77,10 +76,10 @@ function keepPlace(
 
 function keepPeople(
   people: readonly PersonDraft[],
-  quotes: readonly Quote[],
-): { people: PersonDraft[]; used: Quote[] } {
+  quotes: readonly ProfileQuote[],
+): { people: PersonDraft[]; used: ProfileQuote[] } {
   const kept: PersonDraft[] = [];
-  const used: Quote[] = [];
+  const used: ProfileQuote[] = [];
   for (const person of people) {
     const own = evidenceFor(quotes, `person:${person.label}`);
     if (own.length === 0) continue;
@@ -98,13 +97,13 @@ function keepPeople(
 
 interface KeptRoutines {
   readonly routines: RoutineDraft[];
-  readonly used: Quote[];
+  readonly used: ProfileQuote[];
   readonly missing: string[];
 }
 
 function keepRoutines(
   draft: ProfileDraft,
-  quotes: readonly Quote[],
+  quotes: readonly ProfileQuote[],
   text: string,
   personKeys: ReadonlySet<string>,
 ): KeptRoutines {
@@ -145,9 +144,9 @@ function keepRoutines(
 
 function keepHome(
   home: ProfileDraft['home'],
-  quotes: readonly Quote[],
-): { home?: HomeDraft; used: Quote[] } {
-  const field = (name: string): { quote: Quote; folded: string } | undefined => {
+  quotes: readonly ProfileQuote[],
+): { home?: HomeDraft; used: ProfileQuote[] } {
+  const field = (name: string): { quote: ProfileQuote; folded: string } | undefined => {
     const quote = evidenceFor(quotes, `home.${name}`)[0];
     return quote === undefined ? undefined : { quote, folded: foldForMatch(quote.quote) };
   };

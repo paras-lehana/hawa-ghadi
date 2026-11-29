@@ -16,7 +16,7 @@ import {
   ROUTINE_WORDS,
 } from '../domain/genai/hinglish.js';
 import { withoutUndefined } from '../objects.js';
-import type { ProfileDraft } from '../schemas/api.js';
+import type { HomeDraft, ProfileDraft, ProfileQuote } from '../schemas/api.js';
 import type { AgeBand, Condition, IndoorHabit, RoutineKind } from '../schemas/household.js';
 import { MAX_PEOPLE, MAX_ROUTINES, MAX_ROUTINE_PEOPLE } from '../schemas/limits.js';
 import { foldForMatch } from '../security/normalise.js';
@@ -32,9 +32,6 @@ import {
 } from './readers.js';
 import { capitalise, placeIn, quoteOf, readHome } from './profile-offline-home.js';
 
-type Quote = ProfileDraft['quotes'][number];
-type HomeDraft = NonNullable<ProfileDraft['home']>;
-
 const KIN_GLOBAL = KIN_WORDS.map((entry) => ({
   ...entry,
   scan: new RegExp(entry.pattern.source, 'g'),
@@ -48,14 +45,14 @@ interface PersonNote {
   readonly label: string;
   readonly ageBand: AgeBand;
   readonly conditions: Set<Condition>;
-  readonly quotes: Quote[];
+  readonly quotes: ProfileQuote[];
   readonly askAge: boolean;
 }
 
 interface Notes {
   readonly people: Map<string, PersonNote>;
   readonly routines: ProfileDraft['routines'];
-  readonly quotes: Quote[];
+  readonly quotes: ProfileQuote[];
   readonly asked: string[];
   readonly habits: Set<IndoorHabit>;
   readonly home: HomeDraft;

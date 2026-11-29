@@ -6,7 +6,7 @@
 import { describe, expect, it } from 'vitest';
 import { guardProfileDraft } from '../genai/index.js';
 import { quoteKey } from '../genai/readers.js';
-import type { ProfileDraft } from '../schemas/api.js';
+import type { ProfileDraft, ProfileQuote } from '../schemas/api.js';
 import { FAMILY } from './genai-fixtures.js';
 
 const draftOf = (patch: Partial<ProfileDraft>): ProfileDraft => ({
@@ -31,7 +31,7 @@ const routineOf = (
 });
 
 describe('guardProfileDraft', () => {
-  const quote = (field: string, value: string, text: string): ProfileDraft['quotes'][number] => ({
+  const quote = (field: string, value: string, text: string): ProfileQuote => ({
     field,
     value,
     quote: text,

@@ -8,7 +8,7 @@
 import { GRAP_NOTE, GRAP_STAGES, GRAP_STAGE_ABOVE, isNcrPlace } from '../domain/air/grap.js';
 import type { Place } from '../schemas/household.js';
 import type { Grap } from '../schemas/plan.js';
-import type { TraceLog } from './trace.js';
+import { TRACE_IDS, type TraceLog } from './trace.js';
 
 /** The stage a daily index implies: how many of the thresholds it is above. */
 function stageFor(aqi: number): Grap['impliedStage'] {
@@ -27,7 +27,7 @@ export function buildGrap(place: Place, dailyAqis: readonly number[], trace: Tra
   const stage = applies ? stageFor(basisAqi) : 0;
   const info = stage === 0 ? undefined : GRAP_STAGES[stage];
   const id = trace.add({
-    id: 'grap',
+    id: TRACE_IDS.grap,
     rule: applies
       ? `The worst daily index in the forecast is ${basisAqi}, which implies ${info?.name ?? 'no GRAP stage'}. ${GRAP_NOTE}`
       : 'GRAP is the Delhi NCR plan; this place is outside the NCR, so no stage is implied.',
@@ -35,8 +35,7 @@ export function buildGrap(place: Place, dailyAqis: readonly number[], trace: Tra
       { label: 'Worst daily AQI estimate', value: String(basisAqi) },
       { label: 'Stage starts above', value: GRAP_STAGE_ABOVE.join(', ') },
     ],
-    formula:
-      'stage = number of CAQM thresholds (200, 300, 400, 450) below the worst of the 24-hour indices ending 16:00',
+    formula: `stage = number of CAQM thresholds (${GRAP_STAGE_ABOVE.join(', ')}) below the worst of the 24-hour indices ending 16:00`,
     sourceIds: ['caqm-grap', 'caqm-orders'],
     grade: 'A',
   });

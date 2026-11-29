@@ -56,14 +56,21 @@ export function dayOffsetHours(day: PlanDay): number {
   return day === 'today' ? 0 : HOURS_PER_DAY;
 }
 
+/** Where a window may fall and how long it is: it starts at `fromHour` or later and ends by `toHour`. */
+export interface WindowSpan {
+  readonly fromHour: number;
+  readonly toHour: number;
+  readonly minutes: number;
+}
+
 /**
- * The window of `minutes` between `fromHour` and `toHour` of a day with the lowest (`cleanest`)
- * or highest mean PM2.5; undefined when no window of that length fits there.
+ * The window of a span with the lowest (`cleanest`) or highest mean PM2.5; undefined when no
+ * window of that length fits there.
  */
 function extremeWindow(
   hours: readonly HourAir[],
   day: PlanDay,
-  range: { readonly fromHour: number; readonly toHour: number; readonly minutes: number },
+  range: WindowSpan,
   cleanest: boolean,
 ): AirWindow | undefined {
   const pm = hours.map((hour) => hour.pm25);
@@ -94,31 +101,27 @@ function extremeWindow(
 }
 
 /**
- * The cleanest window of `minutes` starting no earlier than `fromHour` and ending no later than `toHour`.
+ * The cleanest window of a span: `minutes` long, starting at `fromHour` or later, ending by `toHour`.
  * @example
- * cleanestWindow(plan.hours, 'today', 10, 17, 30)?.start; // '14:30'
+ * cleanestWindow(plan.hours, 'today', { fromHour: 10, toHour: 17, minutes: 30 })?.start; // '14:30'
  */
 export function cleanestWindow(
   hours: readonly HourAir[],
   day: PlanDay,
-  fromHour: number,
-  toHour: number,
-  minutes: number,
+  span: WindowSpan,
 ): AirWindow | undefined {
-  return extremeWindow(hours, day, { fromHour, toHour, minutes }, true);
+  return extremeWindow(hours, day, span, true);
 }
 
 /**
- * The worst window of `minutes` between `fromHour` and `toHour`.
+ * The worst window of a span.
  * @example
- * worstWindow(plan.hours, 'today', 0, 24, 120)?.start; // '21:00'
+ * worstWindow(plan.hours, 'today', { fromHour: 0, toHour: 24, minutes: 120 })?.start; // '21:00'
  */
 export function worstWindow(
   hours: readonly HourAir[],
   day: PlanDay,
-  fromHour: number,
-  toHour: number,
-  minutes: number,
+  span: WindowSpan,
 ): AirWindow | undefined {
-  return extremeWindow(hours, day, { fromHour, toHour, minutes }, false);
+  return extremeWindow(hours, day, span, false);
 }
