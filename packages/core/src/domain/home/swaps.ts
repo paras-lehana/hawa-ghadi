@@ -59,7 +59,7 @@ const COOKING_SWAPS: readonly HomeSwapSpec[] = [
     group: 'home:cooking',
     title: 'Cook on induction',
     detail: () =>
-      'No flame indoors, so the kitchen smoke goes. On today’s grid induction cooking releases roughly twice the CO2 of LPG (at the power plant, not on your street); rooftop solar changes that.',
+      'No flame indoors, so the kitchen smoke goes. On today’s grid induction cooking releases roughly twice the CO₂ of LPG (at the power plant, not on your street); rooftop solar changes that.',
     effort: 'medium',
     capexInr: null,
     applies: (home) => home.cooking === 'lpg' || home.cooking === 'png',
@@ -72,7 +72,7 @@ const COOKING_SWAPS: readonly HomeSwapSpec[] = [
     group: 'home:cooking',
     title: 'Cook on LPG or piped gas',
     detail: () =>
-      'Moving from wood, coal or kerosene to gas is the biggest single gain for your lungs and your street. Wood’s CO2 is biogenic and not counted, so the CO2 ledger can show gas as more.',
+      'Moving from wood, coal or kerosene to gas is the biggest single gain for your lungs and your street. Wood’s CO₂ is biogenic and not counted, so the CO₂ ledger can show gas as more.',
     effort: 'medium',
     capexInr: null,
     applies: (home) => home.cooking === 'kerosene' || home.cooking === 'biomass',

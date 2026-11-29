@@ -15,12 +15,13 @@ import {
   SLOT_ADVICE,
 } from '../domain/copy.js';
 import { MODE_EMISSION } from '../domain/emissions/modes.js';
+import { articleFor } from '../format.js';
 import { roundRange, savingRange, scaleRange } from '../range.js';
 import type { CommunityAdvisory, CommunityInput } from '../schemas/community.js';
 import { MAX_NOTICE_LINES, MAX_TRACE_REFS } from '../schemas/limits.js';
 import type { AirWindow, HouseholdPlan } from '../schemas/plan.js';
 import { tripEmission } from './emissions.js';
-import { lessOrMore } from './impact/words.js';
+import { lessOrMore, noChangeIn } from './impact/words.js';
 import { TRACE_IDS } from './trace.js';
 import { cleanestWindow, windowPhrase } from './windows.js';
 
@@ -34,6 +35,20 @@ const TRAVELLERS_PER_HOUSEHOLD = 1;
 
 function slotLine(profile: GroupActivityProfile, day: string, window: AirWindow): string {
   return `${profile.label}, ${day}: ${windowPhrase(window)}. ${SLOT_ADVICE[window.category]}`;
+}
+
+/** What the switch does to the street in a week; a ledger that stays the same reads "no change". */
+function streetLine(pm25G: number, co2Kg: number): string {
+  const ledgers = [
+    { mid: pm25G, unit: 'g', what: 'PM2.5' },
+    { mid: co2Kg, unit: 'kg', what: 'CO₂' },
+  ];
+  const changed = ledgers.filter(({ mid }) => mid !== 0);
+  const same = ledgers.filter(({ mid }) => mid === 0).map(({ what }) => what);
+  const noChange = noChangeIn(same.join(' or '));
+  if (changed.length === 0) return `the street sees ${noChange}`;
+  const amounts = changed.map(({ mid, unit, what }) => lessOrMore(mid, unit, what)).join(' and ');
+  return `the street gets about ${amounts} a week${same.length === 0 ? '' : `, with ${noChange}`}`;
 }
 
 /**
@@ -69,7 +84,7 @@ export function buildAdvisory(input: CommunityInput, plan: HouseholdPlan): Commu
           ? `GRAP (Delhi NCR): the forecast implies no stage (worst daily AQI estimate ${grap.basisAqi}).`
           : `GRAP (Delhi NCR): the forecast implies ${stage.name}. CAQM announces the actual stage; check caqm.nic.in.`,
       ];
-  const groupLine = `If ${switching} of ${input.households} households go ${MODE_EMISSION[input.switchTo].label} instead of ${MODE_EMISSION[input.usualMode].label} for a ${input.tripKm} km trip (${TRIPS_PER_DAY} trips a day, ${WORKDAYS_PER_WEEK} days a week), the street gets about ${lessOrMore(collective.emitLessPm25GPerWeek.mid, 'g', 'PM2.5')} and ${lessOrMore(collective.emitLessCo2KgPerWeek.mid, 'kg', 'CO2')} a week.`;
+  const groupLine = `If ${switching} of ${input.households} households go ${MODE_EMISSION[input.switchTo].label} instead of ${MODE_EMISSION[input.usualMode].label} for ${articleFor(input.tripKm)} ${input.tripKm} km trip (${TRIPS_PER_DAY} trips a day, ${WORKDAYS_PER_WEEK} days a week), ${streetLine(collective.emitLessPm25GPerWeek.mid, collective.emitLessCo2KgPerWeek.mid)}.`;
   const head = [`Smog notice: ${input.name}`, ...plan.days.map((day) => day.headline)];
   const tail = [...grapLine, groupLine, DISCLAIMER];
   // The notice fits one printed page: the activity lines take whatever room the fixed lines leave.

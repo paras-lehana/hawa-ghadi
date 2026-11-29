@@ -1,14 +1,15 @@
 /**
  * Tests for number, text and date helpers.
  *
- * Responsibility: rounding half away from zero, rupee grouping in the Indian style, word-boundary
- * clipping that never exceeds its bound, calendar arithmetic across month and year ends, and the
- * hour stamp and clock formats the series and the plan share. Boundary: pure.
+ * Responsibility: rounding half away from zero, rupee grouping in the Indian style, the article a
+ * number takes when read aloud, word-boundary clipping that never exceeds its bound, calendar
+ * arithmetic across month and year ends, and the hour stamp and clock formats the series and the
+ * plan share. Boundary: pure.
  */
 import { describe, expect, it } from 'vitest';
 import { addDaysIso, hourStamp, twoDigits } from '../dates.js';
 import { clockOf, HOURS_PER_DAY } from '../schemas/common.js';
-import { clipText, formatInr, roundTo } from '../format.js';
+import { articleFor, clipText, formatInr, roundTo } from '../format.js';
 import { hhmmSchema, localHourSchema, minutesOfDay } from '../schemas/index.js';
 
 describe('format', () => {
@@ -31,6 +32,38 @@ describe('format', () => {
     [1499.6, '₹1,500'],
     [-2500, '-₹2,500'],
   ])('writes %d rupees as %s', (amount, text) => expect(formatInr(amount)).toBe(text));
+
+  it.each([
+    [8, 'an'],
+    [11, 'an'],
+    [18, 'an'],
+    [80, 'an'],
+    [89, 'an'],
+    [800, 'an'],
+    [8000, 'an'],
+    [11000, 'an'],
+    [18500, 'an'],
+    [800000, 'an'],
+    [1100000, 'an'],
+    [80000000, 'an'],
+    [8000000000, 'an'],
+    [8.5, 'an'],
+    [0, 'a'],
+    [1, 'a'],
+    [12, 'a'],
+    [90, 'a'],
+    [100, 'a'],
+    [110, 'a'],
+    [180, 'a'],
+    [1800, 'a'],
+    [100000, 'a'],
+    [0.8, 'a'],
+    [-8, 'a'],
+    [Number.NaN, 'a'],
+    [Number.POSITIVE_INFINITY, 'a'],
+  ])('reads %d with "%s" before it (Indian places: 11,00,000 is "eleven lakh")', (value, article) =>
+    expect(articleFor(value)).toBe(article),
+  );
 
   it('clips on a word boundary, adds an ellipsis and never exceeds the bound', () => {
     expect(clipText('one two three', 9)).toBe('one two…');

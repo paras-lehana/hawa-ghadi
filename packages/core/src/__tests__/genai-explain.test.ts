@@ -27,7 +27,7 @@ describe('explainOffline wording', () => {
   const english = [
     'Today: poor air. AQI estimate 215 (mainly PM2.5), 24-hour mean PM2.5 94.5 µg/m³. Best two hours outside: 14:00 to 16:00. Keep windows and doors shut except while airing. Air each room for 15 minutes at 15:00, between 12:00 and 16:00 (NCDC advice on days above AQI 200). Skip, shorten or move indoors: School bus.',
     'Cleanest window on today: 14:00 to 16:00, PM2.5 about 56.5 µg/m³ (AQI estimate 95, satisfactory). Worst window on today: 21:00 to 23:00, PM2.5 about 133.2 µg/m³ (AQI estimate 310, very poor).',
-    'School bus: keep 07:15 by school bus; no cleaner start or mode fits within 20 extra minutes and no more emissions. Plan: by school bus at 07:15 now, by school bus at 07:15 suggested; dose saved about 0 µg (range 0 to 0); street PM2.5 0.208 g; mask: avoid the outing.',
+    'School bus: keep 07:15 by school bus; no cleaner start or mode fits within 20 extra minutes and no more emissions. Plan: by school bus at 07:15 now, by school bus at 07:15 suggested; no change in dose; street PM2.5 0.208 g; mask: avoid the outing.',
     'Air each room for 15 minutes at 15:00, between 12:00 and 16:00 (NCDC advice on days above AQI 200). Run the purifier on high for 17 hours today (night and the smoggiest hours). Bedroom PM2.5 overnight is about 107.2 µg/m³ without the purifier plan and 21.4 µg/m³ with it; the purifier is right-sized and the bedroom needs 190 m³/h. Air each room for 15 minutes at 15:00 on today.',
     'GRAP (Delhi NCR): the forecast implies Stage 1 from a worst daily AQI estimate of 233; CAQM announces the actual stage. Dust rules apply at construction sites, and open burning of waste is banned. Strict pollution-certificate checks; visibly polluting and over-age vehicles are stopped. Older diesel generator sets need dual-fuel kits or retrofitted controls; small portable sets run only for…',
   ];
@@ -57,6 +57,7 @@ describe('statedFigures', () => {
     ['Walk at 07:30 when PM2.5 is 1,250 µg/m³', ['7:30', '1250']],
     ['₹1,00,000 और ७ बजे', ['100000', '7']],
     ['An N95 at PM10 of 62.50 and CO2 up 12%', ['62.5', '12']],
+    ['7 kg more CO₂, no change in CO₂', ['7']],
     ['1½ hours, 6.0 km, 2026-11-19', ['1.5', '6', '2026', '11', '19']],
     ['no figures here', []],
     ['PM 10 and PM 2.5 are 80', ['80']],

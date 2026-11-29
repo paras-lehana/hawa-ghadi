@@ -83,7 +83,7 @@ export const HABIT_PROFILE: Readonly<Record<IndoorHabit, HabitProfile>> = {
     advice: CO_ADVICE,
     cutTitle: 'Replace the coal angithi with an electric heater',
     cutDetail:
-      'Removes the smoke and the carbon monoxide risk. An electric heater releases more CO2 at the power plant on today’s grid.',
+      'Removes the smoke and the carbon monoxide risk. An electric heater releases more CO₂ at the power plant on today’s grid.',
     effort: 'medium',
     co2LessKgPerDay: { low: -2, mid: -1.45, high: -1 },
     sourceIds: ['teri-arai', 'pervez-2019', 'who-indoor-co', 'cea-grid'],
@@ -94,7 +94,7 @@ export const HABIT_PROFILE: Readonly<Record<IndoorHabit, HabitProfile>> = {
     advice: CO_ADVICE,
     cutTitle: 'Replace the kerosene heater with an electric heater',
     cutDetail:
-      'Removes the smoke and the carbon monoxide risk. An electric heater releases more CO2 at the power plant on today’s grid.',
+      'Removes the smoke and the carbon monoxide risk. An electric heater releases more CO₂ at the power plant on today’s grid.',
     effort: 'medium',
     co2LessKgPerDay: { low: -3.2, mid: -2.7, high: -2.2 },
     sourceIds: ['teri-arai', 'who-indoor-co', 'cea-grid'],

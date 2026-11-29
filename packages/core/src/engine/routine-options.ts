@@ -10,6 +10,7 @@ import {
   MASK_AQI_STEPS,
   MASK_LEVELS,
   SENSITIVE_BANDS,
+  SENSITIVE_MASK_AQI,
   UNMASKABLE_BANDS,
   type MaskAdvice,
 } from '../domain/exposure/masks.js';
@@ -91,18 +92,24 @@ export function startTimes(routine: Routine): number[] {
 }
 
 /**
- * Mask advice for the people on an outing at the mean hourly AQI over it. A shut car with the AC
- * on recirculation is the protection (NCDC); otherwise a child no respirator fits stays in.
+ * Mask advice for the people on an outing at the mean hourly AQI over it. In CPCB Moderate a
+ * sensitive person gets an N95 recommended unless the outing has a child no respirator fits. A
+ * shut car with the AC on recirculation is the protection (NCDC); otherwise above the NCDC trigger
+ * a child no respirator fits stays in.
  * @example
  * maskFor(people, 250, 'on-foot'); // 'n95-recommended' for adults, 'n95-strongly' with a sensitive person
+ * maskFor([dadi], 150, 'on-foot'); // 'n95-recommended' (CPCB Moderate names older adults and asthma)
  */
 export function maskFor(people: readonly Person[], aqiMean: number, mode: TravelMode): MaskAdvice {
   const steps = MASK_AQI_STEPS.filter((limit) => aqiMean > limit).length;
   const sensitive = people.some(
     (p) => SENSITIVE_BANDS.includes(p.ageBand) || p.conditions.length > 0,
   );
-  const advice = MASK_LEVELS[sensitive ? 'sensitive' : 'general'][steps] ?? 'avoid-outing';
   const noRespirator = people.some((p) => UNMASKABLE_BANDS.includes(p.ageBand));
+  const moderate = steps === 0 && sensitive && !noRespirator && aqiMean > SENSITIVE_MASK_AQI;
+  const advice = moderate
+    ? 'n95-recommended'
+    : (MASK_LEVELS[sensitive ? 'sensitive' : 'general'][steps] ?? 'avoid-outing');
   if (advice !== 'n95-recommended' && advice !== 'n95-strongly') return advice;
   if (mode === 'car-closed-ac') return 'none-needed';
   return noRespirator ? 'avoid-outing' : advice;

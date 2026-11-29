@@ -1,10 +1,11 @@
 /**
  * Tests for the routine planner (routine.ts, routine-options.ts).
  *
- * Responsibility: pin the candidate modes and start times, mask advice, and the constraints and objective of the choice. Boundary: mask expectations come from the mask tables; air is a synthetic two-level day.
+ * Responsibility: pin the candidate modes and start times, mask advice (the NCDC table and the CPCB Moderate rule for sensitive people), and the constraints and objective of the choice. Boundary: mask expectations come from the mask tables and the CPCB index; air is a synthetic two-level day.
  */
 import { describe, expect, it } from 'vitest';
-import { MASK_AQI_STEPS, MASK_LEVELS } from '../domain/exposure/masks.js';
+import { MASK_AQI_STEPS, MASK_LEVELS, SENSITIVE_MASK_AQI } from '../domain/exposure/masks.js';
+import { categoryOf, subIndex } from '../engine/aqi.js';
 import { createTrace } from '../engine/trace.js';
 import { planRoutineDay, type RoutineDayInput } from '../engine/routine.js';
 import { feasibleModes, maskFor, startTimes } from '../engine/routine-options.js';
@@ -107,7 +108,7 @@ describe('startTimes', () => {
 
 describe('maskFor', () => {
   const steps = (aqi: number): number => MASK_AQI_STEPS.filter((limit) => aqi > limit).length;
-  it.each([150, 250, 350, 450])(
+  it.each([50, 100, 250, 350, 450])(
     'follows the general table for an adult and the sensitive one for an older adult or a condition at AQI %i',
     (aqi) => {
       expect(maskFor([adult], aqi, 'on-foot')).toBe(MASK_LEVELS.general[steps(aqi)]);
@@ -122,6 +123,41 @@ describe('maskFor', () => {
     expect(maskFor([person('1-5')], 150, 'on-foot')).toBe('none-needed');
     expect(maskFor([adult], 250, 'car-closed-ac')).toBe('none-needed');
     expect(maskFor([person('61-plus')], 250, 'car-closed-ac')).toBe('none-needed');
+  });
+  it.each([
+    ['an older adult', person('61-plus')],
+    ['a person with asthma', person('16-60', ['asthma'])],
+    ['a person with heart disease', person('16-60', ['heart'])],
+    ['a school-age child', person('6-10')],
+  ])(
+    'recommends an N95 for %s from CPCB Moderate (above 100) up to the NCDC trigger',
+    (_who, p) => {
+      expect(maskFor([p], SENSITIVE_MASK_AQI, 'on-foot')).toBe('none-needed');
+      expect(maskFor([p], SENSITIVE_MASK_AQI + 1, 'on-foot')).toBe('n95-recommended');
+      expect(maskFor([adult, p], MASK_AQI_STEPS[0], 'bus')).toBe('n95-recommended');
+      expect(maskFor([p], MASK_AQI_STEPS[0] + 1, 'on-foot')).toBe('n95-strongly');
+    },
+  );
+  it('keeps Moderate mask-free for healthy adults, a shut AC car and any outing with a child under 6', () => {
+    expect(maskFor([adult], 150, 'on-foot')).toBe('none-needed');
+    expect(maskFor([person('61-plus')], 150, 'car-closed-ac')).toBe('none-needed');
+    expect(maskFor([person('under-1')], 150, 'on-foot')).toBe('none-needed');
+    expect(maskFor([person('61-plus', ['asthma']), person('1-5')], 150, 'on-foot')).toBe(
+      'none-needed',
+    );
+  });
+  it('advises an N95 for an older adult with asthma walking at PM2.5 75 µg/m³ (CPCB Moderate)', () => {
+    const moderate = Array.from({ length: 48 }, () => 75);
+    const dadi = person('61-plus', ['asthma']);
+    expect(categoryOf(subIndex('pm25', 75))).toBe('moderate');
+    const decision = planRoutineDay(
+      input(routineOf({ timing: { kind: 'fixed' } }), {
+        people: [dadi],
+        pm: moderate,
+        aqi: moderate.map((value) => subIndex('pm25', value)),
+      }),
+    )?.decision;
+    expect(decision?.mask).toBe('n95-recommended');
   });
 });
 

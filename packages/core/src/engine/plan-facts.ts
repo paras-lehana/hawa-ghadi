@@ -24,7 +24,7 @@ import type {
 import { airingAction, purifierAction } from './day/summary.js';
 import type { PlanFacts } from './facts.js';
 import { orderSwaps } from './impact/rank.js';
-import { lessOrMore } from './impact/words.js';
+import { lessOrMore, noChangeIn, runningCost } from './impact/words.js';
 import { highHoursOn } from './indoor.js';
 import { windowPhrase } from './windows.js';
 
@@ -55,7 +55,8 @@ function decisionLine(decision: Decision, name: string): string {
   const { current, suggested } = decision;
   const saved = savingRange(current.doseUg, suggested.doseUg);
   const how = `${MODE_EMISSION[current.mode].label} at ${current.start} now, ${MODE_EMISSION[suggested.mode].label} at ${suggested.start} suggested`;
-  return `${decision.reason} ${name}: ${how}; dose saved about ${spread(saved, 'µg')}; street PM2.5 ${suggested.emitPm25G.mid} g; mask: ${MASK_TEXT[decision.mask]}.`;
+  const dose = saved.mid === 0 ? noChangeIn('dose') : `dose saved about ${spread(saved, 'µg')}`;
+  return `${decision.reason} ${name}: ${how}; ${dose}; street PM2.5 ${suggested.emitPm25G.mid} g; mask: ${MASK_TEXT[decision.mask]}.`;
 }
 
 function doseLines(plan: HouseholdPlan, day: PlanDay): string[] {
@@ -104,16 +105,14 @@ function grapLines(grap: Grap): string[] {
 }
 
 function swapLine(swap: Swap, rank: number): string {
-  const cost =
-    swap.costInrPerWeek === null
-      ? 'cost not priced'
-      : `running cost ₹${swap.costInrPerWeek} a week (negative saves)`;
-  return `Swap ${rank}: ${swap.title}. Per week: ${lessOrMore(swap.breatheLessUgPerWeek.mid, 'µg', 'inhaled PM2.5')}, ${lessOrMore(swap.emitLessPm25GPerWeek.mid, 'g', 'street PM2.5')}, ${lessOrMore(swap.emitLessCo2KgPerWeek.mid, 'kg', 'CO2')}; ${cost}; effort ${swap.effort}.`;
+  return `Swap ${rank}: ${swap.title}. Per week: ${lessOrMore(swap.breatheLessUgPerWeek.mid, 'µg', 'inhaled PM2.5')}, ${lessOrMore(swap.emitLessPm25GPerWeek.mid, 'g', 'street PM2.5')}, ${lessOrMore(swap.emitLessCo2KgPerWeek.mid, 'kg', 'CO₂')}; ${runningCost(swap.costInrPerWeek)}; effort ${swap.effort}.`;
 }
 
 function ledgerLine(ledger: HouseholdPlan['ledger']): string {
   const breathe = ledger.breatheLessUgPerWeek;
-  return `Whole plan per week: ${lessOrMore(breathe.mid, 'µg', 'inhaled PM2.5')} (range ${breathe.low} to ${breathe.high}), ${lessOrMore(ledger.emitLessPm25GPerWeek.mid, 'g', 'street PM2.5')}, ${lessOrMore(ledger.emitLessCo2KgPerWeek.mid, 'kg', 'CO2')}.`;
+  // A zero middle estimate reads "no change", without a range around it (as the decision line).
+  const range = breathe.mid === 0 ? '' : ` (range ${breathe.low} to ${breathe.high})`;
+  return `Whole plan per week: ${lessOrMore(breathe.mid, 'µg', 'inhaled PM2.5')}${range}, ${lessOrMore(ledger.emitLessPm25GPerWeek.mid, 'g', 'street PM2.5')}, ${lessOrMore(ledger.emitLessCo2KgPerWeek.mid, 'kg', 'CO₂')}.`;
 }
 
 function missingDay(day: PlanDay): PlanFacts {

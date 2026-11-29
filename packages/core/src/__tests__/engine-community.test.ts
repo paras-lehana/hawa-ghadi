@@ -60,17 +60,38 @@ describe('buildAdvisory', () => {
       0,
     );
   });
-  it('says "more" when the switch emits more, and zero when nothing changes', () => {
+  it('says "more" when the switch emits more, and "no change" when nothing changes', () => {
     const worse = buildAdvisory(
       { ...input, usualMode: 'metro', switchTo: 'car-windows-open' },
       plan,
     );
     expect(worse.collective.emitLessCo2KgPerWeek.mid).toBeLessThan(0);
     expect(worse.notice.join(' ')).toContain('g more PM2.5');
-    expect(
-      buildAdvisory({ ...input, switchTo: 'car-windows-open' }, plan).collective
-        .emitLessPm25GPerWeek,
-    ).toEqual({ low: 0, mid: 0, high: 0 });
+    expect(worse.notice.join(' ')).toContain('kg more CO₂ a week.');
+    const same = buildAdvisory({ ...input, switchTo: 'car-windows-open' }, plan);
+    expect(same.collective.emitLessPm25GPerWeek).toEqual({ low: 0, mid: 0, high: 0 });
+    expect(same.notice.at(-2)).toMatch(/, the street sees no change in PM2\.5 or CO₂\.$/);
+  });
+  it('words one unchanged ledger as "with no change" after the one that moves', () => {
+    // The metro adds no street PM2.5 and walking none either, so only CO₂ changes.
+    const walk = buildAdvisory(
+      { ...input, usualMode: 'metro', switchTo: 'on-foot', tripKm: 2 },
+      plan,
+    );
+    expect(walk.collective.emitLessPm25GPerWeek.mid).toBe(0);
+    expect(walk.notice.at(-2)).toMatch(
+      /, the street gets about [\d.]+ kg less CO₂ a week, with no change in PM2\.5\.$/,
+    );
+    expect(walk.notice.join(' ')).not.toMatch(/\b0 k?g (?:less|more)|CO2/);
+  });
+  it.each([
+    [8, 'for an 8 km trip'],
+    [11, 'for an 11 km trip'],
+    [18, 'for an 18 km trip'],
+    [12, 'for a 12 km trip'],
+    [1, 'for a 1 km trip'],
+  ])('puts the right article before a %i km trip', (tripKm, words) => {
+    expect(buildAdvisory({ ...input, tripKm }, plan).notice.join(' ')).toContain(words);
   });
   it('keeps the notice to one printed page, headlines first, the group line and disclaimer last', () => {
     const full = buildAdvisory({ ...input, activities: [...GROUP_ACTIVITIES] }, plan);

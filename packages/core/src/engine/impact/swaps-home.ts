@@ -20,6 +20,7 @@ import { dayExposure, type PersonOuting } from '../doses.js';
 import { indoorByPick } from '../room-air.js';
 import type { TraceLog } from '../trace.js';
 import { betterLedgers } from './rank.js';
+import { ledgerRule } from './words.js';
 
 /** A home change works every day of the week, whatever the planned days are. */
 const HOME_DAYS_PER_WEEK = 7;
@@ -86,7 +87,7 @@ export function homeSwaps(input: HomeSwapInput): Swap[] {
         effect.inr === null ? null : roundTo(0 - effect.inr * HOME_DAYS_PER_WEEK, 0);
       const id = trace.add({
         id: `swap-${spec.id}`,
-        rule: `${spec.title}: about ${breatheLess.mid} µg less inhaled, ${emitPm25.mid} g less street PM2.5 and ${emitCo2.mid} kg less CO2 per week (negative means more).`,
+        rule: `${spec.title}: ${ledgerRule(breatheLess.mid, emitPm25.mid, emitCo2.mid)}.`,
         inputs: [
           {
             label: 'Home before',

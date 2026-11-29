@@ -45,7 +45,7 @@ export const SOURCES_EMISSIONS: readonly Source[] = [
     'A',
     'CEA',
     2026,
-    'CO2 Baseline Database for the Indian Power Sector, v22.0 (0.675 kg/kWh)',
+    'CO₂ Baseline Database for the Indian Power Sector, v22.0 (0.675 kg/kWh)',
     'https://cea.nic.in/api/cdm-report-version/view-pdf/en/82',
   ),
   row(
@@ -85,7 +85,7 @@ export const SOURCES_EMISSIONS: readonly Source[] = [
     'A',
     'IPCC',
     2006,
-    'Guidelines for national greenhouse gas inventories: default CO2 factors',
+    'Guidelines for national greenhouse gas inventories: default CO₂ factors',
     'https://www.ipcc-nggip.iges.or.jp/public/2006gl/vol2.html',
   ),
   row(

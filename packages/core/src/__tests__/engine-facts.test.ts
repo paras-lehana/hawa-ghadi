@@ -5,6 +5,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { SAMPLES } from '../domain/samples.js';
+import { orderSwaps } from '../engine/impact/rank.js';
 import { planFacts } from '../engine/plan-facts.js';
 import { savingRange } from '../range.js';
 import { dwarka, flatAir, planOf } from './helpers.js';
@@ -41,12 +42,21 @@ describe('planFacts', () => {
       expect(line).toContain(`${decision.current.start} now`);
       expect(line).toContain(`${decision.suggested.start} suggested`);
       expect(line).toContain(
-        `dose saved about ${saved.mid} µg (range ${saved.low} to ${saved.high})`,
+        saved.mid === 0
+          ? ' suggested; no change in dose;'
+          : `dose saved about ${saved.mid} µg (range ${saved.low} to ${saved.high})`,
       );
     }
-    expect(today.lines.filter((line) => line.includes(' suggested; dose saved'))).toHaveLength(
-      decisions.length,
+    expect(
+      today.lines.filter((line) => / suggested; (?:dose saved|no change in dose)/.test(line)),
+    ).toHaveLength(decisions.length);
+  });
+  it('says "no change in dose" for an outing kept as it is, never a zero saving', () => {
+    const kept = plan.decisions.find((decision) => decision.day === 'today' && decision.unchanged);
+    expect(today.lines.find((line) => line.startsWith(kept?.reason ?? '-'))).toContain(
+      'no change in dose',
     );
+    expect(text).not.toMatch(/dose saved about 0 µg|range 0 to 0/);
   });
   it('gives each person their dose line, the indoor plan, GRAP, safety notes, the top three swaps and the ledger', () => {
     expect(today.lines.filter((line) => line.startsWith('Person '))).toHaveLength(
@@ -62,12 +72,22 @@ describe('planFacts', () => {
       `range ${plan.ledger.breatheLessUgPerWeek.low} to ${plan.ledger.breatheLessUgPerWeek.high}`,
     );
   });
-  it('words a trade-off as "more" and never as a saving', () => {
+  it('words a trade-off as "more" and never as a saving, with CO₂ written one way', () => {
     const swap = plan.swaps.find((entry) => entry.emitLessCo2KgPerWeek.mid < 0);
     expect(swap).toBeDefined();
     expect(text).toContain(
-      plan.ledger.emitLessCo2KgPerWeek.mid < 0 ? 'kg more CO2' : 'kg less CO2',
+      plan.ledger.emitLessCo2KgPerWeek.mid < 0 ? 'kg more CO₂' : 'kg less CO₂',
     );
+    expect(text).not.toContain('CO2');
+  });
+  it('says "no change" and "no extra running cost" for a free swap, never a zero amount', () => {
+    // The facts carry the top three swaps; the sample's incense cut costs nothing and leaves CO₂ alone.
+    const free = orderSwaps(plan.swaps)
+      .slice(0, 3)
+      .find((swap) => swap.costInrPerWeek === 0 && swap.emitLessCo2KgPerWeek.mid === 0);
+    const line = today.lines.find((entry) => entry.includes(`: ${free?.title ?? '-'}. Per week:`));
+    expect(line).toContain('no change in CO₂; no extra running cost;');
+    expect(text).not.toMatch(/\b0 (?:µg|g|kg) (?:less|more)\b|₹0\b/);
   });
   it('speaks of tomorrow in tomorrow’s numbers and runs the purifier on high for today only', () => {
     const owned = planOf(SAMPLES[2]?.household ?? dwarka());

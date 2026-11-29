@@ -162,7 +162,7 @@ export const MODE_EMISSION: Readonly<Record<TravelMode, ModeEmission>> = {
     accessMin: 15,
     fare: { base: 11, baseKm: 2, perKm: 1.77, max: 64, perPerson: true },
     label: 'by metro',
-    note: 'No street PM2.5 and the fastest; on today’s grid its CO2 per passenger-km is above a full bus’s.',
+    note: 'No street PM2.5 and the fastest; on today’s grid its CO₂ per passenger-km is above a full bus’s.',
   },
   'school-bus': {
     exhaustG: { low: 0.3, mid: 0.48, high: 2.67 },

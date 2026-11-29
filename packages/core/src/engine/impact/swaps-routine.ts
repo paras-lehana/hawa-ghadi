@@ -22,6 +22,7 @@ import type { Candidate } from '../routine-candidates.js';
 import type { RoutineDayResult } from '../routine.js';
 import type { TraceInput, TraceLog } from '../trace.js';
 import { betterLedgers, compareSwaps } from './rank.js';
+import { ledgerRule } from './words.js';
 
 /** Up to this many mode swaps are offered per outing, best first (the rest are the same idea with less to gain). */
 const SWAPS_PER_ROUTINE = 2;
@@ -73,7 +74,7 @@ function tradeOffs(mode: TravelMode, breathe: Range, pm25: Range, co2: Range): s
   const worse = [
     breathe.mid < 0 ? `${-breathe.mid} µg more inhaled` : '',
     pm25.mid < 0 ? `${-pm25.mid} g more street PM2.5` : '',
-    co2.mid < 0 ? `${-co2.mid} kg more CO2` : '',
+    co2.mid < 0 ? `${-co2.mid} kg more CO₂` : '',
   ].filter((part) => part !== '');
   const note = MODE_EMISSION[mode].note;
   return [worse.length === 0 ? '' : `Trade-off per week: ${worse.join(', ')}.`, note]
@@ -122,7 +123,7 @@ function swapsFor({ routine, results }: RoutineSwapInput, trace: TraceLog): Swap
     const detail = `Go ${label} instead of ${MODE_EMISSION[routine.mode].label}, starting ${clockOf(option.startMin)}: ${timing} per trip${fare}. ${tradeOffs(mode, breathe, pm25, co2)}`;
     const entry: TraceInput = {
       id: `swap-${routine.id}-${mode}`,
-      rule: `${routine.label}: go ${label}: about ${breathe.mid} µg less inhaled, ${pm25.mid} g less street PM2.5 and ${co2.mid} kg less CO2 per week (negative means more).`,
+      rule: `${routine.label}: go ${label}: ${ledgerRule(breathe.mid, pm25.mid, co2.mid)}.`,
       inputs: [
         { label: 'Outing', value: routine.label },
         { label: 'Now and swap', value: `${MODE_EMISSION[routine.mode].label} and ${label}` },
