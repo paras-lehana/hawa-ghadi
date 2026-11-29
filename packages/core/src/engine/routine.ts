@@ -11,7 +11,7 @@
  * alternatives (the best start of each other mode, constraints ignored) so "Why this?" can show
  * what was weighed, and the same table feeds the swap catalogue.
  */
-import { MODE_EMISSION } from '../domain/emissions/modes.js';
+import { MODE_EMISSION, TRIP_SOURCE_IDS } from '../domain/emissions/modes.js';
 import { PERCENT } from '../domain/units.js';
 import { ROUTINE_KIND_DEFAULTS } from '../domain/exposure/routine-kinds.js';
 import { roundTo } from '../format.js';
@@ -218,7 +218,7 @@ export function planRoutineDay(input: RoutineDayInput): RoutineDayResult | undef
       { label: 'People', value: String(people.length) },
     ],
     formula: `dose = Σ hours C × ratio × breathing rate; lowest dose with no more emissions and at most ${MAX_EXTRA_MIN} extra minutes, gains under ${MIN_GAIN * PERCENT}% ignored`,
-    sourceIds: ['epa-efh', 'goel-2015', 'teri-arai', 'goel-guttikunda', 'uba-emep', 'openmeteo-aq'],
+    sourceIds: [...TRIP_SOURCE_IDS, 'openmeteo-aq'],
     grade: 'B',
   });
   const personDose = (candidate: Candidate, personId: string): Range =>

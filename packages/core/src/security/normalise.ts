@@ -17,19 +17,26 @@ const JOINERS = /\u{200C}|\u{200D}|\u{AD}/gu;
 const LATIN_ACCENTS = /(\p{Script=Latin})\p{M}+/gu;
 const CHANDRABINDU = /\u{901}/gu;
 const ANUSVARA = '\u{902}';
-const DECIMAL_DIGIT = /\p{Nd}/gu;
 const DANDAS = /[\u{964}\u{965}]/gu;
 const WHITESPACE_RUN = /\s+/g;
 
 /**
- * The zero of every decimal-digit block a brief is likely to use: ASCII, Arabic-Indic,
- * Extended Arabic-Indic, the nine Indic scripts of the supported languages, and full width.
+ * A decimal digit outside ASCII: Devanagari ९, Bengali ৯, Tamil ௯, Thai ๙, full-width ９,
+ * mathematical bold 𝟗 and the rest of `\p{Nd}`. Number patterns use `\d`, which without the
+ * `u` flag is only [0-9], so a phone typed as "९८७६५४३२१०" or "𝟗𝟖𝟕𝟔𝟓𝟒𝟑𝟐𝟏𝟎" would otherwise
+ * slip past the PII redactor and the number guards.
  */
-const DIGIT_ZEROS: readonly number[] = [
-  0x0030, 0x0660, 0x06f0, 0x0966, 0x09e6, 0x0a66, 0x0ae6, 0x0b66, 0x0be6, 0x0c66, 0x0ce6, 0x0d66,
-  0xff10,
-];
-const DIGITS_PER_BLOCK = 10;
+const NON_ASCII_DIGIT = /(?![0-9])\p{Nd}/gu;
+const ONE_DIGIT = /^\p{Nd}$/u;
+
+/**
+ * Unicode encodes every decimal digit in contiguous runs of ten, 0 to 9 in order (a Unicode
+ * stability policy), so a digit's value is its distance from the start of its run, modulo
+ * ten. Runs can sit back to back: the longest is the five mathematical digit sets,
+ * U+1D7CE–U+1D7FF, fifty code points long, which bounds the walk back.
+ */
+const DIGITS_PER_RUN = 10;
+const LONGEST_DIGIT_RUN = 50;
 
 /** ½ ¼ ¾ as decimals; a leading digit keeps its place ("1½" → "1.5"), a lone one gains a 0. */
 const VULGAR_FRACTIONS: readonly (readonly [RegExp, string])[] = [
@@ -38,12 +45,35 @@ const VULGAR_FRACTIONS: readonly (readonly [RegExp, string])[] = [
   [/(\d?)¾/g, '.75'],
 ];
 
-function asciiDigit(char: string): string {
-  const codePoint = char.codePointAt(0) ?? 0;
-  const zero = DIGIT_ZEROS.find(
-    (blockZero) => codePoint >= blockZero && codePoint < blockZero + DIGITS_PER_BLOCK,
-  );
-  return zero === undefined ? char : String(codePoint - zero);
+/**
+ * The ASCII spelling of one decimal digit from any script.
+ * @example
+ * asciiDigit('९'); // '9'
+ * asciiDigit('𝟗'); // '9'
+ */
+function asciiDigit(digit: string): string {
+  const codePoint = digit.codePointAt(0) ?? 0;
+  let offset = 0;
+  while (
+    offset < LONGEST_DIGIT_RUN &&
+    ONE_DIGIT.test(String.fromCodePoint(codePoint - offset - 1))
+  ) {
+    offset += 1;
+  }
+  return String(offset % DIGITS_PER_RUN);
+}
+
+/**
+ * Spells every decimal digit in ASCII so one set of patterns covers every script a family
+ * types in, and every look-alike digit set a person might use to slip a number past them.
+ * The lambda passes the digit alone, never `replace`'s offset and input arguments.
+ * @example
+ * asciiDigits('२५ km'); // '25 km'
+ */
+export function asciiDigits(text: string): string {
+  // One linear scan; the run walk (at most fifty steps) happens once per
+  // non-ASCII digit, so an all-ASCII brief pays for that scan only.
+  return text.replace(NON_ASCII_DIGIT, (digit) => asciiDigit(digit));
 }
 
 function decimalFractions(text: string): string {
@@ -75,15 +105,14 @@ export function toDisplayText(text: string): string {
  * foldForMatch('1½ Lakh'); // '1.5 lakh'
  */
 export function foldForMatch(text: string): string {
-  const digits = text
+  const letters = text
     .normalize('NFD')
     .replace(DEVANAGARI_NUKTA, '')
     .replace(JOINERS, '')
     .replace(LATIN_ACCENTS, '$1')
     .normalize('NFC')
-    .replace(CHANDRABINDU, ANUSVARA)
-    .replace(DECIMAL_DIGIT, asciiDigit);
-  return decimalFractions(digits)
+    .replace(CHANDRABINDU, ANUSVARA);
+  return decimalFractions(asciiDigits(letters))
     .replace(DANDAS, ' ')
     .toLowerCase()
     .replace(WHITESPACE_RUN, ' ')

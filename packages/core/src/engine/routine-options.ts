@@ -42,8 +42,20 @@ function modeAllowed(
 }
 
 /**
- * Modes the planner may use for an outing: only the current one when the family cannot change it,
- * it is not a trip, or it has no distance; otherwise every feasible mode.
+ * Whether an outing may go another way: the family said its mode can change, it is a trip (not a
+ * walk or a stay) and it covers a distance. The planner and the Ask guard share this one rule.
+ * @example
+ * canChangeMode({ ...routine, kind: 'commute', modeCanChange: true, distanceKm: 6 }); // true
+ */
+export function canChangeMode(routine: Routine): boolean {
+  return (
+    routine.modeCanChange && routine.distanceKm > 0 && ROUTINE_KIND_DEFAULTS[routine.kind].trip
+  );
+}
+
+/**
+ * Modes the planner may use for an outing: only the current one when its mode cannot change
+ * (`canChangeMode`); otherwise every feasible mode.
  * @example
  * feasibleModes(routine, people, true); // ['on-foot', 'two-wheeler', 'bus', 'metro', …]
  */
@@ -52,9 +64,7 @@ export function feasibleModes(
   people: readonly Person[],
   metro: boolean,
 ): TravelMode[] {
-  const fixed =
-    !routine.modeCanChange || routine.distanceKm <= 0 || !ROUTINE_KIND_DEFAULTS[routine.kind].trip;
-  if (fixed) return [routine.mode];
+  if (!canChangeMode(routine)) return [routine.mode];
   const allowed = CANDIDATE_MODES.filter((mode) =>
     modeAllowed(mode, routine.distanceKm, people, metro),
   );

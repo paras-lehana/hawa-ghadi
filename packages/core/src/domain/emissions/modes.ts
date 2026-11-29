@@ -184,12 +184,11 @@ export const ROAD_DUST_G_PER_VKM: Range = { low: 0.02, mid: 0.06, high: 0.14 };
 /** Mean mass of Delhi traffic (t, by vehicle-km): the dust factor above is for this mass. */
 export const FLEET_MEAN_MASS_T = 1.2;
 
-/** Sources behind a trip's emission numbers, for the trace. */
-export const EMISSION_SOURCE_IDS: readonly string[] = [
+/** Sources behind a trip's dose and emission numbers (breathing rates, in-transit exposure, emission factors), cited by every trip trace. */
+export const TRIP_SOURCE_IDS: readonly string[] = [
+  'epa-efh',
+  'goel-2015',
   'teri-arai',
   'goel-guttikunda',
   'uba-emep',
-  'iitk-2016',
-  'india-ghgp',
-  'un-habitat-delhi',
 ];

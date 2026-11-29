@@ -1,10 +1,9 @@
 /**
  * Optional-field copying under `exactOptionalPropertyTypes`.
  *
- * Responsibility: copy fields from one record to another, leaving out the ones that are
+ * Responsibility: copy a record built field by field, leaving out the fields that are
  * undefined, so an optional field is either present with a value or absent (the compiler
- * forbids `key: undefined`): a named set of fields (`pickDefined`) or every field of a
- * record built field by field (`withoutUndefined`). One typed call replaces a wall of
+ * forbids `key: undefined`). One typed call replaces a wall of
  * `...(x === undefined ? {} : { x })` spreads. Boundary: shallow and pure; no casts.
  */
 
@@ -37,21 +36,4 @@ export function withoutUndefined<T extends object>(record: T): DefinedPick<T, ke
     if (isDefined(value)) kept[key] = value;
   }
   return kept;
-}
-
-/**
- * Copies the named fields of `source` that are defined; undefined ones are left out.
- * @example
- * pickDefined({ city: 'Pune', guests: undefined }, ['city', 'guests']); // { city: 'Pune' }
- */
-export function pickDefined<T extends object, K extends keyof T>(
-  source: T,
-  keys: readonly K[],
-): DefinedPick<T, K> {
-  const picked: DefinedPick<T, K> = {};
-  for (const key of keys) {
-    const value = source[key];
-    if (isDefined(value)) picked[key] = value;
-  }
-  return picked;
 }

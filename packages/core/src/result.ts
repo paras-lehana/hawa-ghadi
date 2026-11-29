@@ -39,21 +39,3 @@ export function ok<T>(value: T): Ok<T> {
 export function err<E>(error: E): Err<E> {
   return { ok: false, error };
 }
-
-/**
- * Transforms the value of a successful result, passing failures through untouched.
- * @example
- * mapResult(ok(2), (n) => n * 2); // { ok: true, value: 4 }
- */
-export function mapResult<T, U, E>(result: Result<T, E>, transform: (value: T) => U): Result<U, E> {
-  return result.ok ? ok(transform(result.value)) : result;
-}
-
-/**
- * Returns the value of a successful result or the supplied fallback.
- * @example
- * unwrapOr(err(appError('NOT_FOUND', 'x')), 0); // 0
- */
-export function unwrapOr<T, E>(result: Result<T, E>, fallback: T): T {
-  return result.ok ? result.value : fallback;
-}

@@ -28,8 +28,9 @@ describe('foldForMatch', () => {
     expect(foldForMatch('１５')).toBe('15');
   });
 
-  it('leaves digits of scripts outside the supported set as they are', () => {
-    expect(foldForMatch('၁၂')).toBe('၁၂');
+  it('spells every decimal digit set in ASCII, as the PII redactor does', () => {
+    expect(foldForMatch('၁၂')).toBe('12');
+    expect(foldForMatch('𝟗𝟖')).toBe('98');
   });
 
   it('maps vulgar fractions to decimals and avoids the NFKC trap', () => {

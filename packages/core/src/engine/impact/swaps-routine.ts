@@ -9,7 +9,7 @@
  * pure; the swaps of one outing share a group id, so "what if" ticks at most one and the weekly
  * ledger counts the outing once.
  */
-import { MODE_EMISSION } from '../../domain/emissions/modes.js';
+import { MODE_EMISSION, TRIP_SOURCE_IDS } from '../../domain/emissions/modes.js';
 import { ROUTINE_KIND_DEFAULTS } from '../../domain/exposure/routine-kinds.js';
 import { clockOf } from '../../schemas/common.js';
 import { clipText, formatInr, roundTo } from '../../format.js';
@@ -130,7 +130,7 @@ function swapsFor({ routine, results }: RoutineSwapInput, trace: TraceLog): Swap
       ],
       formula:
         'weekly saving = mean over planned days of (outing now − outing with the swap) × outings a week',
-      sourceIds: ['epa-efh', 'goel-2015', 'teri-arai', 'goel-guttikunda', 'uba-emep'],
+      sourceIds: TRIP_SOURCE_IDS,
       grade: 'B',
     };
     const swap: Swap = {

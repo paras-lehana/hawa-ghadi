@@ -2,13 +2,15 @@
  * Ask guard: a model's reply is used only if it is grounded in the plan and changes nothing by itself.
  *
  * Responsibility: accept a reply when every number in it occurs in the plan facts, and when a
- * proposal names a routine of this household (by id, or by its label, which is mapped to the id),
- * changes only that routine's start or travel mode to a valid, different value, and the reply kind
- * agrees with it. The proposed start is the one number code has validated itself, so it may be
- * written even when the facts do not print it. Boundary: pure; a rejected reply (undefined) sends
- * the server to the offline twin, and an accepted proposal still waits for the user's Apply.
+ * proposal names a routine of this household (by id, or by its label, which is mapped to the id)
+ * and changes only that routine's start or travel mode to a valid, different value (a mode only
+ * where the planner could change it too). The reply's kind is read from its content. The proposed
+ * start is the one number code has validated itself, so it may be written even when the facts do
+ * not print it. Boundary: pure; a rejected reply (undefined) sends the server to the offline twin,
+ * and an accepted proposal still waits for the user's Apply.
  */
 import type { PlanFacts } from '../engine/facts.js';
+import { canChangeMode } from '../engine/routine-options.js';
 import type { AskResponse } from '../schemas/api.js';
 import { MINUTES_PER_DAY, hhmmSchema, minutesOfDay } from '../schemas/common.js';
 import type { Household, Routine } from '../schemas/household.js';
@@ -32,8 +34,7 @@ function validChange(proposal: Proposal, routine: Routine): boolean {
     proposal.start === undefined ||
     (validStart(proposal.start, routine) && proposal.start !== routine.start);
   const modeOk =
-    proposal.mode === undefined ||
-    (routine.modeCanChange && routine.distanceKm > 0 && proposal.mode !== routine.mode);
+    proposal.mode === undefined || (canChangeMode(routine) && proposal.mode !== routine.mode);
   return (proposal.start !== undefined || proposal.mode !== undefined) && startOk && modeOk;
 }
 

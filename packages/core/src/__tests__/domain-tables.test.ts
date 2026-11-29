@@ -85,7 +85,7 @@ describe('sources', () => {
       ...Object.values(domain.HABIT_PROFILE).flatMap((row) => row.sourceIds),
       ...Object.values(domain.COOKING_FUEL_PROFILE).flatMap((row) => row.sourceIds),
       ...HOME_SWAPS.flatMap((swap) => swap.sourceIds),
-      ...domain.EMISSION_SOURCE_IDS,
+      ...domain.TRIP_SOURCE_IDS,
     ];
     expect(cited.length).toBeGreaterThan(20);
     expect(cited.filter((id) => !domain.SOURCE_IDS.has(id))).toEqual([]);
