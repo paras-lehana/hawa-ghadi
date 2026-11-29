@@ -108,11 +108,7 @@ export function failoverOrder(models: readonly string[], preferred: string | und
  * @example
  * genAiError('daily_quota', 'UPSTREAM_FAILURE', 'every model spent').reason; // 'daily_quota'
  */
-function genAiError(
-  reason: OfflineReason,
-  code: AppError['code'],
-  hint: string,
-): GenAiError {
+function genAiError(reason: OfflineReason, code: AppError['code'], hint: string): GenAiError {
   return { ...appError(code, undefined, hint), reason };
 }
 
