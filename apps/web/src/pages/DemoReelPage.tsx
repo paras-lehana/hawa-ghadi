@@ -1,5 +1,5 @@
 /**
- * /demo-reel: the 30-second vertical reel with its cover, the MP4 to download and the caption it
+ * /reel: the 30-second vertical reel with its cover, the MP4 to download and the caption it
  * is posted with, ready to copy. On a wide screen the caption sits beside the reel.
  */
 import type { ReactElement } from 'react';

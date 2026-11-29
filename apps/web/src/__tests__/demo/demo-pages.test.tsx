@@ -1,7 +1,7 @@
 /**
  * The demo pages through App, so the routes and lazy pages are the real ones: /demo plays the
  * launch video with its poster and captions track, says what it shows, offers the MP4 and links to
- * the reel; /demo-reel plays the reel with its cover, offers its MP4 and shows and copies the
+ * the reel; /reel plays the reel with its cover, offers its MP4 and shows and copies the
  * caption, announcing the copy or saying how to copy by hand. A video that does not load is said in
  * words; a missing captions file hides nothing.
  */
@@ -60,7 +60,11 @@ describe('the demo page', () => {
     const download = screen.getByRole('link', { name: 'Download the video (MP4)' });
     expect(download).toHaveAttribute('href', DEMO_VIDEO.video);
     expect(download).toHaveAttribute('download');
-    await userEvent.click(screen.getByRole('link', { name: 'Watch the 30-second reel' }));
+    // The reel lives on Instagram: the link is the short address the server redirects there.
+    expect(
+      screen.getByRole('link', { name: 'Watch the 30-second reel on Instagram' }),
+    ).toHaveAttribute('href', '/demo-reel');
+    await userEvent.click(screen.getByRole('link', { name: 'Download the reel' }));
     const heading = await screen.findByRole('heading', { level: 1, name: REEL_TITLE });
     await waitFor(() => expect(heading).toHaveFocus());
   });
@@ -104,7 +108,7 @@ describe('the demo page', () => {
 
 describe('the reel page', () => {
   it('plays the reel with its cover, offers its MP4 and links back to the demo', async () => {
-    await openPage('/demo-reel', REEL_TITLE);
+    await openPage('/reel', REEL_TITLE);
     const video = screen.getByLabelText(REEL_TITLE);
     expect(video).toHaveAttribute('src', REEL_VIDEO.video);
     expect(video).toHaveAttribute('poster', REEL_VIDEO.poster);
@@ -120,7 +124,7 @@ describe('the reel page', () => {
   });
 
   it('shows the caption exactly, paragraph by paragraph, with the Hindi name marked', async () => {
-    await openPage('/demo-reel', REEL_TITLE);
+    await openPage('/reel', REEL_TITLE);
     const caption = within(screen.getByRole('region', { name: 'Caption' }));
     for (const paragraph of REEL_CAPTION.split('\n\n')) {
       const shown = caption.getByText((_, element) => element?.textContent === paragraph, {
@@ -134,7 +138,7 @@ describe('the reel page', () => {
   it('copies the caption exactly and announces it', async () => {
     const writeText = vi.fn<(text: string) => Promise<void>>().mockResolvedValue(undefined);
     setClipboard({ writeText });
-    await openPage('/demo-reel', REEL_TITLE);
+    await openPage('/reel', REEL_TITLE);
     await userEvent.click(screen.getByRole('button', { name: 'Copy caption' }));
     await waitFor(() => expect(writeText).toHaveBeenCalledWith(REEL_CAPTION));
     expect(await screen.findByText(CAPTION_COPIED)).toHaveAttribute('role', 'status');
@@ -145,7 +149,7 @@ describe('the reel page', () => {
     ['the browser refuses it', { writeText: () => Promise.reject(new Error('NotAllowedError')) }],
   ])('says how to copy by hand when %s', async (_label, clipboard) => {
     setClipboard(clipboard);
-    await openPage('/demo-reel', REEL_TITLE);
+    await openPage('/reel', REEL_TITLE);
     await userEvent.click(screen.getByRole('button', { name: 'Copy caption' }));
     expect(await screen.findByText(CAPTION_COPY_BY_HAND)).toHaveAttribute('role', 'status');
   });

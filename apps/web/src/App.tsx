@@ -1,6 +1,6 @@
 /**
  * The route table inside the shared layout: "/" the family's details, "/plan" the air plan,
- * "/about" method and sources, "/demo" the launch video, "/demo-reel" the reel and its caption,
+ * "/about" method and sources, "/demo" the launch video, "/reel" the reel to download and its caption,
  * anything else the 404 page. The caller supplies the router (BrowserRouter in the browser,
  * MemoryRouter in tests).
  */
@@ -42,7 +42,7 @@ export function App(): ReactElement {
         <Route path="plan" element={<PlanPage />} />
         <Route path="about" element={<AboutPage />} />
         <Route path="demo" element={<DemoPage />} />
-        <Route path="demo-reel" element={<DemoReelPage />} />
+        <Route path="reel" element={<DemoReelPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>
     </Routes>

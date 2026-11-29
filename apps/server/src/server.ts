@@ -19,6 +19,7 @@ import { createRateLimiter } from './middleware/rate-limit.js';
 import { createRequestLog } from './middleware/request-log.js';
 import { registerRoutes } from './routes.js';
 import { type ServiceDeps, type Services, createServices } from './services/compose.js';
+import { registerShortLinks } from './short-links.js';
 import { MEDIA_ROUTE, mediaHandlers } from './static-media.js';
 import { registerStaticWeb } from './static-web.js';
 
@@ -91,6 +92,7 @@ export function assembleApp(config: ServerConfig, services: Services, deps: Http
 
   // Before the web app's fallback, with its own 404, so a media address never gets the page.
   app.use(MEDIA_ROUTE, ...mediaHandlers(config.mediaDir), notFound);
+  registerShortLinks(app);
   registerStaticWeb(app, config.webDistDir);
   app.use(notFound);
   app.use(createErrorHandler(logger));
