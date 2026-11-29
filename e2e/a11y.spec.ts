@@ -10,7 +10,7 @@ import { expect, test, type Page } from '@playwright/test';
 
 const WCAG_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'];
 const BLOCKING_IMPACTS = new Set(['moderate', 'serious', 'critical']);
-const ROUTES = ['/', '/about', '/demo', '/demo-reel', '/no-such-page'] as const;
+const ROUTES = ['/', '/about', '/demo', '/reel', '/no-such-page'] as const;
 /** The plan page's five tabs. */
 const PLAN_TABS = [/^air clock/i, /^indoor/i, /^swaps/i, /^community/i, /^ask/i] as const;
 /** The plan is computed in the browser, but the forecast request may take a few seconds. */

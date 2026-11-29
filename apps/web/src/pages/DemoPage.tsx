@@ -51,8 +51,12 @@ export function DemoPage(): ReactElement {
             Download the video (MP4)
           </a>
         )}
-        <Link className="button" to="/demo-reel">
-          Watch the 30-second reel
+        {/* A short link the server redirects to the reel on Instagram, so it is a page load. */}
+        <a className="button" href="/demo-reel">
+          Watch the 30-second reel on Instagram
+        </a>
+        <Link className="button" to="/reel">
+          Download the reel
         </Link>
       </div>
     </div>
