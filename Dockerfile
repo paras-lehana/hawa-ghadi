@@ -4,7 +4,11 @@
 # Stage 2 installs the server's production dependencies only and copies the three dist folders,
 # so the runtime image carries no compilers, sources, dev tooling or web-only packages.
 
-FROM node:24-alpine AS build
+# Both stages start from one base image pinned by digest (node:24-alpine as published 2026-11-11), so a
+# rebuild never picks up a different image under the same tag.
+ARG NODE_IMAGE=node:24-alpine@sha256:116b800c3754b440ee0aa3ed2f20f5bf3d99a554bfd9adeea09ea8017f6e85f5
+
+FROM ${NODE_IMAGE} AS build
 WORKDIR /app
 
 # Manifests first: the dependency layer stays cached until a package.json or the lockfile changes.
@@ -23,9 +27,9 @@ COPY apps/server/src apps/server/src
 COPY apps/web apps/web
 RUN npm run build
 
-FROM node:24-alpine AS runtime
+FROM ${NODE_IMAGE} AS runtime
 WORKDIR /app
-# Pick up Alpine security patches released after the base image was published.
+# Pick up Alpine security patches released after the pinned base image was published.
 RUN apk upgrade --no-cache
 ENV NODE_ENV=production \
     PORT=8080
