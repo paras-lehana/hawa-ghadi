@@ -118,12 +118,19 @@ describe('guardAskAnswer', () => {
     expect(guardAskAnswer(proposalOf(patch), facts, household)).toBeUndefined(),
   );
 
-  it('rejects a reply whose kind disagrees with its proposal', () => {
+  it('reads the kind from the content: a proposal object makes a proposal, its absence an answer', () => {
+    expect(guardAskAnswer({ kind: 'proposal', answer: 'Change it.' }, facts, household)).toEqual({
+      kind: 'answer',
+      answer: 'Change it.',
+    });
     expect(
-      guardAskAnswer({ kind: 'proposal', answer: 'Change it.' }, facts, household),
-    ).toBeUndefined();
+      guardAskAnswer({ ...proposalOf({ start: '15:00' }), kind: 'answer' }, facts, household)?.kind,
+    ).toBe('proposal');
+  });
+
+  it('rejects a refusal that carries a proposal', () => {
     expect(
-      guardAskAnswer({ ...proposalOf({ start: '15:00' }), kind: 'answer' }, facts, household),
+      guardAskAnswer({ ...proposalOf({ start: '15:00' }), kind: 'refusal' }, facts, household),
     ).toBeUndefined();
   });
 });

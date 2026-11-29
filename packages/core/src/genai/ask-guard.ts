@@ -38,6 +38,17 @@ function validChange(proposal: Proposal, routine: Routine): boolean {
 }
 
 /**
+ * The reply's kind read from its content: a proposal object makes it a proposal and its absence an
+ * answer, whatever label the model chose; a refusal must not carry a proposal (undefined).
+ * @example
+ * settledKind({ kind: 'answer', answer: 'Move it.', proposal }); // 'proposal'
+ */
+function settledKind(reply: Reply): Reply['kind'] | undefined {
+  if (reply.kind === 'refusal') return reply.proposal === undefined ? 'refusal' : undefined;
+  return reply.proposal === undefined ? 'answer' : 'proposal';
+}
+
+/**
  * The reply when it is grounded and its proposal is valid; undefined otherwise.
  * @example
  * guardAskAnswer({ kind: 'answer', answer: 'The cleanest window is 14:00 to 16:00.' }, { day: 'today', lines: ['Cleanest window on today: 14:00 to 16:00.'] }, household); // the same reply
@@ -47,16 +58,18 @@ export function guardAskAnswer(
   facts: PlanFacts,
   household: Household,
 ): Reply | undefined {
+  const kind = settledKind(reply);
+  if (kind === undefined) return undefined;
   const { proposal } = reply;
-  if ((reply.kind === 'proposal') !== (proposal !== undefined)) return undefined;
-  if (proposal === undefined)
-    return figuresGrounded([reply.answer], facts.lines) ? reply : undefined;
+  if (proposal === undefined) {
+    return figuresGrounded([reply.answer], facts.lines) ? { ...reply, kind } : undefined;
+  }
   const routine =
     household.routines.find((entry) => entry.id === proposal.routineId) ??
     household.routines.find((entry) => quoteKey(entry.label) === quoteKey(proposal.routineId));
   if (routine === undefined || !validChange(proposal, routine)) return undefined;
   const lines = proposal.start === undefined ? facts.lines : [...facts.lines, proposal.start];
   return figuresGrounded([reply.answer, proposal.summary], lines)
-    ? { ...reply, proposal: { ...proposal, routineId: routine.id } }
+    ? { ...reply, kind, proposal: { ...proposal, routineId: routine.id } }
     : undefined;
 }
