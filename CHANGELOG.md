@@ -2,6 +2,53 @@
 
 All notable changes to Hawa Ghadi. Dates are IST.
 
+## 0.4.0 — 2026-11-30
+
+### Added
+
+- Place search with Google suggestions as you type (Places API (New), India first, through the server), picked with the
+  keyboard or a tap; a map preview confirms the area. The basic search answers when Google is off or busy.
+- "Air around you now" on the air clock: a map of the air around home this hour, 49 cells of the CPCB-scale estimate
+  from one Open-Meteo call, with a legend in words, the hour, the credit line and a list of readings. Google's Air
+  Quality heatmap is a layer the server can switch on.
+- A redesigned home page: a hand-built SVG air clock with one opening motion and a still frame under reduced motion, an
+  illustration for every section, sourced facts and scroll reveals; header, footer, About and 404 polish; a share card
+  for link previews.
+- `/demo` and `/reel`: the launch video and the reel, playable and downloadable with captions and a text alternative,
+  and a footer link to the demo from every page. Two short links answer a temporary redirect: `/demo-post` to the
+  LinkedIn post and `/demo-reel` to the Instagram reel.
+
+### Security
+
+- Google keys stay on the server. Place suggestions and heatmap tiles have daily caps under Google's free allowance,
+  after which the basic search and the grid-only map answer; the heatmap is off until switched on.
+- The CSP adds one image host, OpenStreetMap's tiles for the maps, and nothing else.
+- `/media` serves its read-only folder only: no directory index, no dotfiles, nothing outside the folder.
+
+### Fixed
+
+- Mask advice for sensitive people: an older adult, a child aged 6–15 or anyone with a lung or heart condition on an
+  outing whose mean index is CPCB Moderate (101–200) now gets "a well-fitted N95 is recommended" instead of "no mask
+  needed"; bands a mask is unsuitable for are unchanged. Source: CPCB's Moderate health statement. Any mask advice
+  now has its own "Why this?" entry: the mean index, whether a sensitive person is on the outing, the thresholds and
+  both sources (CPCB, NCDC).
+- "for an 8 km trip" (not "a 8 km") through one article helper; "CO₂" in every visible string.
+- Zero amounts read as words: "no change in dose", "no change in CO₂", "no extra running cost", instead of "₹0" or
+  "0 kg".
+- The review card's "In your words" list shows readable labels ("Dadi, age 61+", "Dadi walk, 18:00", "Place") instead
+  of raw field names such as `person:Dadi: 61-plus`; the quoted words are unchanged.
+- The ledgers say "no extra running cost" and "no change" instead of "costs ₹0 more a week" and "saves 0 kg a
+  week", and the community totals say "an 8 km trip".
+- Demo pages: the reel page says in one sentence what the reel shows; a video that fails to load hides its download
+  link too; on a 1440 × 900 desktop the whole reel player and the whole launch video fit without scrolling.
+- The page is served `Cache-Control: no-cache, no-transform`, so the CDN no longer injects an analytics script that the
+  CSP then blocked (one console error on every page load).
+
+### Changed
+
+- Core gains the `UNAVAILABLE` (503) error code; the 0.1° cell and the particulate estimate are shared by `/api/air`
+  and the air grid; the map contracts live in `schemas/maps.ts`.
+
 ## 0.3.0 — 2026-11-29
 
 ### Security

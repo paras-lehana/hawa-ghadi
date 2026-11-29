@@ -30,7 +30,7 @@ colours are core's (`AQI_CATEGORY_STYLE`) and carry their own measured text colo
 ## Testing
 
 - axe (`wcag2a`, `wcag2aa`, `wcag21a`, `wcag21aa`, `wcag22aa`) on `/`, `/plan` and every plan tab, `/about`, the demo
-  video and reel pages (`/demo`, `/demo-reel`) and the 404, both themes, desktop and a 390×844 phone
+  video and reel pages (`/demo`, `/reel`) and the 404, both themes, desktop and a 390×844 phone
   (`e2e/a11y.spec.ts`), fails on serious or critical findings.
 - Component tests check names, roles, focus movement and live-region text.
 - A keyboard-only journey from the form to every tab is part of the journey test.

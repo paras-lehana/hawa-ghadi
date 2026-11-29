@@ -85,4 +85,12 @@
       100dvh - var(--header-height) - var(--sky-strip) - var(--space-7) - var(--space-6)
     );
   }
+
+  /* The 16:9 video sits under its title (about 13rem tall here), so it is never wider than the
+     room left below that title allows: its controls show without scrolling on a 1440 × 900 screen. */
+  .demo > .demo-video--wide {
+    --wide-room: calc(100dvh - var(--header-height) - var(--sky-strip) - 13rem - var(--space-7));
+
+    width: min(100%, calc(var(--wide-room) * 16 / 9));
+  }
 }

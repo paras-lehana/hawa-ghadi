@@ -203,7 +203,7 @@ describe('rate limiting', () => {
 });
 
 describe('static web', () => {
-  it('serves the shell for client routes with no-cache, revalidates with 304 and marks assets immutable', async () => {
+  it('serves the shell for client routes with no-cache, no-transform, revalidates with 304 and marks assets immutable', async () => {
     const web = webBuild();
     const { app } = makeApp({ config: { webDistDir: web.dir } });
     rmSync(join(web.dir, 'index.html'));
@@ -211,7 +211,7 @@ describe('static web', () => {
     expect([page.status, page.text, page.headers['cache-control']]).toEqual([
       200,
       web.html,
-      'no-cache',
+      'no-cache, no-transform',
     ]);
     const again = await request(app)
       .get('/about')

@@ -65,7 +65,12 @@ SRC_LINES=$(git ls-files -- packages/core/src apps/server/src apps/web/src | gre
 # rise from 19.8k (2026-11-19) is long functions split into small named modules, each with its header.
 # Raise it only with a reason in the commit. 2026-11-30: 21.4k with the /demo and /demo-reel pages and
 # the /media folder (about 0.4k lines: two lazy pages, the player, the caption, the media route).
-BUDGET=21500
+# 2026-11-30, 0.4.0: 25.9k (core 9.5k, server 3.4k, web 13.0k incl. 3.0k CSS). The 4.5k added since
+# 0.3.0 are features, not growth by repetition: Google place suggestions, the air grid and heatmap
+# tiles (server 0.5k, contracts 0.1k), the map components and their lib (web 1.5k), the redesigned
+# home page with hand-drawn SVG and its motion (1.8k, of which 0.8k CSS), the demo pages and short
+# links (0.4k), and the 0.4 polish (quote labels, the article helper, mask advice with its trace).
+BUDGET=26000
 echo "    ${SRC_LINES} lines (budget ${BUDGET})"
 [ "${SRC_LINES}" -le "${BUDGET}" ] || fail "source is ${SRC_LINES} lines (budget ${BUDGET})"
 BIG_DIR=$(git ls-files -- packages/core/src apps/server/src apps/web/src | grep -vE '__tests__' \

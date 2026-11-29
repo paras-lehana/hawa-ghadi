@@ -14,8 +14,11 @@ import { MEDIA_ROUTE } from './static-media.js';
 
 /** One year: Vite fingerprints /assets/* names, so their content never changes. */
 const IMMUTABLE_CACHE = 'public, max-age=31536000, immutable';
-/** Revalidate every time, so a new deploy's shell (and asset names) is picked up. */
-const NO_CACHE = 'no-cache';
+/**
+ * Revalidate every time, so a new deploy's shell (and asset names) is picked up; no-transform so
+ * no proxy rewrites the page (Cloudflare would inject an analytics script the CSP then blocks).
+ */
+const NO_CACHE = 'no-cache, no-transform';
 /** Addresses with their own 404 envelope: a missing file there is never answered with the page. */
 const NOT_PAGES = ['/api', MEDIA_ROUTE] as const;
 
