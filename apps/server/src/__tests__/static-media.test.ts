@@ -67,6 +67,7 @@ describe('the media folder', () => {
     ['a folder', '/media/cuts'],
     ['the folder itself', '/media/'],
     ['a path out of the folder', '/media/..%2Foutside.txt'],
+    ['a Windows path out of the folder', '/media/..%5Coutside.txt'],
   ])('answers %s with the 404 envelope, never the page or a file', async (_label, path) => {
     const res = await request(appWith(mediaDir())).get(path);
     expect([res.status, res.body.error?.code]).toEqual([404, 'NOT_FOUND']);
