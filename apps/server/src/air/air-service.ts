@@ -1,13 +1,11 @@
 /**
- * Air service — cached forecasts with a labelled fallback, and cached place searches.
+ * Air service: cached forecasts with a labelled fallback, and cached place searches.
  *
- * Responsibility: refuse positions outside India, snap coordinates to a 0.1° cell (about 11 km,
- * finer than the CAMS grid of about 0.4°, so every family in the cell shares one series and one
- * upstream call, and Open-Meteo never sees a home), keep the cell's forecast for 60 minutes and
- * never past the place's local midnight, share one upstream call among concurrent requests, and
- * answer with core's typical winter day (source `typical-winter-day`) when Open-Meteo fails.
- * Searches are kept for 24 hours. Boundary: the browser, explain and ask all read the same cell
- * here, so a server-side plan equals the one shown.
+ * Responsibility: refuse positions outside India, snap coordinates to a 0.1° cell so every family
+ * in it shares one series and one upstream call (and Open-Meteo never sees a home), keep a cell's
+ * forecast until it expires or the place passes midnight, and answer with core's typical winter day
+ * when Open-Meteo fails. Boundary: the browser, explain and ask all read the same cell here, so a
+ * server-side plan equals the one shown.
  */
 import {
   type AirSeries,
@@ -21,12 +19,12 @@ import {
   resolvePlaceAlias,
   typicalWinterDay,
 } from '@hawa-ghadi/core';
-import type { UpstreamUrls } from '../config.js';
 import type { Logger } from '../logger.js';
 import { createLruCache } from '../services/lru-cache.js';
 import { INDIA_TIME_ZONE, MINUTE_MS, isTimeZone, localDate } from '../time.js';
 import { fetchCamsSeries } from './open-meteo-air.js';
 import { MIN_QUERY_CHARS, searchPlaces } from './open-meteo-places.js';
+import type { UpstreamUrls } from './upstream.js';
 
 /** 10 cells per degree = 0.1°; CAMS global runs at about 0.4°, so nothing finer is lost. */
 const CELLS_PER_DEGREE = 10;
@@ -41,17 +39,12 @@ const MAX_CACHED_CELLS = 200;
 /** Distinct place searches kept for a day; each answer is a handful of names. */
 const MAX_CACHED_SEARCHES = 500;
 
-export const PLACES_UNAVAILABLE_MESSAGE =
-  'Place search is unavailable right now. Please try again or use your location.';
-
-/** The cache key of a 0.1° cell, e.g. '28.6,77.2'. */
-function cellKey(cell: Cell): string {
-  return `${cell.lat.toFixed(1)},${cell.lon.toFixed(1)}`;
-}
-
 /** Fixed, input-free copy shown to the person (never echoes the coordinates). */
 export const OUTSIDE_INDIA_MESSAGE =
   'Hawa Ghadi covers places in India only, because its air index, smog rules and emission figures are Indian.';
+/** Fixed copy for a failed search, pointing to the other way of setting the place. */
+export const PLACES_UNAVAILABLE_MESSAGE =
+  'Place search is unavailable right now. Please try again or use your location.';
 
 /** A 0.1° forecast cell, named by its centre. */
 export interface Cell {
@@ -65,6 +58,11 @@ export interface AirService {
   places(query: string): Promise<Result<PlaceResults>>;
   /** Source of the series served last, for /api/health. */
   readonly lastSource: AirSource;
+}
+
+/** The cache key of a cell, e.g. '28.6,77.2'. */
+function cellKey(cell: Cell): string {
+  return `${cell.lat.toFixed(1)},${cell.lon.toFixed(1)}`;
 }
 
 /**
@@ -137,7 +135,7 @@ export function createAirService(deps: {
         return err(appError('VALIDATION_FAILED', OUTSIDE_INDIA_MESSAGE));
       const cell = snapToCell(lat, lon);
       const cached = forecasts.get(cellKey(cell));
-      // One series per cell per hour, and a new one after local midnight.
+      // A cached series is stale once the place has passed midnight.
       const fresh = cached !== undefined && cached.day === dayOf(cached.series);
       const result = fresh ? cached.series : await loadOnce(cell);
       lastSource = result.source;
@@ -148,7 +146,6 @@ export function createAirService(deps: {
       // old and the new name then share one cache entry.
       const searched = resolvePlaceAlias(query.trim());
       const key = searched.toLowerCase();
-      // Open-Meteo answers nothing for a one-character search, so it costs no call.
       if (key.length < MIN_QUERY_CHARS) return ok({ results: [] });
       const hit = searches.get(key);
       if (hit !== undefined) return ok(hit);

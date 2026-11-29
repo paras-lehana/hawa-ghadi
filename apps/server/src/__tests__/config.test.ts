@@ -1,9 +1,7 @@
 /**
- * Tests for config.ts, llm-config.ts, self-test.ts and the upstream allow-list: environment
- * parsing, the outbound allow-lists (SSRF guards) and the fail-closed startup self-test.
- *
- * Responsibility: pin defaults, refusals and the production decision. Boundary: plain env
- * records; nothing reads the real environment or the network.
+ * Tests for the startup configuration: environment parsing (config.ts, llm-config.ts), the
+ * outbound allow-lists that guard against SSRF, and the fail-closed self-test. Plain env records
+ * only; nothing reads the real environment or the network.
  */
 import { describe, expect, it } from 'vitest';
 import { isAllowedUpstream } from '../air/upstream.js';
@@ -16,7 +14,6 @@ import {
   isAllowedUpstreamUrl,
 } from '../llm-config.js';
 import { runSelfTest } from '../self-test.js';
-import { makeConfig } from './helpers.js';
 
 const GATEWAY = {
   LLM_SERVICE_URL: 'http://llm-service:8095',
@@ -140,17 +137,17 @@ describe('startup self-test', () => {
     });
   });
 
-  it('refuses an air-data upstream off the allow-list in production, and only warns in development', () => {
-    const upstreams = {
-      airQuality: 'https://evil.example/air',
-      geocoding: 'https://geocoding-api.open-meteo.com/v1/search',
-    };
-    const production = runSelfTest(makeConfig({ nodeEnv: 'production', upstreams }));
-    expect(production.decision).toBe('refuse');
-    expect(production.problems).toEqual([
-      'upstreams.airQuality is not on the upstream allow-list; air data stays offline.',
-    ]);
-    expect(runSelfTest(makeConfig({ upstreams })).decision).toBe('start');
+  it('names every refused setting, refusing in production and only warning in development', () => {
+    const env = { ...bad, LLM_UPSTREAM_URL: 'https://relay.example/v1' };
+    const problems = [
+      'LLM_SERVICE_URL is not on the outbound allow-list; AI features stay offline.',
+      'LLM_UPSTREAM_URL is not the Gemini API endpoint; AI features stay offline.',
+    ];
+    expect(runSelfTest(loadConfig({ ...env, NODE_ENV: 'production' }))).toEqual({
+      decision: 'refuse',
+      problems,
+    });
+    expect(runSelfTest(loadConfig(env))).toEqual({ decision: 'start', problems });
   });
 
   it('starts cleanly in production with a valid gateway or with no gateway at all', () => {

@@ -1,8 +1,7 @@
 /**
- * Responsibility: the model-backed routes refuse requests another site started (403) and bodies
- * that are not JSON (415) before any parsing or model call, map body-parser's other failures to
- * their envelope instead of a 500, and still serve the app's own pages, scripts and tests.
- * Boundary: supertest against the real app with a scripted model that counts its calls.
+ * Tests for middleware/request-origin.ts on the model-backed routes: requests another site started
+ * get 403 and non-JSON bodies 415 before any parsing or model call, body-parser's other failures
+ * get their envelope instead of a 500, and the app's own pages and header-less clients still pass.
  */
 import { DEFAULT_MESSAGE_BY_CODE } from '@hawa-ghadi/core';
 import request from 'supertest';

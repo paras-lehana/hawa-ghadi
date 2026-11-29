@@ -1,11 +1,10 @@
 /**
- * Model JSON parsing — the step between a model's reply text and a typed value.
+ * Model JSON parsing: the step between a model's reply text and a typed value.
  *
- * Responsibility: strip a markdown fence, parse JSON, clean every string the way user text is
- * cleaned (no control, format or bidi characters reach a guard or the browser) and validate it with
- * the core zod contract, with one forgiving second pass that drops blank strings (models without
- * constrained decoding send `""` for optional fields). Boundary: pure; errors carry a fixed hint,
- * never the reply.
+ * Responsibility: strip a markdown fence, parse, clean every string like user text (no control,
+ * format or bidi characters reach a guard or the browser) and validate with the core contract, with
+ * a second pass that drops blank strings (models without constrained decoding send `""` for
+ * optional fields). Boundary: pure; errors carry a fixed hint, never the reply.
  */
 import { type Result, appError, err, ok, sanitizeUserText } from '@hawa-ghadi/core';
 import type { z } from 'zod';

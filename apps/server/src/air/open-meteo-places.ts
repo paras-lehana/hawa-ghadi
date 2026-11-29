@@ -1,11 +1,10 @@
 /**
- * Open-Meteo Geocoding client — place search for the location picker.
+ * Open-Meteo Geocoding client: place search for the location picker.
  *
- * Responsibility: look a typed name up in Open-Meteo's GeoNames search restricted to India, validate
- * each hit, keep only hits inside India's bounds, and map it to the core place contract (name,
- * state, country, coordinates) in the upstream's population order, so the web can offer a chooser
- * instead of auto-picking the first hit. Boundary: no caching or old-name aliasing (air-service.ts);
- * a malformed or out-of-bounds hit is dropped, never guessed.
+ * Responsibility: search Open-Meteo's GeoNames index for Indian places, keep only valid hits inside
+ * India's bounds and map them to the core place contract in the upstream's population order, so
+ * the web offers a chooser instead of auto-picking the first hit. Boundary: no caching or old-name
+ * aliasing (air-service.ts); a malformed or out-of-bounds hit is dropped, never guessed.
  */
 import {
   MAX_LABEL_CHARS,
@@ -21,7 +20,7 @@ import { z } from 'zod';
 import { fetchUpstreamReply } from './upstream.js';
 
 /** The contract allows ten hits; a chooser needs them, since "Dwarka" alone names six Indian places. */
-const PLACE_RESULTS = '10';
+const PLACE_RESULTS = 10;
 /** ISO 3166 code sent to the geocoder, so the ten slots are never spent on Lucknow, Australia. */
 const COUNTRY_FILTER = 'IN';
 /** Open-Meteo returns nothing for one character (probed 2026-11-19: "G" gave 0 hits), so it is never asked. */
@@ -57,14 +56,19 @@ export async function searchPlaces(
   deps: { readonly fetch: typeof fetch; readonly url: string },
   query: string,
 ): Promise<Result<PlaceResults>> {
-  const params = {
-    name: query,
-    count: PLACE_RESULTS,
-    countryCode: COUNTRY_FILTER,
-    language: 'en',
-    format: 'json',
-  };
-  const reply = await fetchUpstreamReply(deps.fetch, deps.url, params, replySchema, 'places');
+  const reply = await fetchUpstreamReply({
+    fetch: deps.fetch,
+    endpoint: deps.url,
+    params: {
+      name: query,
+      count: PLACE_RESULTS,
+      countryCode: COUNTRY_FILTER,
+      language: 'en',
+      format: 'json',
+    },
+    schema: replySchema,
+    label: 'places',
+  });
   if (!reply.ok) return reply;
   return ok({ results: reply.value.results.flatMap(toPlace) });
 }

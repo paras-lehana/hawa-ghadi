@@ -1,18 +1,15 @@
 /**
- * Tests for GET /api/air: the Open-Meteo air client, the cell cache, the local-day trim, the
- * India-only refusal and the labelled typical-day fallback.
- *
- * Responsibility: prove the series the browser plans from is the recorded forecast from the place's
- * local yesterday to tomorrow, shared per 0.1° cell for an hour, that places outside India are
- * refused, and that any upstream failure serves core's typical day. Boundary: supertest against
- * buildApp with a fake fetch over recorded fixtures and a fake clock; expected values are read from
- * the fixtures or computed by core.
+ * Tests for GET /api/air (the air service and the Open-Meteo air client): the recorded forecast
+ * from the place's local yesterday to tomorrow, shared per 0.1° cell for an hour, refused outside
+ * India, and core's typical day on any upstream failure. Expected values come from the fixtures or
+ * from core.
  */
 import { addDaysIso, airSeriesSchema, typicalWinterDay } from '@hawa-ghadi/core';
 import request from 'supertest';
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 import { OUTSIDE_INDIA_MESSAGE, snapToCell } from '../air/air-service.js';
+import { MINUTE_MS } from '../time.js';
 import {
   AIR_FIXTURE,
   CLOCK_START_MS,
@@ -23,7 +20,6 @@ import {
   recordedUpstream,
 } from './helpers.js';
 
-const MINUTE_MS = 60_000;
 const DELHI = '/api/air?lat=28.6139&lon=77.209';
 
 const fixtureSchema = z
@@ -37,6 +33,13 @@ const recorded = fixtureSchema.parse(AIR_FIXTURE);
 function airAnswers(answer: () => Promise<Response>): Upstream {
   return (url) => (url.hostname.startsWith('air-quality') ? answer() : recordedUpstream(url));
 }
+
+describe('forecast cells', () => {
+  it('snaps coordinates to the 0.1° cell centre', () => {
+    expect(snapToCell(28.6139, 77.209)).toEqual({ lat: 28.6, lon: 77.2 });
+    expect(snapToCell(12.9716, 77.5946)).toEqual({ lat: 13, lon: 77.6 });
+  });
+});
 
 describe('GET /api/air from the live forecast', () => {
   it('returns the place’s local yesterday to tomorrow, mapped from the recorded reply, for the snapped cell', async () => {

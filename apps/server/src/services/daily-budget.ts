@@ -1,10 +1,9 @@
 /**
- * Daily budget guard — keeps every model under its free-tier requests-per-day quota.
+ * Daily budget guard: keeps every model under its free-tier requests-per-day quota.
  *
  * Responsibility: count attempts per model for the current quota day and report a model spent at
- * its limit (default 450 = 90% of 500 RPD), so failover skips it and, when all are spent, the
- * services answer offline with reason `daily_quota`. The day turns over at midnight Pacific time,
- * when Google resets the quota. Boundary: in memory, per process; the clock is injected.
+ * its limit, so failover skips it and, once all are spent, the services answer offline with reason
+ * `daily_quota`. Boundary: in memory, per process; the clock is injected.
  */
 import { localDate } from '../time.js';
 

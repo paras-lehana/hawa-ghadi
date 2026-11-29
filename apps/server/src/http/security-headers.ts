@@ -1,11 +1,8 @@
 /**
- * Security headers for every response.
- *
- * Responsibility: a strict CSP (same-origin scripts, styles, fonts and fetches; no inline scripts,
- * styles or event-handler attributes; no frames, workers or plugins; plain-http links upgraded in
- * production), cross-origin isolation, two-year HSTS with preload, a strict referrer
- * policy, and a Permissions-Policy allowing only same-origin geolocation ("use my location", which
- * the browser rounds to about 1 km). Boundary: headers only; helmet also drops risky defaults.
+ * Security headers for every response: a strict CSP (same-origin only, no inline scripts, styles
+ * or handlers, no frames, workers or plugins), cross-origin isolation, HSTS with preload, a strict
+ * referrer policy, and a Permissions-Policy that allows only same-origin geolocation for "use my
+ * location". helmet also drops its risky defaults.
  */
 import type { RequestHandler } from 'express';
 import helmet from 'helmet';

@@ -1,9 +1,7 @@
 /**
- * Cloudflare's published edge ranges — the only peers allowed to vouch for a visitor's IP.
- *
- * Responsibility: the 15 IPv4 and 7 IPv6 ranges from https://www.cloudflare.com/ips-v4/ and
- * /ips-v6/ (fetched 2026-10-20). If the list grows, new edges are keyed on the edge address, the
- * safe direction. Boundary: data only.
+ * Cloudflare's published edge ranges (https://www.cloudflare.com/ips-v4/ and /ips-v6/): the only
+ * peers allowed to vouch for a visitor's IP. If Cloudflare adds a range, visitors behind it are
+ * keyed on the edge address, the safe direction.
  */
 
 /** Whitespace-separated CIDR blocks, one range per word, split once at load. */

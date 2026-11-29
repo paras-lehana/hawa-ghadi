@@ -1,10 +1,7 @@
 /**
- * Socket limits for the Node HTTP server.
- *
- * Responsibility: close connections that send headers too slowly, cap how long one request may
- * take and how many headers it may carry, and keep idle keep-alive sockets open a little longer
- * than the proxy in front so the proxy never reuses a socket Node has just closed. Boundary: the
- * request limit is derived from the model timeout, so a slow but valid AI answer is never cut off.
+ * Socket limits for the Node HTTP server. Slow headers, header floods and endless requests are cut
+ * off, but the request limit is derived from the model timeout, so a slow but valid AI answer
+ * never is.
  */
 import type { Server } from 'node:http';
 

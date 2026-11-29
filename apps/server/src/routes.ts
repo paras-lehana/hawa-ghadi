@@ -1,13 +1,11 @@
 /**
  * Every route under /api, declared in one place.
  *
- * Responsibility: GET /health (version, whether the GenAI path is live, the last forecast's
- * source), GET /google/services (core's catalog), GET /air and /places (validated query → air
- * service) and the three model-backed POSTs, each wired the same thin way: AI limiter → JSON
+ * Responsibility: the GETs (health, the Google services catalog, air and places) and the three
+ * model-backed POSTs, each wired the same thin way: AI limiter → same-site and JSON checks → JSON
  * parser → server-clock check on `today` → schema validation → service → envelope, with an
- * AbortSignal tied to the client's connection. Boundary: no logic and no secrets in any body;
- * services orchestrate, core holds every rule, and the concurrency cap sits on the model client,
- * so a cache hit or a refusal never waits.
+ * AbortSignal tied to the client's connection. Boundary: no logic; services orchestrate and core
+ * holds every rule.
  */
 import {
   GOOGLE_SERVICES,
@@ -21,24 +19,15 @@ import {
 } from '@hawa-ghadi/core';
 import type { RequestHandler, Router } from 'express';
 import type { z } from 'zod';
-import type { AirService } from './air/air-service.js';
-import type { ServerConfig } from './config.js';
 import { abortOnClose, sendResult } from './http/respond.js';
 import { requireJsonBody, requireOwnSite } from './middleware/request-origin.js';
 import { requireServerToday } from './middleware/server-today.js';
 import { validate } from './middleware/validate.js';
-import type { AiServices } from './services/ai-services.js';
-import type { GenAiClient } from './services/genai-client.js';
+import type { Services } from './services/compose.js';
 
-/** Everything the routes need, built once in server.ts. */
-export interface RouteContext {
-  readonly config: ServerConfig;
+/** Everything the routes need: the services, the clock and the shared middleware. */
+export interface RouteContext extends Services {
   readonly now: () => number;
-  /** The model client as configured (health reports its flag and model names). */
-  readonly genai: GenAiClient;
-  readonly air: AirService;
-  /** Built over the gated client: only their model calls take a concurrency slot. */
-  readonly ai: AiServices;
   /** The stricter per-client limiter for model-backed routes. */
   readonly aiLimiter: RequestHandler;
   /** JSON body parser with the API's size limit. */
@@ -57,11 +46,7 @@ export function registerRoutes(router: Router, ctx: RouteContext): void {
     res.json(catalog);
   });
   router.get('/health', (_req, res) => {
-    const { configured, models } = ctx.genai;
-    const ai = { configured, models: [...models] };
-    // `air.source` stays `cams-forecast` until a fetch falls back to the typical day.
-    const air = { source: ctx.air.lastSource };
-    res.json({ status: 'ok', version: ctx.config.appVersion, ai, air });
+    res.json(ctx.health());
   });
   router.get(
     '/air',

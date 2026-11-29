@@ -1,6 +1,6 @@
 /**
- * Responsibility: the socket limits are set on the server and leave room for every model attempt.
- * Boundary: a real but unstarted Node server; nothing listens.
+ * Tests for http/server-limits.ts on a real but unstarted Node server: the limits are applied and
+ * leave room for every model attempt.
  */
 import { createServer } from 'node:http';
 import { describe, expect, it } from 'vitest';

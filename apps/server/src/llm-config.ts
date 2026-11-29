@@ -1,10 +1,10 @@
 /**
  * LLM gateway settings and the outbound allow-list (the SSRF guard for prompts).
  *
- * Responsibility: turn the LLM_* variables into gateway settings, accepted only when the URL is
- * one of two known origins and the upstream is the Gemini API's OpenAI-compatible endpoint;
- * anything else is refused BY NAME, so the self-test can fail closed in production.
- * Boundary: pure parsing of an env record; never logs or returns a key.
+ * Responsibility: turn the LLM_* variables into gateway settings, accepted only when the URL is one
+ * of two known origins and the upstream is the Gemini API's OpenAI-compatible endpoint; anything
+ * else is refused BY NAME, so the self-test can fail closed in production. Boundary: pure parsing of
+ * an env record; never logs or returns a key.
  */
 import { z } from 'zod';
 
@@ -30,10 +30,50 @@ const MAX_DAILY_LIMIT = 100_000;
 
 const INCOMPLETE = 'needs LLM_SERVICE_URL, LLM_SERVICE_KEY and LLM_UPSTREAM_KEY set together';
 const OFF_LIST = 'is not on the outbound allow-list';
+const NOT_GEMINI = 'is not the Gemini API endpoint';
+
+/** A comma list without blanks. */
+function splitList(value: string | undefined): string[] {
+  return (value ?? '')
+    .split(',')
+    .map((item) => item.trim())
+    .filter((item) => item.length > 0);
+}
+
+/** A value that is blank after trimming counts as absent. */
+const blankIsAbsent = z
+  .string()
+  .trim()
+  .transform((value) => (value === '' ? undefined : value))
+  .optional();
+
+const commaList = z.string().optional().transform(splitList);
+
+/** One daily limit as written in the env: a whole number of requests from 1 to the typo guard. */
+const dailyLimitSchema = z
+  .string()
+  .transform((item) => Number(item))
+  .pipe(z.number().int().min(1).max(MAX_DAILY_LIMIT));
+
+/**
+ * The LLM_* part of the environment schema (merged into config.ts). A non-numeric daily limit
+ * fails the parse, so it throws at startup like every other invalid number.
+ */
+export const llmEnvShape = {
+  LLM_SERVICE_URL: blankIsAbsent,
+  LLM_SERVICE_KEY: blankIsAbsent,
+  LLM_UPSTREAM_URL: z.string().trim().min(1).default(DEFAULT_LLM_UPSTREAM_URL),
+  LLM_UPSTREAM_KEY: blankIsAbsent,
+  LLM_SERVICE_REF: z.string().trim().min(1).default('hawa-ghadi'),
+  LLM_MODELS: commaList,
+  LLM_DAILY_LIMITS: commaList.pipe(z.array(dailyLimitSchema)),
+};
+
+type LlmEnv = z.infer<z.ZodObject<typeof llmEnvShape>>;
 
 /** A setting present but refused; the reason is fixed text, never the value. */
 export interface RefusedSetting {
-  readonly name: string;
+  readonly name: keyof typeof llmEnvShape;
   readonly reason: string;
 }
 
@@ -53,36 +93,6 @@ export interface LlmServiceConfig {
 export interface LlmSettings {
   readonly llmService: LlmServiceConfig | undefined;
   readonly refused: readonly RefusedSetting[];
-}
-
-/** A value that is blank after trimming counts as absent. */
-const blankIsAbsent = z
-  .string()
-  .trim()
-  .transform((value) => (value === '' ? undefined : value))
-  .optional();
-
-/** The LLM_* part of the environment schema (merged into config.ts). */
-export const llmEnvShape = {
-  LLM_SERVICE_URL: blankIsAbsent,
-  LLM_SERVICE_KEY: blankIsAbsent,
-  LLM_UPSTREAM_URL: z.string().trim().min(1).default(DEFAULT_LLM_UPSTREAM_URL),
-  LLM_UPSTREAM_KEY: blankIsAbsent,
-  LLM_SERVICE_REF: z.string().trim().min(1).default('hawa-ghadi'),
-  LLM_MODELS: z.string().optional(),
-  LLM_DAILY_LIMITS: z.string().optional(),
-};
-
-type LlmEnv = z.infer<z.ZodObject<typeof llmEnvShape>>;
-
-const dailyLimitSchema = z.coerce.number().int().min(1).max(MAX_DAILY_LIMIT);
-
-/** A comma list without blanks. */
-function splitList(value: string | undefined): string[] {
-  return (value ?? '')
-    .split(',')
-    .map((item) => item.trim())
-    .filter((item) => item.length > 0);
 }
 
 /**
@@ -107,20 +117,38 @@ export function isAllowedUpstreamUrl(raw: string): boolean {
   return raw.replace(/\/+$/, '') === DEFAULT_LLM_UPSTREAM_URL;
 }
 
+/** The models in failover order: those listed, or the free-tier defaults when none are. */
+function modelsFrom(listed: readonly string[]): readonly string[] {
+  return Object.freeze(listed.length > 0 ? [...listed] : [...DEFAULT_LLM_MODELS]);
+}
+
+/** Each model's daily limit, by position; a model past the last limit given reuses it. */
+function dailyLimitsFor(
+  models: readonly string[],
+  limits: readonly number[],
+): ReadonlyMap<string, number> {
+  return new Map(
+    models.map((model, i) => [model, limits[i] ?? limits.at(-1) ?? DEFAULT_DAILY_LIMIT]),
+  );
+}
+
+/** The gateway and upstream URLs the allow-list refuses, by name. */
+function refusedUrls(serviceUrl: string, upstreamUrl: string): RefusedSetting[] {
+  const refused: RefusedSetting[] = [];
+  if (!isAllowedServiceUrl(serviceUrl)) refused.push({ name: 'LLM_SERVICE_URL', reason: OFF_LIST });
+  if (!isAllowedUpstreamUrl(upstreamUrl)) {
+    refused.push({ name: 'LLM_UPSTREAM_URL', reason: NOT_GEMINI });
+  }
+  return refused;
+}
+
 /**
- * Gateway settings from the environment. Nothing set = offline by choice (no refusal); a
- * disallowed URL or an incomplete set is refused by name. Per-model limits follow model order,
- * and a model without its own reuses the last one given. A non-numeric limit throws at startup.
+ * Gateway settings from the parsed environment. Nothing set = offline by choice (no refusal); an
+ * incomplete set or a URL off the allow-list is refused by name.
  * @example
  * llmSettingsFrom({ ...env, LLM_SERVICE_URL: 'https://evil.example' }).refused[0]?.name; // 'LLM_SERVICE_URL'
  */
 export function llmSettingsFrom(env: LlmEnv): LlmSettings {
-  const listed = splitList(env.LLM_MODELS);
-  const models = Object.freeze(listed.length > 0 ? listed : [...DEFAULT_LLM_MODELS]);
-  const limits = splitList(env.LLM_DAILY_LIMITS).map((item) => dailyLimitSchema.parse(item));
-  const dailyLimits = new Map(
-    models.map((model, i) => [model, limits[i] ?? limits.at(-1) ?? DEFAULT_DAILY_LIMIT]),
-  );
   const { LLM_SERVICE_URL: url, LLM_SERVICE_KEY: internalKey, LLM_UPSTREAM_KEY: upstreamKey } = env;
   if (url === undefined && internalKey === undefined && upstreamKey === undefined) {
     return { llmService: undefined, refused: [] };
@@ -128,13 +156,17 @@ export function llmSettingsFrom(env: LlmEnv): LlmSettings {
   if (url === undefined || internalKey === undefined || upstreamKey === undefined) {
     return { llmService: undefined, refused: [{ name: 'LLM_SERVICE_URL', reason: INCOMPLETE }] };
   }
-  const refused: RefusedSetting[] = [];
-  if (!isAllowedServiceUrl(url)) refused.push({ name: 'LLM_SERVICE_URL', reason: OFF_LIST });
-  if (!isAllowedUpstreamUrl(env.LLM_UPSTREAM_URL)) {
-    refused.push({ name: 'LLM_UPSTREAM_URL', reason: 'is not the Gemini API endpoint' });
-  }
+  const refused = refusedUrls(url, env.LLM_UPSTREAM_URL);
   if (refused.length > 0) return { llmService: undefined, refused };
-  const upstreamUrl = env.LLM_UPSTREAM_URL;
-  const llmService = { url, internalKey, upstreamUrl, upstreamKey, ref: env.LLM_SERVICE_REF };
-  return { llmService: Object.freeze({ ...llmService, models, dailyLimits }), refused: [] };
+  const models = modelsFrom(env.LLM_MODELS);
+  const llmService = {
+    url,
+    internalKey,
+    upstreamUrl: env.LLM_UPSTREAM_URL,
+    upstreamKey,
+    ref: env.LLM_SERVICE_REF,
+    models,
+    dailyLimits: dailyLimitsFor(models, env.LLM_DAILY_LIMITS),
+  };
+  return { llmService: Object.freeze(llmService), refused: [] };
 }

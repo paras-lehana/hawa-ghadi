@@ -1,19 +1,16 @@
 /**
- * Tests for GET /api/places: the Open-Meteo geocoding client and its day-long cache.
- *
- * Responsibility: prove the search asks for Indian places only, keeps every hit inside India's
- * bounds in the upstream's order (the web shows a chooser, never an auto-picked first hit), and
- * degrades to a plain 502 message. Boundary: supertest against buildApp with a fake fetch over the
- * recorded fixture and a fake clock; expected values are read from the fixture.
+ * Tests for GET /api/places (the Open-Meteo geocoding client and its day-long cache): Indian places
+ * only, every hit inside India's bounds in the upstream's order, and a plain 502 message when the
+ * search fails. Expected values are read from the recorded fixture.
  */
 import { placeResultsSchema } from '@hawa-ghadi/core';
 import request from 'supertest';
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 import { PLACES_UNAVAILABLE_MESSAGE } from '../air/air-service.js';
+import { MINUTE_MS } from '../time.js';
 import { PLACES_FIXTURE, json, makeApp } from './helpers.js';
 
-const MINUTE_MS = 60_000;
 const DAY_MINUTES = 24 * 60;
 
 const placesSchema = z.object({ results: z.array(z.object({ country_code: z.string() }).loose()) });

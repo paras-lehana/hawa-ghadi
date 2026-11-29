@@ -1,10 +1,7 @@
 /**
- * Tests for the server-clock check on a request's `today` and the India-only refusal of AI jobs.
- *
- * Responsibility: prove a caller cannot choose its own "today" (more than a day from India's date)
- * and cannot ask for a plan for a place outside India. Boundary: pure calls for the date table,
- * supertest against buildApp (fake clock, offline model) for the routes; the response copy is fixed
- * and never echoes the input.
+ * Tests for middleware/server-today.ts and the India-only refusal of AI jobs: a caller cannot choose
+ * its own "today" (more than a day from India's date) or ask for a plan for a place outside India,
+ * and the fixed response copy never echoes the input.
  */
 import { addDaysIso } from '@hawa-ghadi/core';
 import request from 'supertest';

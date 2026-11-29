@@ -1,9 +1,7 @@
 /**
- * Provenance tracking for one request.
- *
- * Responsibility: record which engine handled each step (a named model, the rules or the cache)
- * and how long it took, plus why the offline twin answered, so every AI response shows how it was
- * produced. Boundary: timing and engine names only — never content.
+ * Provenance for one AI request: which engine handled each step (a named model, the rules or the
+ * cache), how long it took and why an offline twin answered. It records timing and engine names,
+ * never content.
  */
 import {
   CACHE_ENGINE,

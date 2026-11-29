@@ -1,9 +1,7 @@
 /**
- * Tests for the app chassis: health, the Google services catalog, the error envelope, body
- * limits, security headers, request ids, rate limiting and static web serving.
- *
- * Responsibility: pin what every route shares. Boundary: supertest against buildApp with the
- * offline client, a fake clock and fake fetch; expected values come from core or the test config.
+ * Tests for what every route shares: health, the Google services catalog, the error envelope, body
+ * limits, security headers, request ids, rate limiting and static web serving. Expected values come
+ * from core or the test config.
  */
 import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -11,11 +9,21 @@ import { join } from 'node:path';
 import { GOOGLE_SERVICES } from '@hawa-ghadi/core';
 import request from 'supertest';
 import { describe, expect, it } from 'vitest';
-import { AI_REQUESTS_PER_MINUTE } from '../server.js';
-import type { GenAiClient } from '../services/genai-client.js';
-import { SECRETS, TEST_MODELS, TODAY, household, makeApp } from './helpers.js';
+import { createJsonLogger } from '../logger.js';
+import { AI_REQUESTS_PER_MINUTE, assembleApp } from '../server.js';
+import { type HealthReport, createServices } from '../services/compose.js';
+import { type GenAiClient, createOfflineGenAiClient } from '../services/genai-client.js';
+import { MINUTE_MS } from '../time.js';
+import {
+  SECRETS,
+  TEST_MODELS,
+  TODAY,
+  household,
+  makeApp,
+  makeConfig,
+  replyWith,
+} from './helpers.js';
 
-const MINUTE_MS = 60_000;
 /** Just over the 64 kb JSON limit. */
 const OVERSIZE_CHARS = 70 * 1024;
 
@@ -33,16 +41,31 @@ describe('health and catalog', () => {
   });
 
   it('names the models when the gateway client is configured', async () => {
-    const res = await request(makeApp({ script: () => Promise.resolve('{}') }).app).get(
-      '/api/health',
-    );
+    const res = await request(makeApp({ script: replyWith({}) }).app).get('/api/health');
     expect(res.body.ai).toEqual({ configured: true, models: [...TEST_MODELS] });
   });
 
+  it('serves the report of whichever services it is given', async () => {
+    const report: HealthReport = {
+      status: 'ok',
+      version: '0.0.1-fake',
+      ai: { configured: false, models: [] },
+      air: { source: 'typical-winter-day' },
+    };
+    const deps = {
+      genai: createOfflineGenAiClient(),
+      fetch: () => Promise.reject(new Error('no network in this test')),
+      now: Date.now,
+      logger: createJsonLogger(() => undefined),
+      newRequestId: () => 'fake-request',
+    };
+    const services = { ...createServices(makeConfig(), deps), health: () => report };
+    const res = await request(assembleApp(makeConfig(), services, deps)).get('/api/health');
+    expect(res.body).toEqual(report);
+  });
+
   it('serves the core catalog with variable names but no secret values', async () => {
-    const res = await request(makeApp({ script: () => Promise.resolve('{}') }).app).get(
-      '/api/google/services',
-    );
+    const res = await request(makeApp({ script: replyWith({}) }).app).get('/api/google/services');
     expect(res.body).toEqual({ services: JSON.parse(JSON.stringify(GOOGLE_SERVICES)) });
     expect(res.text).not.toContain(SECRETS.internalKey);
     expect(res.text).not.toContain(SECRETS.upstreamKey);

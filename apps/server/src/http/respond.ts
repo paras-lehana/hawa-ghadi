@@ -1,9 +1,7 @@
 /**
- * Response helpers — the single place an `AppError` becomes an HTTP response.
- *
- * Responsibility: the `{ error: PublicError }` envelope with the status from core's one table,
- * and an AbortSignal that fires when the client leaves early. Boundary: `internalHint` never
- * leaves the process.
+ * Response helpers: the single place an `AppError` becomes an HTTP response, as the
+ * `{ error: PublicError }` envelope with the status from core's one table (`internalHint` never
+ * leaves the process), plus an AbortSignal that fires when the client leaves early.
  */
 import { type AppError, type Result, httpStatusFor, toPublicError } from '@hawa-ghadi/core';
 import type { Response } from 'express';

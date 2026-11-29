@@ -1,9 +1,10 @@
 /**
- * Static web serving — the built SPA on the same origin as the API.
+ * Static web serving: the built SPA on the same origin as the API.
  *
- * Responsibility: hashed assets with a year-long immutable cache, index.html with no-cache (so a
- * deploy takes effect at once), and index.html for every client route. Boundary: never handles
- * /api paths; without a web build no fallback is registered, so navigations get the 404 envelope.
+ * Responsibility: cache fingerprinted assets for good, revalidate index.html every time so a
+ * deploy takes effect at once, and answer every client route with index.html. Boundary: never
+ * handles /api paths; without a web build no fallback is registered, so navigations get the 404
+ * envelope.
  */
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';

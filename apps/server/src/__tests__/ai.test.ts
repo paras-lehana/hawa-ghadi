@@ -1,11 +1,7 @@
 /**
- * Tests for the GenAI routes: POST /api/ai/read-profile, /api/ai/explain and /api/ai/ask.
- *
- * Responsibility: prove each answer is grounded on the plan core builds from the same forecast
- * the browser reads, that guards and refusals run, that offline twins answer with a reason, and
- * that a repeat costs no model call. Boundary: supertest against buildApp with a scripted model,
- * a fake fetch over the recorded forecast and a fake clock; every expected value is computed by
- * calling core directly on the same inputs.
+ * Tests for POST /api/ai/read-profile, /explain and /ask: each answer is grounded on the plan core
+ * builds from the forecast the browser reads, guards and refusals run, offline twins answer with a
+ * reason, and a repeat costs no model call. Every expected value comes from core on the same inputs.
  */
 import {
   type AirSeries,
@@ -23,7 +19,7 @@ import {
 import type { Express } from 'express';
 import request from 'supertest';
 import { describe, expect, it } from 'vitest';
-import { TODAY, household, json, makeApp, replyWith } from './helpers.js';
+import { TODAY, gatewayError, household, json, makeApp, replyWith } from './helpers.js';
 
 const PROFILE_TEXT = 'Hum Dwarka mein rehte hain. Dadi ko asthma hai. Papa ka phone 9876543210.';
 const WALK_QUESTION = 'Can dadi go for a walk at 6 pm?';
@@ -130,7 +126,7 @@ describe('POST /api/ai/explain', () => {
 
   it('grounds on the typical winter day when the forecast is down, and says why the model did not answer', async () => {
     const { app } = makeApp({
-      script: () => Promise.reject(Object.assign(new Error('x'), { status: 503 })),
+      script: () => gatewayError(503),
       upstream: () => json({}, 503),
     });
     const home = household();

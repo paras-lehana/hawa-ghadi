@@ -1,9 +1,9 @@
 /**
- * Service kit — the one pipeline every GenAI job runs.
+ * Service kit: the one pipeline every GenAI job runs.
  *
- * Responsibility: serve a cached answer (keyed by SHA-256 of the redacted input), or make ONE
- * model call with a fresh prompt nonce, run core's guard on the reply and fall back to the
- * labelled offline twin. Boundary: orchestration only; prompts, guards and twins live in core.
+ * Responsibility: serve a cached answer (keyed by SHA-256 of the redacted input), or make ONE model
+ * call with a fresh prompt nonce, run core's guard on the reply and fall back to the labelled
+ * offline twin. Boundary: orchestration only; prompts, guards and twins live in core.
  */
 import type { Provenance } from '@hawa-ghadi/core';
 import { createHash, randomBytes } from 'node:crypto';
@@ -12,7 +12,7 @@ import type { Logger } from '../logger.js';
 import { MINUTE_MS } from '../time.js';
 import type { GenAiClient } from './genai-client.js';
 import { type LruCache, createLruCache } from './lru-cache.js';
-import { type ProvenanceTracker, createProvenanceTracker } from './provenance.js';
+import type { ProvenanceTracker } from './provenance.js';
 
 /** A demo session rarely produces more than a few dozen distinct households or questions. */
 const ANSWER_CACHE_ENTRIES = 50;
@@ -21,8 +21,8 @@ const ANSWER_CACHE_TTL_MS = 30 * MINUTE_MS;
 /** 8 random bytes → 16 hex characters, inside core's nonce pattern /^[a-f0-9]{8,32}$/. */
 const NONCE_BYTES = 8;
 
-/** Collaborators every GenAI service receives. */
-export interface ServiceDeps {
+/** Collaborators every GenAI job receives. */
+export interface JobDeps {
   readonly genai: GenAiClient;
   readonly now: () => number;
   readonly logger: Logger;
@@ -51,7 +51,7 @@ export interface ModelJob<R, V> {
 }
 
 /**
- * The answer cache one service keeps.
+ * The answer cache one job keeps.
  * @example
  * const cache = createAnswerCache<string[]>(Date.now);
  */
@@ -61,7 +61,7 @@ export function createAnswerCache<V>(now: () => number): LruCache<Answered<V>> {
 
 /** Runs the model once; records the model step, or why the offline twin answers. */
 async function askModel<R, V>(
-  deps: ServiceDeps,
+  deps: JobDeps,
   tracker: ProvenanceTracker,
   job: ModelJob<R, V>,
   signal: AbortSignal,
@@ -92,20 +92,19 @@ async function askModel<R, V>(
  * when no model replied or the guard refused. Only guarded model answers are cached, so a passing
  * outage never pins the offline text.
  * @example
- * const { value, provenance } = await runModelJob(deps, cache, job, signal);
+ * const { value, provenance } = await runModelJob(deps, cache, job, signal, tracker);
  */
 export async function runModelJob<R, V>(
-  deps: ServiceDeps,
+  deps: JobDeps,
   cache: LruCache<Answered<V>>,
   job: ModelJob<R, V>,
   signal: AbortSignal,
-  tracker: ProvenanceTracker = createProvenanceTracker(deps.now),
+  tracker: ProvenanceTracker,
 ): Promise<Answered<V>> {
   const key = createHash('sha256').update(job.key.join('\u0000')).digest('hex');
   const lookupAt = deps.now();
   const cached = cache.get(key);
   if (cached !== undefined) {
-    // The same input never costs a second model call within the half hour.
     tracker.cacheHit(cached.provenance, lookupAt);
     return { value: cached.value, provenance: tracker.build(cached.provenance.mode) };
   }

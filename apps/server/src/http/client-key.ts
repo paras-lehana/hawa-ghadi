@@ -85,7 +85,8 @@ function bucketOf(address: string): string {
 }
 
 /**
- * The rate-limit key for a request.
+ * The rate-limit key for a request: the claimed visitor when a Cloudflare edge vouches for it,
+ * else the peer itself.
  * @example
  * clientKey('172.70.1.9', '49.36.10.20'); // { key: '49.36.10.20', source: 'cloudflare' }
  * clientKey('203.0.113.66', '1.2.3.4'); // { key: '203.0.113.66', source: 'direct' } (forged)
@@ -96,7 +97,6 @@ export function clientKey(
 ): ClientKey {
   const peer = unmapIp(peerIp ?? 'unknown');
   const claimed = unmapIp(cfConnectingIp?.trim() ?? '');
-  // The header is believed only from Cloudflare's own edges.
   return isCloudflareIp(peer) && isIP(claimed) !== 0
     ? { key: bucketOf(claimed), source: 'cloudflare' }
     : { key: bucketOf(peer), source: 'direct' };

@@ -1,9 +1,6 @@
 /**
- * Local calendar dates — the one place the server turns an instant into a date in a time zone.
- *
- * Responsibility: YYYY-MM-DD for an epoch reading in an IANA zone (the free tier's Pacific
- * quota day, India's today, a forecast's local day). Boundary: pure apart from a formatter cache;
- * stepping a date by whole days is core's `addDaysIso`.
+ * Duration units, and the one place the server turns an instant into a date in a time zone
+ * (stepping a date by whole days is core's `addDaysIso`).
  */
 
 /** Durations in milliseconds, so cache lifetimes and limits read as minutes. */

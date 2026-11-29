@@ -1,16 +1,15 @@
 /**
- * Test helpers — fake clock, fake fetch over recorded Open-Meteo fixtures, scripted model, config
- * and app builders, and one sample household.
- *
- * Responsibility: build the real production app with fakes so every route runs in-process.
- * Boundary: fixtures pin only inputs (a household, recorded upstream replies, config); expected
- * outputs are derived from core at test time, never hard-coded.
+ * Test helpers: a fake clock, a fake fetch over recorded Open-Meteo replies, a scripted model,
+ * config and app builders, and one sample household. Every route runs in-process on the real app;
+ * fixtures pin inputs only, and expected outputs are derived from core at test time.
  */
 import { readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import type { Household } from '@hawa-ghadi/core';
+import { type Household, err, ok } from '@hawa-ghadi/core';
 import type { Express } from 'express';
+import { z } from 'zod';
+import { OPEN_METEO_URLS } from '../air/upstream.js';
 import type { ServerConfig } from '../config.js';
 import { createJsonLogger } from '../logger.js';
 import { buildApp } from '../server.js';
@@ -19,6 +18,7 @@ import {
   type GenAiClient,
   type ModelCall,
   type ModelCaller,
+  type TransportReply,
   createGenAiClient,
   createOfflineGenAiClient,
 } from '../services/genai-client.js';
@@ -132,18 +132,34 @@ function fakeFetch(upstream: Upstream = recordedUpstream): FakeFetch {
   };
 }
 
-/** A scripted model step: return text, or throw an error with an HTTP status. */
-export type Script = (call: ModelCall) => Promise<string | undefined>;
-
-/** Answers every call with `value` serialised to JSON. */
-export function replyWith(value: unknown): Script {
-  return () => Promise.resolve(JSON.stringify(value));
+/** The transport returning a model's reply text. */
+export function modelReply(text: string | undefined): Promise<TransportReply> {
+  return Promise.resolve(ok(text));
 }
 
-/** An error shaped like a transport error (an HTTP status and a secret-looking message). */
-export function statusError(status: number): Error & { status: number } {
-  return Object.assign(new Error(`upstream said ${status} with secret body`), { status });
+/** The transport reporting the gateway's HTTP error status. */
+export function gatewayError(status: number): Promise<TransportReply> {
+  return Promise.resolve(err({ status }));
 }
+
+/** A model that answers every call with `value` serialised to JSON. */
+export function replyWith(value: unknown): ModelCaller {
+  return () => modelReply(JSON.stringify(value));
+}
+
+/** A small reply contract for the model-path tests: one required field and one optional. */
+export const answerSchema = z.object({
+  answer: z.string().min(1),
+  note: z.string().min(1).optional(),
+});
+
+/** A JSON request for {@link answerSchema}. */
+export const answerRequest = {
+  system: 'system',
+  prompt: 'prompt',
+  schema: answerSchema,
+  maxOutputTokens: 100,
+};
 
 export const TEST_MODELS = ['model-a', 'model-b', 'model-c'] as const;
 
@@ -170,10 +186,7 @@ export function makeConfig(overrides: Partial<ServerConfig> = {}): ServerConfig 
     webDistDir: join(tmpdir(), 'hawa-ghadi-no-web-build'),
     nodeEnv: 'test',
     appVersion: '9.9.9',
-    upstreams: {
-      airQuality: 'https://air-quality-api.open-meteo.com/v1/air-quality',
-      geocoding: 'https://geocoding-api.open-meteo.com/v1/search',
-    },
+    upstreams: OPEN_METEO_URLS,
     refused: [],
     ...overrides,
   };
@@ -196,8 +209,8 @@ export interface TestApp {
 }
 
 export interface AppOptions {
-  /** Script for the model; absent = the offline client (AI not configured). */
-  readonly script?: Script;
+  /** The model's script; absent = the offline client (AI not configured). */
+  readonly script?: ModelCaller;
   readonly genai?: GenAiClient;
   readonly upstream?: Upstream;
   readonly config?: Partial<ServerConfig>;

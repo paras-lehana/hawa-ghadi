@@ -1,8 +1,6 @@
 /**
- * Structured logger — one JSON object per line on an injected sink.
- *
- * Responsibility: `severity` + `message` + flat primitive fields, the shape `docker logs` and log
- * shippers parse. Boundary: bodies, queries, keys and addresses are never passed in.
+ * Structured logger: one JSON object per line (`severity`, `message` and flat fields) on an
+ * injected sink. Callers never pass in bodies, queries, keys or addresses.
  */
 
 type LogSeverity = 'INFO' | 'WARNING' | 'ERROR';

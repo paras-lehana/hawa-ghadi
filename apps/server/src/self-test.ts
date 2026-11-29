@@ -1,11 +1,10 @@
 /**
- * Startup self-test — the fail-closed gate that runs before the server listens.
+ * Startup self-test: the fail-closed gate that runs before the server listens.
  *
- * Responsibility: list every setting that would send data to an unexpected host or silently lose
- * the AI (refused LLM settings, an air-data URL off the upstream allow-list) and decide: production
- * refuses to start; development and tests start offline with a warning. Boundary: pure.
+ * Responsibility: name every LLM setting the allow-list refused and decide: production refuses to
+ * start, development and tests start offline with a warning. Boundary: pure. The air-data hosts
+ * are fixed in code and checked on every call (air/upstream.ts), so no setting can move them.
  */
-import { isAllowedUpstream } from './air/upstream.js';
 import type { ServerConfig } from './config.js';
 
 export interface SelfTestResult {
@@ -19,14 +18,8 @@ export interface SelfTestResult {
  * @example
  * runSelfTest(loadConfig({})).decision; // 'start' (offline by choice)
  */
-export function runSelfTest(config: ServerConfig): SelfTestResult {
-  const llm = config.refused.map((it) => `${it.name} ${it.reason}; AI features stay offline.`);
-  const upstreams = Object.entries(config.upstreams)
-    .filter(([, url]) => !isAllowedUpstream(url))
-    .map(
-      ([name]) => `upstreams.${name} is not on the upstream allow-list; air data stays offline.`,
-    );
-  const problems = [...llm, ...upstreams];
+export function runSelfTest(config: Pick<ServerConfig, 'refused' | 'nodeEnv'>): SelfTestResult {
+  const problems = config.refused.map((it) => `${it.name} ${it.reason}; AI features stay offline.`);
   // In production a refused outbound setting is a deploy error, so fail closed.
   const refuse = problems.length > 0 && config.nodeEnv === 'production';
   return { decision: refuse ? 'refuse' : 'start', problems };

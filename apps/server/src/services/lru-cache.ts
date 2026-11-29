@@ -1,9 +1,6 @@
 /**
- * Small LRU cache with time-to-live.
- *
- * Responsibility: remember recent results — model answers keyed by a hash of redacted input, air
- * series by forecast cell, place searches by query — so a repeat costs no quota or upstream call.
- * Boundary: in-memory, per instance; the clock is injected so expiry is testable.
+ * A small in-memory LRU cache with a time-to-live per entry; the clock is injected so expiry is
+ * testable.
  */
 
 export interface LruCache<V> {

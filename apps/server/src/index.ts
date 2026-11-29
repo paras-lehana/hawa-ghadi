@@ -1,10 +1,9 @@
 /**
- * Process entry point — wires real dependencies and starts listening.
+ * Process entry point: wires the real clock, network, ids and stdout, then listens.
  *
- * Responsibility: load config, run the startup self-test (production refuses to start on a
- * refused outbound setting), choose the model client (the gateway with its daily budget guard, or
- * the offline twins), log JSON lines to stdout and close gracefully on SIGTERM, which Docker sends
- * before stopping the container. Boundary: no application logic.
+ * Responsibility: load the config, stop a production start the self-test refuses, choose the model
+ * client (the gateway with its daily budget, or the offline twins) and close cleanly on the SIGTERM
+ * Docker sends before stopping the container. Boundary: no application logic.
  */
 import { randomUUID } from 'node:crypto';
 import { loadConfig } from './config.js';

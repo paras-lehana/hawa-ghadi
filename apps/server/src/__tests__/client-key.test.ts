@@ -1,12 +1,8 @@
 /**
- * Tests for http/client-key.ts: the rate-limit key behind Cloudflare → Traefik, in the eight
- * scenarios (the hop chain Cloudflare → Traefik → app), edge cases, IPv6 /64 bucketing, and the limiter
- * wired into the app.
- *
- * Responsibility: prove a forged CF-Connecting-IP sent straight to the origin never mints a new
- * bucket, nor does an IPv6 host rotating through its own /64, while real visitors behind one
- * Cloudflare edge get their own. Boundary: in-process Express apps with `trust proxy` = 1,
- * headers set to what Traefik forwards.
+ * Tests for http/client-key.ts and the limiter that uses it: a forged CF-Connecting-IP sent straight
+ * to the origin never mints a new bucket, nor does an IPv6 host rotating through its own /64, while
+ * real visitors behind one Cloudflare edge get their own. Apps run with `trust proxy` = 1 and the
+ * headers Traefik forwards.
  */
 import express from 'express';
 import request from 'supertest';

@@ -1,12 +1,12 @@
 /**
- * llm-service adapter — the transport for every model call.
+ * llm-service transport: one model call as a JSON-mode chat request to the owner's gateway.
  *
- * Responsibility: turn one {@link ModelCall} into an OpenAI-style JSON-mode chat request for the
- * owner's gateway (`POST /byok`), which relays it to the Gemini API's free tier, and return the
- * reply text. Boundary: no retries, timeouts or parsing (genai-client.ts); an error carries only
- * the HTTP status, never a key or body. Every prompt here is far below the gateway's 32,000
- * characters per message (the largest input is a 2,000-character description).
+ * Responsibility: POST each {@link ModelCall} to the gateway's `/byok` route, which relays it to the
+ * Gemini API's free tier, and return the reply text or the HTTP status. Boundary: no retries,
+ * timeouts or parsing (genai-client.ts); a failure carries only the status, never a key or body.
+ * Prompts stay far below the gateway's 32,000 characters per message, so none is cut.
  */
+import { err, ok } from '@hawa-ghadi/core';
 import { z } from 'zod';
 import type { LlmServiceConfig } from '../llm-config.js';
 import type { ModelCall, ModelCaller } from './genai-client.js';
@@ -62,11 +62,8 @@ export function createLlmServiceCaller(options: LlmServiceOptions): ModelCaller 
       // The request carries the gateway key and the model key: never let a redirect take them elsewhere.
       redirect: 'error',
     });
-    if (!response.ok) {
-      // Only the status leaves this function; genai-client.ts decides whether to fail over.
-      const failure = new Error(`llm-service returned ${response.status}`);
-      throw Object.assign(failure, { status: response.status });
-    }
-    return replyText(await response.json());
+    // Only the status leaves this function; genai-client.ts decides whether to fail over.
+    if (!response.ok) return err({ status: response.status });
+    return ok(replyText(await response.json()));
   };
 }

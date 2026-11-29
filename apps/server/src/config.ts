@@ -1,13 +1,14 @@
 /**
- * Runtime configuration — the only module that reads `process.env`.
+ * Runtime configuration: the only module that reads `process.env`.
  *
  * Responsibility: one typed, frozen config with safe defaults; the LLM part goes through the
- * allow-list in llm-config.ts, and the air-data upstreams are fixed HTTPS origins the self-test
- * checks. Boundary: everything else receives config as a parameter, so tests never touch the env.
+ * allow-list in llm-config.ts, and the air-data endpoints are Open-Meteo's, fixed in code.
+ * Boundary: everything else receives config as a parameter, so tests never touch the env.
  */
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { z } from 'zod';
+import { OPEN_METEO_URLS, type UpstreamUrls } from './air/upstream.js';
 import {
   type LlmServiceConfig,
   type RefusedSetting,
@@ -24,20 +25,8 @@ const MAX_TRUST_PROXY_HOPS = 5;
 /** The web build sits next to this package (`apps/server/dist` → `apps/web/dist`). */
 const DEFAULT_WEB_DIST_DIR = fileURLToPath(new URL('../../web/dist', import.meta.url));
 
-/** Open-Meteo (free, no key, CC BY 4.0): the CAMS air-quality forecast and GeoNames search. */
-const OPEN_METEO = {
-  airQuality: 'https://air-quality-api.open-meteo.com/v1/air-quality',
-  geocoding: 'https://geocoding-api.open-meteo.com/v1/search',
-} as const;
-
 const NODE_ENVS = ['production', 'development', 'test'] as const;
-export type NodeEnv = (typeof NODE_ENVS)[number];
-
-/** The air-data endpoints; the self-test refuses any host off the upstream allow-list. */
-export interface UpstreamUrls {
-  readonly airQuality: string;
-  readonly geocoding: string;
-}
+type NodeEnv = (typeof NODE_ENVS)[number];
 
 /** Typed, immutable server configuration. */
 export interface ServerConfig {
@@ -51,7 +40,7 @@ export interface ServerConfig {
   readonly nodeEnv: NodeEnv;
   readonly appVersion: string;
   readonly upstreams: UpstreamUrls;
-  /** Settings present but refused by an allow-list; the self-test reads these. */
+  /** LLM settings present but refused by the allow-list; the self-test reads these. */
   readonly refused: readonly RefusedSetting[];
 }
 
@@ -95,7 +84,7 @@ export function loadConfig(
     webDistDir: parsed.WEB_DIST_DIR ?? DEFAULT_WEB_DIST_DIR,
     nodeEnv: parsed.NODE_ENV,
     appVersion: readAppVersion(),
-    upstreams: OPEN_METEO,
+    upstreams: OPEN_METEO_URLS,
     refused: llm.refused,
   });
 }

@@ -1,11 +1,10 @@
 /**
- * GenAI client — the server's only doorway to a generative model.
+ * GenAI client: the server's only doorway to a generative model.
  *
- * Responsibility: run one JSON request across the configured models with per-attempt timeouts,
- * skip models whose daily budget is spent, fail over on transient errors (remembering the last good
- * model), zod-validate replies, and say WHY no model answered (`daily_quota`, `upstream_error`,
- * `not_configured`) for the response's provenance. Boundary: the transport is the injected
- * `ModelCaller`; errors carry status codes only, never a key or upstream text.
+ * Responsibility: try the configured models in turn (the last good one first), skip any whose daily
+ * budget is spent, bound each attempt with a timeout, fail over on transient errors and say why no
+ * model answered. Boundary: the transport is the injected `ModelCaller`; a failure carries a status,
+ * never a key or upstream text.
  */
 import {
   type AppError,
@@ -19,7 +18,7 @@ import type { z } from 'zod';
 import type { DailyBudget } from './daily-budget.js';
 import { parseModelJson } from './model-json.js';
 
-/** One call to one model — what the transport adapter receives. */
+/** One call to one model: what the transport receives. */
 export interface ModelCall {
   readonly model: string;
   readonly system: string;
@@ -28,8 +27,16 @@ export interface ModelCall {
   readonly signal: AbortSignal;
 }
 
-/** Performs one model call; throws on failure (errors may carry an HTTP `status`). */
-export type ModelCaller = (call: ModelCall) => Promise<string | undefined>;
+/** The gateway answered with an HTTP error; only its status is kept. */
+interface TransportFailure {
+  readonly status: number;
+}
+
+/** One transport call's outcome: the reply text (undefined when it holds none) or the HTTP failure. */
+export type TransportReply = Result<string | undefined, TransportFailure>;
+
+/** Performs one model call; a network failure or an abort rejects instead of returning. */
+export type ModelCaller = (call: ModelCall) => Promise<TransportReply>;
 
 export interface JsonRequest<T> extends Omit<ModelCall, 'model' | 'signal'> {
   readonly schema: z.ZodType<T>;
@@ -37,11 +44,18 @@ export interface JsonRequest<T> extends Omit<ModelCall, 'model' | 'signal'> {
 }
 
 /** An AppError that also says why no model answered (core's OFFLINE_REASONS). */
-export interface GenAiError extends AppError {
+interface GenAiError extends AppError {
   readonly reason: OfflineReason;
 }
 
-export type GenAiResult<T> = Result<{ value: T; model: string; ms: number }, GenAiError>;
+/** A validated answer, the model that gave it and how long that model took. */
+interface ModelAnswer<T> {
+  readonly value: T;
+  readonly model: string;
+  readonly ms: number;
+}
+
+export type GenAiResult<T> = Result<ModelAnswer<T>, GenAiError>;
 
 export interface GenAiClient {
   readonly configured: boolean;
@@ -55,23 +69,29 @@ export interface GenAiClient {
  */
 const RETRYABLE_STATUSES: ReadonlySet<number> = new Set([400, 404, 408, 429, 500, 502, 503, 504]);
 
-/**
- * HTTP status carried by a transport error, if any.
- * @example
- * statusOf(Object.assign(new Error('x'), { status: 429 })); // 429
- */
-export function statusOf(error: unknown): number | undefined {
-  if (typeof error !== 'object' || error === null || !('status' in error)) return undefined;
-  return typeof error.status === 'number' ? error.status : undefined;
+/** Why one model gave no usable answer, and whether the next model may help. */
+interface Failure {
+  readonly retryable: boolean;
+  readonly hint: string;
+}
+
+/** A model's failure inside one generation, and whether its time ran out. */
+interface AttemptFailure extends Failure {
+  readonly timedOut: boolean;
 }
 
 /**
- * True when another model may succeed; unknown failures (resets, no status) count as transient.
+ * True when another model may succeed; a failure without a status (a reset) counts as transient.
  * @example
  * isRetryableStatus(403); // false
  */
 export function isRetryableStatus(status: number | undefined): boolean {
   return status === undefined || RETRYABLE_STATUSES.has(status);
+}
+
+/** The failure for a gateway status, or for a call that ended without one. */
+function statusFailure(status: number | undefined): Failure {
+  return { retryable: isRetryableStatus(status), hint: `status ${status ?? 'none'}` };
 }
 
 /**
@@ -83,15 +103,12 @@ export function failoverOrder(models: readonly string[], preferred: string | und
   return [...models.filter((m) => m === preferred), ...models.filter((m) => m !== preferred)];
 }
 
-/** One attempt's outcome: the reply text, or why it failed and whether the next model may help. */
-type Attempt = { readonly text: string } | { readonly retryable: boolean; readonly hint: string };
-
 /**
  * The error a failed generation returns.
  * @example
  * genAiError('daily_quota', 'UPSTREAM_FAILURE', 'every model spent').reason; // 'daily_quota'
  */
-export function genAiError(
+function genAiError(
   reason: OfflineReason,
   code: AppError['code'],
   hint: string,
@@ -99,24 +116,27 @@ export function genAiError(
   return { ...appError(code, undefined, hint), reason };
 }
 
-/** One attempt, bounded by its signal even when the caller ignores it. */
+/** One transport call, bounded by its signal even when the transport ignores it. */
 async function attempt(
   caller: ModelCaller,
   call: ModelCall,
   timeout: AbortSignal,
-): Promise<Attempt> {
+): Promise<Result<string, Failure>> {
   const aborted = new Promise<never>((_resolve, reject) => {
     if (call.signal.aborted) reject(new Error('aborted'));
     call.signal.addEventListener('abort', () => reject(new Error('aborted')), { once: true });
   });
   try {
-    const text = await Promise.race([caller(call), aborted]);
-    if (text !== undefined && text.trim().length > 0) return { text };
-    return { retryable: true, hint: 'empty response' };
-  } catch (error: unknown) {
-    if (timeout.aborted) return { retryable: true, hint: 'timeout' };
-    const status = statusOf(error);
-    return { retryable: isRetryableStatus(status), hint: `status ${status ?? 'none'}` };
+    const reply = await Promise.race([caller(call), aborted]);
+    if (!reply.ok) return err(statusFailure(reply.error.status));
+    const text = reply.value;
+    if (text === undefined || text.trim().length === 0) {
+      return err({ retryable: true, hint: 'empty response' });
+    }
+    return ok(text);
+  } catch {
+    // A network failure or an abort has no status; only the timeout is named.
+    return err(timeout.aborted ? { retryable: true, hint: 'timeout' } : statusFailure(undefined));
   }
 }
 
@@ -135,38 +155,60 @@ export function createGenAiClient(options: {
   const { caller, models, timeoutMs, now, budget } = options;
   let preferred: string | undefined;
 
-  const generateJson = async <T>(req: JsonRequest<T>): Promise<GenAiResult<T>> => {
-    // A spent model is skipped; when all are spent the service answers offline with that reason.
-    const order = failoverOrder(models, preferred).filter((model) => budget.available(model));
-    if (order.length === 0) {
-      return err(genAiError('daily_quota', 'UPSTREAM_FAILURE', 'every model spent its budget'));
-    }
+  /** The models to try, the last good one first, skipping any with no budget left today. */
+  const modelsInBudget = (): string[] =>
+    failoverOrder(models, preferred).filter((model) => budget.available(model));
+
+  /** One model's validated answer or its failure; every attempt counts against its budget. */
+  const tryModel = async <T>(
+    model: string,
+    req: JsonRequest<T>,
+  ): Promise<Result<ModelAnswer<T>, AttemptFailure>> => {
+    budget.spend(model);
+    const startedAt = now();
+    const timeout = AbortSignal.timeout(timeoutMs);
+    const signal = req.signal === undefined ? timeout : AbortSignal.any([req.signal, timeout]);
     const { system, prompt, maxOutputTokens } = req;
-    let [timedOut, hint] = [false, 'no attempt made'];
+    const call = { model, system, prompt, maxOutputTokens, signal };
+    const reply = await attempt(caller, call, timeout);
+    if (!reply.ok) return err({ ...reply.error, timedOut: timeout.aborted });
+    const parsed = parseModelJson(reply.value, req.schema);
+    if (parsed.ok) return ok({ value: parsed.value, model, ms: now() - startedAt });
+    // A reply that breaks the contract is worth another model's try.
+    const hint = parsed.error.internalHint ?? 'model output rejected';
+    return err({ retryable: true, hint, timedOut: timeout.aborted });
+  };
+
+  /** Tries each model until one answers, one fails in a way no other model fixes, or the client leaves. */
+  const failOver = async <T>(
+    order: readonly string[],
+    req: JsonRequest<T>,
+  ): Promise<GenAiResult<T>> => {
+    let timedOut = false;
+    let hint = 'no attempt made';
     for (const model of order) {
       // A client that already left needs no further attempt.
       if (req.signal?.aborted === true) break;
-      budget.spend(model);
-      const startedAt = now();
-      const timeout = AbortSignal.timeout(timeoutMs);
-      const signal = req.signal === undefined ? timeout : AbortSignal.any([req.signal, timeout]);
-      const result = await attempt(
-        caller,
-        { model, system, prompt, maxOutputTokens, signal },
-        timeout,
-      );
-      const parsed = 'text' in result ? parseModelJson(result.text, req.schema) : undefined;
-      if (parsed?.ok === true) {
+      const outcome = await tryModel(model, req);
+      if (outcome.ok) {
         preferred = model;
-        return ok({ value: parsed.value, model, ms: now() - startedAt });
+        return outcome;
       }
-      timedOut ||= timeout.aborted;
-      hint = `${model}: ${'hint' in result ? result.hint : (parsed?.error.internalHint ?? '')}`;
-      if ('retryable' in result && !result.retryable) break;
+      timedOut ||= outcome.error.timedOut;
+      hint = `${model}: ${outcome.error.hint}`;
+      if (!outcome.error.retryable) break;
     }
-    return err(
-      genAiError('upstream_error', timedOut ? 'UPSTREAM_TIMEOUT' : 'UPSTREAM_FAILURE', hint),
-    );
+    const code = timedOut ? 'UPSTREAM_TIMEOUT' : 'UPSTREAM_FAILURE';
+    return err(genAiError('upstream_error', code, hint));
+  };
+
+  const generateJson = async <T>(req: JsonRequest<T>): Promise<GenAiResult<T>> => {
+    const order = modelsInBudget();
+    // With every model spent, the service answers offline with that reason.
+    if (order.length === 0) {
+      return err(genAiError('daily_quota', 'UPSTREAM_FAILURE', 'every model spent its budget'));
+    }
+    return failOver(order, req);
   };
   return { configured: true, models, generateJson };
 }

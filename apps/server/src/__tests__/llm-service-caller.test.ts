@@ -1,10 +1,9 @@
 /**
- * Tests for services/llm-service-caller.ts: the /byok request the gateway receives and how
- * replies and HTTP errors come back.
- *
- * Responsibility: pin the wire shape (custom provider, JSON mode, this app's usage ref) and that
- * only a status ever leaves the adapter. Boundary: a fake fetch; no network.
+ * Tests for services/llm-service-caller.ts: the /byok request the gateway receives (custom
+ * provider, JSON mode, this app's usage ref) and that only a status ever comes back from an HTTP
+ * error. The fetch is fake.
  */
+import { err, ok } from '@hawa-ghadi/core';
 import { describe, expect, it } from 'vitest';
 import type { ModelCall } from '../services/genai-client.js';
 import { createLlmServiceCaller } from '../services/llm-service-caller.js';
@@ -35,7 +34,7 @@ describe('llm-service caller', () => {
         return json({ choices: [{ message: { content: '{"a":1}' } }] });
       },
     });
-    expect(await caller(call)).toBe('{"a":1}');
+    expect(await caller(call)).toEqual(ok('{"a":1}'));
     const body: unknown = JSON.parse(String(sent[0]?.init?.body));
     expect(sent[0]?.url).toBe('http://llm-service:8095/byok');
     expect(body).toMatchObject({
@@ -53,24 +52,21 @@ describe('llm-service caller', () => {
     });
   });
 
-  it('throws only the status on an HTTP error and reads a missing reply as undefined', async () => {
+  it('returns only the status on an HTTP error and reads a missing reply as undefined', async () => {
     const failing = createLlmServiceCaller({
       ...options,
       fetch: () => json({ detail: 'secret' }, 429),
     });
-    await expect(failing(call)).rejects.toMatchObject({
-      status: 429,
-      message: 'llm-service returned 429',
-    });
+    expect(await failing(call)).toEqual(err({ status: 429 }));
     for (const reply of [
       {},
       { choices: [] },
       { choices: [{ message: { content: 7 } }] },
       { choices: [{}] },
     ]) {
-      expect(
-        await createLlmServiceCaller({ ...options, fetch: () => json(reply) })(call),
-      ).toBeUndefined();
+      expect(await createLlmServiceCaller({ ...options, fetch: () => json(reply) })(call)).toEqual(
+        ok(undefined),
+      );
     }
   });
 });
