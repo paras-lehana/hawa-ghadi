@@ -16,13 +16,8 @@ import {
   neededCadrM3h,
 } from '../domain/exposure/indoor-model.js';
 import { HABIT_PROFILE } from '../domain/home/habits.js';
-import {
-  buildIndoor,
-  indoorSeries,
-  isNightHour,
-  purifierHours,
-  purifierStatus,
-} from '../engine/indoor.js';
+import { buildIndoor } from '../engine/indoor.js';
+import { indoorSeries, isNightHour, purifierHours, purifierStatus } from '../engine/room-air.js';
 import { createTrace } from '../engine/trace.js';
 import { RANGE_PICKS } from '../range.js';
 import { dwarka, planOf, withHome } from './helpers.js';

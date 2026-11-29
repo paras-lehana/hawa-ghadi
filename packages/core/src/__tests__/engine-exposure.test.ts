@@ -18,7 +18,7 @@ import {
 } from '../domain/exposure/microenvironments.js';
 import { dayExposure, doseLine, type PersonOuting } from '../engine/doses.js';
 import { backgroundRate, breathingRate, modeRatio, outingExposure } from '../engine/exposure.js';
-import { isNightHour, type IndoorByPick } from '../engine/indoor.js';
+import { isNightHour, type IndoorByPick } from '../engine/room-air.js';
 import { createTrace } from '../engine/trace.js';
 import { AGE_BANDS, TRAVEL_MODES, type Person } from '../schemas/household.js';
 import { RANGE_PICKS } from '../range.js';

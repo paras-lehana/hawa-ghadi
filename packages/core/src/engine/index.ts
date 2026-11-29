@@ -27,6 +27,7 @@ export * from './impact/words.js';
 export * from './indoor.js';
 export * from './plan-facts.js';
 export * from './plan.js';
+export * from './room-air.js';
 export * from './routine-options.js';
 export * from './routine.js';
 export * from './series.js';

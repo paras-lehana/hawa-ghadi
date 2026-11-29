@@ -17,7 +17,7 @@ import type { Budget, Home, Person } from '../../schemas/household.js';
 import { MAX_LINE_CHARS } from '../../schemas/limits.js';
 import type { Swap } from '../../schemas/plan.js';
 import { dayExposure, type PersonOuting } from '../doses.js';
-import { indoorByPick } from '../indoor.js';
+import { indoorByPick } from '../room-air.js';
 import type { TraceLog } from '../trace.js';
 import { betterLedgers } from './rank.js';
 

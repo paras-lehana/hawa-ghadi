@@ -16,7 +16,7 @@ import { HOURS_PER_DAY, MINUTES_PER_HOUR, type PlanDay, type Range } from '../sc
 import type { AgeBand, Person } from '../schemas/household.js';
 import type { DoseLine } from '../schemas/plan.js';
 import { backgroundRate, breathingRate, type Exposure } from './exposure.js';
-import { isNightHour, type IndoorByPick } from './indoor.js';
+import { isNightHour, type IndoorByPick } from './room-air.js';
 import type { TraceLog } from './trace.js';
 import { dayOffsetHours } from './windows.js';
 
