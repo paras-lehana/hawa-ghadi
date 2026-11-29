@@ -46,6 +46,10 @@ describe('Community tab', () => {
     const advisory = await screen.findByRole('region', { name: /sunrise rwa/i });
     expect(advisory.querySelector('#advisory-heading')).toHaveFocus();
     expect(within(advisory).getByText(/together, per week/i)).toBeVisible();
+    // The trip defaults to 8 km, which is read "an eight", so the totals say "an 8 km trip".
+    expect(within(advisory).getByRole('region', { name: 'Together, per week' })).toHaveTextContent(
+      /for an 8 km trip, two trips a day/,
+    );
     expect(within(advisory).getByText(/one family is a small share/i)).toBeVisible();
     expect(
       within(advisory)

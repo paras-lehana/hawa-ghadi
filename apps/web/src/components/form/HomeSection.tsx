@@ -14,6 +14,7 @@ import {
 import {
   BUDGET_LABELS,
   COOKING_FUEL_LABELS,
+  HOME_FIELD_LABELS,
   INDOOR_HABIT_LABELS,
   WINDOW_SEAL_LABELS,
 } from '../../lib/labels';
@@ -55,7 +56,7 @@ export function HomeSection({ form, update }: SectionProps): ReactElement {
       <div className="field-row">
         <SelectField
           id="home-windowSeal"
-          label="Windows and doors"
+          label={HOME_FIELD_LABELS.windowSeal}
           values={WINDOW_SEALS}
           labels={WINDOW_SEAL_LABELS}
           value={home.windowSeal}
@@ -63,7 +64,7 @@ export function HomeSection({ form, update }: SectionProps): ReactElement {
         />
         <SelectField
           id="home-cooking"
-          label="Cooking fuel"
+          label={HOME_FIELD_LABELS.cooking}
           values={COOKING_FUELS}
           labels={COOKING_FUEL_LABELS}
           value={home.cooking}
@@ -87,7 +88,7 @@ export function HomeSection({ form, update }: SectionProps): ReactElement {
       </div>
       <CheckGroup
         id="home-habits"
-        legend="Smoke at home (tick any)"
+        legend={`${HOME_FIELD_LABELS.habits} (tick any)`}
         values={INDOOR_HABITS}
         labels={INDOOR_HABIT_LABELS}
         selected={home.habits}
@@ -95,7 +96,7 @@ export function HomeSection({ form, update }: SectionProps): ReactElement {
       />
       <SelectField
         id="home-budget"
-        label="What you can spend on cleaner air"
+        label={HOME_FIELD_LABELS.budget}
         values={BUDGETS}
         labels={BUDGET_LABELS}
         value={home.budget}

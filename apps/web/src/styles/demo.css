@@ -1,10 +1,10 @@
 /**
- * The demo pages: the 16:9 launch video across the column, the 9:16 reel sized so it always fits a
- * phone screen under the sticky header, and the reel's caption at reading width beside it on a
- * wide screen.
+ * The demo pages: the 16:9 launch video across the column, the 9:16 reel sized to the room under
+ * the sticky header, and the reel's caption at reading width. On a phone the reel follows its
+ * title; on a wide screen it stands at the top left beside the title, its story and the caption,
+ * because under the title it ran past the bottom of a 1440 × 900 screen.
  */
 .demo,
-.demo-reel,
 .demo-reel__side {
   display: grid;
   gap: var(--space-6);
@@ -27,13 +27,11 @@
   aspect-ratio: 16 / 9;
 }
 
-/* 9:16, never wider than the column nor taller than the screen below the header. */
+/* 9:16, never wider than the column nor taller than the room under the header, less a margin. */
 .demo-video--tall {
-  width: min(
-    100%,
-    24rem,
-    calc((100dvh - var(--header-height) - var(--sky-strip) - var(--space-6)) * 9 / 16)
-  );
+  --reel-room: calc(100dvh - var(--header-height) - var(--sky-strip) - var(--space-6));
+
+  width: min(100%, 24rem, calc(var(--reel-room) * 9 / 16));
   aspect-ratio: 9 / 16;
   margin-inline: auto;
 }
@@ -55,8 +53,36 @@
   overflow-wrap: anywhere;
 }
 
+/* Wide screens: the player (or the sentence that replaces it) takes the left column from the top
+   of the page, so only the header and the page's top margin sit above it; the title and the rest
+   share the right column. */
 @media (min-width: 56rem) {
   .demo-reel {
-    grid-template-columns: minmax(0, 24rem) minmax(0, 1fr);
+    grid-template:
+      'player hero' auto
+      'player side' 1fr
+      / minmax(0, 24rem) minmax(0, 1fr);
+    padding-top: var(--space-7);
+  }
+
+  .demo-reel > .page-hero {
+    grid-area: hero;
+    padding-top: 0;
+  }
+
+  .demo-reel > .demo-video,
+  .demo-reel > .notice {
+    grid-area: player;
+    margin-top: 0;
+  }
+
+  .demo-reel__side {
+    grid-area: side;
+  }
+
+  .demo-reel > .demo-video--tall {
+    --reel-room: calc(
+      100dvh - var(--header-height) - var(--sky-strip) - var(--space-7) - var(--space-6)
+    );
   }
 }

@@ -106,6 +106,16 @@ export function ledgerWords(range: Range, unit: string, gain: string): string {
 }
 
 /**
+ * A weekly ledger line: "no change" for a middle estimate of zero (as core words it), never "saves 0 kg".
+ * @example
+ * weeklyLedgerWords({ low: 0, mid: 0, high: 0 }, 'kg', 'saves'); // 'no change'
+ * weeklyLedgerWords({ low: 8, mid: 12, high: 16 }, 'g', 'saves'); // 'saves 12 g (8–16) a week'
+ */
+export function weeklyLedgerWords(range: Range, unit: string, gain: string): string {
+  return range.mid === 0 ? 'no change' : `${ledgerWords(range, unit, gain)} a week`;
+}
+
+/**
  * Rupees with Indian digit grouping, whole rupees, a real minus sign for savings.
  * @example
  * formatRupees(12500); // '₹12,500'

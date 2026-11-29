@@ -11,6 +11,7 @@ import type {
   Condition,
   CookingFuel,
   Grade,
+  HomeDraft,
   IndoorHabit,
   Language,
   Reading,
@@ -19,13 +20,32 @@ import type {
   WindowSeal,
 } from '@hawa-ghadi/core/schemas';
 
+/** Each band's years, as people say them: the band's label and the review card's "age 61+". */
+export const AGE_BAND_YEARS: Readonly<Record<AgeBand, string>> = {
+  'under-1': 'under 1',
+  '1-5': '1–5',
+  '6-10': '6–10',
+  '11-15': '11–15',
+  '16-60': '16–60',
+  '61-plus': '61+',
+};
+
 export const AGE_BAND_LABELS: Readonly<Record<AgeBand, string>> = {
-  'under-1': 'Baby (under 1)',
-  '1-5': 'Young child (1–5)',
-  '6-10': 'Child (6–10)',
-  '11-15': 'Teen (11–15)',
-  '16-60': 'Adult (16–60)',
-  '61-plus': 'Elder (61+)',
+  'under-1': `Baby (${AGE_BAND_YEARS['under-1']})`,
+  '1-5': `Young child (${AGE_BAND_YEARS['1-5']})`,
+  '6-10': `Child (${AGE_BAND_YEARS['6-10']})`,
+  '11-15': `Teen (${AGE_BAND_YEARS['11-15']})`,
+  '16-60': `Adult (${AGE_BAND_YEARS['16-60']})`,
+  '61-plus': `Elder (${AGE_BAND_YEARS['61-plus']})`,
+};
+
+/** The home details the reader can fill, named as the form's fields and the review card say them. */
+export const HOME_FIELD_LABELS: Readonly<Record<keyof HomeDraft, string>> = {
+  windowSeal: 'Windows and doors',
+  purifier: 'Air purifier',
+  cooking: 'Cooking fuel',
+  habits: 'Smoke at home',
+  budget: 'What you can spend on cleaner air',
 };
 
 export const CONDITION_LABELS: Readonly<Record<Condition, string>> = {

@@ -4,6 +4,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { hourRuns } from '../../lib/plan/indoor-view';
+import { ledgerLines } from '../../lib/plan/ledger-lines';
 import {
   formatAmount,
   formatCigarettes,
@@ -13,6 +14,7 @@ import {
   midWithRange,
   negateRange,
   rangeSpan,
+  weeklyLedgerWords,
 } from '../../lib/plan/numbers';
 import { formatShortDate, hourStart, planDayDate, spanWords } from '../../lib/plan/time';
 
@@ -40,6 +42,40 @@ describe('number words', () => {
     expect(ledgerWords({ low: 8, mid: 12, high: 16 }, 'g', 'saves')).toBe('saves 12 g (8–16)');
     expect(ledgerWords({ low: -4, mid: -3, high: -1 }, 'kg', 'saves')).toBe('adds 3 kg (1–4)');
     expect(negateRange({ low: -4, mid: -3, high: -1 })).toEqual({ low: 1, mid: 3, high: 4 });
+  });
+
+  it('says "no change" for a zero ledger and keeps the weekly words for any other', () => {
+    expect(weeklyLedgerWords({ low: 0, mid: 0, high: 0 }, 'kg', 'saves')).toBe('no change');
+    expect(weeklyLedgerWords({ low: 8, mid: 12, high: 16 }, 'g', 'saves')).toBe(
+      'saves 12 g (8–16) a week',
+    );
+    expect(weeklyLedgerWords({ low: -4, mid: -3, high: -1 }, 'kg', 'saves')).toBe(
+      'adds 3 kg (1–4) a week',
+    );
+  });
+
+  it('words a free swap as "no change" and "no extra running cost", never "saves 0" or "₹0"', () => {
+    const zero = { low: 0, mid: 0, high: 0 };
+    const free = {
+      breatheLessUgPerWeek: RANGE,
+      emitLessPm25GPerWeek: zero,
+      emitLessCo2KgPerWeek: zero,
+    };
+    expect(ledgerLines(free, { inrPerWeek: 0, unpriced: 0 }).map((line) => line.words)).toEqual([
+      'keeps out 120 µg (95–150) a week',
+      'no change',
+      'no change',
+      'no extra running cost',
+    ]);
+    expect(ledgerLines(free, { inrPerWeek: 0, unpriced: 2 }).at(-1)?.words).toBe(
+      'no extra running cost (2 with no known price are not counted)',
+    );
+    expect(ledgerLines(free, { inrPerWeek: 23, unpriced: 0 }).at(-1)?.words).toBe(
+      'costs ₹23 more a week',
+    );
+    expect(ledgerLines(free, { inrPerWeek: -105, unpriced: 0 }).at(-1)?.words).toBe(
+      'saves ₹105 a week',
+    );
   });
 
   it.each([

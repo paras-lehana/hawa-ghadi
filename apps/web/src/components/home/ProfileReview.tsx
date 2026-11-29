@@ -1,7 +1,8 @@
 /**
  * The review card for what the family reader understood: the place, who lives there and their
- * outings, the family's own words behind each answer, and what is still missing. Nothing in the
- * form changes until the family presses Apply.
+ * outings, the family's own words behind each answer (under a plain label such as "Dadi, age 61+",
+ * never core's field key), and what is still missing. Nothing in the form changes until the
+ * family presses Apply.
  */
 import { type ReactElement, useEffect, useRef } from 'react';
 import type { ProfileDraft, Provenance } from '@hawa-ghadi/core/schemas';
@@ -11,6 +12,7 @@ import {
   ROUTINE_KIND_LABELS,
   TRAVEL_MODE_LABELS,
 } from '../../lib/labels';
+import { quoteLabel } from '../../lib/quote-labels';
 import { ProvenanceBadge } from '../ui/ProvenanceBadge';
 import { Words } from '../ui/Words';
 
@@ -54,11 +56,14 @@ function DraftQuotes({ draft }: DraftPartProps): ReactElement | null {
   if (draft.quotes.length === 0) return null;
   return (
     <>
-      <h4>In your words</h4>
-      <ul className="review__quotes">
+      <h4 id="review-quotes-heading">In your words</h4>
+      <ul className="review__quotes" aria-labelledby="review-quotes-heading">
         {draft.quotes.map((q) => (
           <li key={`${q.field}-${q.quote}`}>
-            <span className="muted">{q.field}:</span> <Words text={q.value} /> —{' '}
+            <span className="muted">
+              <Words text={quoteLabel(q)} />
+            </span>{' '}
+            —{' '}
             <q>
               <Words text={q.quote} />
             </q>

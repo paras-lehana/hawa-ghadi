@@ -6,10 +6,11 @@
  * `CommunityAdvisory.collective` and the organiser's own input; the totals are the engine's.
  */
 import type { ReactElement } from 'react';
+import { articleFor } from '@hawa-ghadi/core';
 import { SCALE_NOTE } from '@hawa-ghadi/core/domain';
 import type { CommunityAdvisory, CommunityInput } from '@hawa-ghadi/core/schemas';
 import { TRAVEL_MODE_LABELS } from '../../../lib/labels';
-import { ledgerWords } from '../../../lib/plan/numbers';
+import { weeklyLedgerWords } from '../../../lib/plan/numbers';
 
 export interface CollectiveTotalsProps {
   readonly collective: CommunityAdvisory['collective'];
@@ -23,16 +24,14 @@ export function CollectiveTotals({ collective, input }: CollectiveTotalsProps): 
       <p>
         If <strong>{collective.switchingHouseholds}</strong> of {input.households} households switch
         from {TRAVEL_MODE_LABELS[input.usualMode].toLowerCase()} to{' '}
-        {TRAVEL_MODE_LABELS[input.switchTo].toLowerCase()} for a {input.tripKm} km trip, two trips a
-        day, five days:
+        {TRAVEL_MODE_LABELS[input.switchTo].toLowerCase()} for {articleFor(input.tripKm)}{' '}
+        {input.tripKm} km trip, two trips a day, five days:
       </p>
       <ul>
         <li>
-          PM2.5: {ledgerWords(collective.emitLessPm25GPerWeek, 'g', 'keeps off the street')} a week
+          PM2.5: {weeklyLedgerWords(collective.emitLessPm25GPerWeek, 'g', 'keeps off the street')}
         </li>
-        <li>
-          Carbon dioxide: {ledgerWords(collective.emitLessCo2KgPerWeek, 'kg', 'saves')} a week
-        </li>
+        <li>Carbon dioxide: {weeklyLedgerWords(collective.emitLessCo2KgPerWeek, 'kg', 'saves')}</li>
       </ul>
       <p className="muted">{SCALE_NOTE}</p>
     </section>

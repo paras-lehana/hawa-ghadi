@@ -1,8 +1,9 @@
 /**
  * /demo: the two-minute launch video with its poster, what it shows in words (for anyone who
- * cannot or would rather not watch), the MP4 to download and the way to the 30-second reel.
+ * cannot or would rather not watch), the MP4 to download (gone with the player when the file does
+ * not load) and the way to the 30-second reel.
  */
-import type { ReactElement } from 'react';
+import { type ReactElement, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { DemoVideo } from '../components/demo/DemoVideo';
 import { PageHero } from '../components/ui/PageHero';
@@ -22,6 +23,7 @@ const SHOWN = [
 
 export function DemoPage(): ReactElement {
   usePageTitle('Two-minute demo');
+  const [failed, setFailed] = useState(false);
   return (
     <div className="container demo">
       <PageHero eyebrow="Demo video" title="Hawa Ghadi in two minutes">
@@ -32,6 +34,8 @@ export function DemoPage(): ReactElement {
         media={DEMO_VIDEO}
         label="Hawa Ghadi in two minutes, the demo video"
         shape="wide"
+        failed={failed}
+        onFail={() => setFailed(true)}
       />
       <section aria-labelledby="shown-heading">
         <h2 id="shown-heading">What the video shows</h2>
@@ -42,9 +46,11 @@ export function DemoPage(): ReactElement {
         </ol>
       </section>
       <div className="actions">
-        <a className="button button--cta" href={DEMO_VIDEO.video} download>
-          Download the video (MP4)
-        </a>
+        {failed ? null : (
+          <a className="button button--cta" href={DEMO_VIDEO.video} download>
+            Download the video (MP4)
+          </a>
+        )}
         <Link className="button" to="/demo-reel">
           Watch the 30-second reel
         </Link>

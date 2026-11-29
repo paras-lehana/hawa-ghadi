@@ -1,9 +1,10 @@
 /**
  * The demo pages through App, so the routes and lazy pages are the real ones: /demo plays the
  * launch video with its poster and captions track, says what it shows, offers the MP4 and links to
- * the reel; /demo-reel plays the reel with its cover, offers its MP4 and shows and copies the
- * caption, announcing the copy or saying how to copy by hand. A video that does not load is said in
- * words; a missing captions file hides nothing.
+ * the reel; /demo-reel plays the reel with its cover, says what it shows in one sentence, offers its
+ * MP4 and shows and copies the caption, announcing the copy or saying how to copy by hand. A video
+ * that does not load is said in words and its download link goes with it; a missing captions file
+ * hides nothing.
  */
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -17,6 +18,14 @@ import { renderAt } from '../helpers';
 const DEMO_TITLE = 'Hawa Ghadi in two minutes';
 const REEL_TITLE = 'The 30-second reel';
 const DEMO_PLAYER = /the demo video/i;
+const DEMO_DOWNLOAD = 'Download the video (MP4)';
+const REEL_DOWNLOAD = 'Download the reel (MP4)';
+
+/** Each page with its player's name and its download link's name. */
+const PAGES = [
+  { path: '/demo', title: DEMO_TITLE, player: DEMO_PLAYER, download: DEMO_DOWNLOAD },
+  { path: '/demo-reel', title: REEL_TITLE, player: REEL_TITLE, download: REEL_DOWNLOAD },
+] as const;
 
 afterEach(() => {
   Reflect.deleteProperty(navigator, 'clipboard');
@@ -57,7 +66,7 @@ describe('the demo page', () => {
     const shown = screen.getByRole('region', { name: 'What the video shows' });
     expect(within(shown).getAllByRole('listitem')).toHaveLength(6);
     expect(within(shown).getByText(/refusing a medicine question/i)).toBeVisible();
-    const download = screen.getByRole('link', { name: 'Download the video (MP4)' });
+    const download = screen.getByRole('link', { name: DEMO_DOWNLOAD });
     expect(download).toHaveAttribute('href', DEMO_VIDEO.video);
     expect(download).toHaveAttribute('download');
     await userEvent.click(screen.getByRole('link', { name: 'Watch the 30-second reel' }));
@@ -65,33 +74,14 @@ describe('the demo page', () => {
     await waitFor(() => expect(heading).toHaveFocus());
   });
 
-  it('says in words when the video does not load, and still offers the download', async () => {
-    await openPage('/demo', DEMO_TITLE);
-    fireEvent.error(screen.getByLabelText(DEMO_PLAYER));
-    expect(screen.getByRole('alert')).toHaveTextContent(VIDEO_UNAVAILABLE);
-    expect(screen.queryByLabelText(DEMO_PLAYER)).not.toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Download the video (MP4)' })).toBeVisible();
-  });
-
-  it('says so too when the file failed before the page was on screen', async () => {
-    // In a browser a quick 404 can land while React still holds the lazy page back, so the
-    // element already carries its error when it arrives (jsdom has no MediaError of its own).
-    Object.defineProperty(HTMLMediaElement.prototype, 'error', {
-      configurable: true,
-      get: () => ({ code: 4, message: 'MEDIA_ELEMENT_ERROR: Format error' }),
-    });
-    await openPage('/demo', DEMO_TITLE);
-    expect(await screen.findByRole('alert')).toHaveTextContent(VIDEO_UNAVAILABLE);
-    expect(screen.queryByLabelText(DEMO_PLAYER)).not.toBeInTheDocument();
-  });
-
-  it('keeps the video when only its captions file is missing', async () => {
+  it('keeps the video and its download when only its captions file is missing', async () => {
     await openPage('/demo', DEMO_TITLE);
     const track = screen.getByLabelText(DEMO_PLAYER).querySelector('track');
     if (track === null) throw new Error('the player has a captions track');
     fireEvent.error(track);
     expect(screen.getByLabelText(DEMO_PLAYER)).toBeInTheDocument();
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: DEMO_DOWNLOAD })).toBeVisible();
   });
 
   it('is one click away from every page, through the footer', async () => {
@@ -109,13 +99,21 @@ describe('the reel page', () => {
     expect(video).toHaveAttribute('src', REEL_VIDEO.video);
     expect(video).toHaveAttribute('poster', REEL_VIDEO.poster);
     expect(video).toHaveClass('demo-video--tall');
-    const download = screen.getByRole('link', { name: 'Download the reel (MP4)' });
+    const download = screen.getByRole('link', { name: REEL_DOWNLOAD });
     expect(download).toHaveAttribute('href', REEL_VIDEO.video);
     expect(download).toHaveAttribute('download');
     const main = within(screen.getByRole('main'));
     expect(main.getByRole('link', { name: 'Watch the two-minute demo' })).toHaveAttribute(
       'href',
       '/demo',
+    );
+  });
+
+  it('says what the reel shows in one sentence, in the order it plays', async () => {
+    await openPage('/demo-reel', REEL_TITLE);
+    const shown = screen.getByRole('region', { name: 'What the reel shows' });
+    expect(shown).toHaveTextContent(
+      /“Can Dadi walk at 6 pm\?” on a smoggy day, then .*Hinglish.*the air clock.*“Why this\?”.*two ledgers.*Ask proposing a change that you apply\.$/,
     );
   });
 
@@ -148,5 +146,32 @@ describe('the reel page', () => {
     await openPage('/demo-reel', REEL_TITLE);
     await userEvent.click(screen.getByRole('button', { name: 'Copy caption' }));
     expect(await screen.findByText(CAPTION_COPY_BY_HAND)).toHaveAttribute('role', 'status');
+  });
+});
+
+describe.each(PAGES)('$path when its video does not load', ({ path, title, player, download }) => {
+  /** The sentence shows instead of the player, and the link that would download an error page goes. */
+  function expectUnavailable(): void {
+    expect(screen.queryByLabelText(player)).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: download })).not.toBeInTheDocument();
+  }
+
+  it('says so in words and hides the download link', async () => {
+    await openPage(path, title);
+    fireEvent.error(screen.getByLabelText(player));
+    expect(screen.getByRole('alert')).toHaveTextContent(VIDEO_UNAVAILABLE);
+    expectUnavailable();
+  });
+
+  it('says so too when the file failed before the page was on screen', async () => {
+    // In a browser a quick 404 can land while React still holds the lazy page back, so the
+    // element already carries its error when it arrives (jsdom has no MediaError of its own).
+    Object.defineProperty(HTMLMediaElement.prototype, 'error', {
+      configurable: true,
+      get: () => ({ code: 4, message: 'MEDIA_ELEMENT_ERROR: Format error' }),
+    });
+    await openPage(path, title);
+    expect(await screen.findByRole('alert')).toHaveTextContent(VIDEO_UNAVAILABLE);
+    expectUnavailable();
   });
 });
