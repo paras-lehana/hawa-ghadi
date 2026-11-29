@@ -1,19 +1,15 @@
 /**
- * The two ledgers on one outing: Breathe less (each person's dose) and Emit less (the street).
- *
- * Responsibility: for the suggested way against the current one, show every person's inhaled PM2.5
- * as a range with the saving, then what the trip adds to the street (PM2.5 and CO2), the time and
- * the one-way cost. A choice that makes nothing better says so in the same words. Boundary: draws
- * the decision's own options; the only arithmetic is the saving between two engine values.
+ * An outing's two ledgers, now against the suggestion: Breathe less (each person's inhaled PM2.5
+ * and the saving) and Emit less (what the trip adds to the street, the time and the one-way cost).
  */
 import type { ReactElement } from 'react';
-import type { Decision, Household } from '@hawa-ghadi/core/schemas';
+import type { Decision } from '@hawa-ghadi/core/schemas';
 import { formatAmount, formatRupees, formatShare, midWithRange } from '../../../lib/plan/numbers';
 import { savedDoses } from '../../../lib/plan/plan-view';
+import { usePlanContext } from '../plan-context';
 
 export interface OutingLedgersProps {
   readonly decision: Decision;
-  readonly household: Household;
 }
 
 function minutesWords(minutes: number): string {
@@ -23,7 +19,8 @@ function minutesWords(minutes: number): string {
     : `${-minutes} min quicker than today’s way`;
 }
 
-export function OutingLedgers({ decision, household }: OutingLedgersProps): ReactElement {
+export function OutingLedgers({ decision }: OutingLedgersProps): ReactElement {
+  const { household } = usePlanContext();
   const { current, suggested } = decision;
   return (
     <div className="ledgers">

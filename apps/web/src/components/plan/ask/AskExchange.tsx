@@ -1,31 +1,26 @@
 /**
- * One question and its answer in the Ask conversation.
- *
- * Responsibility: show what was asked and what came back with its kind in words (an answer, a
- * refusal that points to a doctor or 112, a suggested change, or an error), the provenance badge
- * (Gemini or the labelled offline helper) and, for a proposal, the Apply controls. A refusal is
- * styled as one and says so in text. Boundary: draws one `Exchange`; the family decides on a proposal.
+ * One question and its reply in the Ask conversation: the kind of reply in words (so a refusal is
+ * never only a colour), who wrote it, and for a proposal the controls to apply it.
  */
 import type { ReactElement } from 'react';
-import type { Exchange } from '../../../lib/plan/use-ask';
-import type { Proposal } from '../../../lib/plan/proposal';
+import type { ApplyProposal, ProposalDecision } from '../../../lib/plan/proposal';
+import type { Exchange, ReplyKind } from '../../../lib/plan/use-ask';
 import { ProvenanceBadge } from '../../ui/ProvenanceBadge';
 import { Words } from '../../ui/Words';
 import { ProposalCard } from './ProposalCard';
 
 export interface AskExchangeProps {
   readonly exchange: Exchange;
-  readonly onApply: (proposal: Proposal) => string | undefined;
-  readonly onSettle: (id: number, decision: 'applied' | 'dismissed') => void;
+  readonly onApply: ApplyProposal;
+  readonly onSettle: (id: number, decision: ProposalDecision) => void;
 }
 
-/** The kind of reply in words, so a refusal is never only a colour. */
-const KIND_LABELS = {
+const KIND_LABELS: Readonly<Record<ReplyKind, string>> = {
   answer: 'Answer',
   refusal: 'I can’t help with that here',
   proposal: 'A change to consider',
   error: 'Something went wrong',
-} as const;
+};
 
 export function AskExchange({ exchange, onApply, onSettle }: AskExchangeProps): ReactElement {
   const { question, reply } = exchange;

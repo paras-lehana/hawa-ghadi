@@ -2,15 +2,15 @@
  * The Ask conversation: questions about the plan, the answers, refusals and proposed changes.
  *
  * Responsibility: keep the visible history, send each question to POST /api/ai/ask with the last
- * few turns as context, and mark a proposal applied or dismissed. Boundary: no markup and no
- * household changes: a proposal only changes the plan when the family presses Apply, and the
- * page does that through `applyProposal`.
+ * few turns as context, and record whether a proposal was applied or dismissed. Boundary: no
+ * markup and no household changes; Apply goes through the page's `applyProposal`.
  */
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { MAX_ASK_TURNS } from '@hawa-ghadi/core/schemas';
 import type { AskResponse, Household, Provenance } from '@hawa-ghadi/core/schemas';
-import { askPlan } from '../api';
-import type { Proposal } from './proposal';
+import { type ApiResult, askPlan } from '../api';
+import type { Proposal, ProposalDecision } from './proposal';
+import { useLatestRequest } from './use-latest-request';
 
 interface UserTurn {
   readonly id: number;
@@ -18,15 +18,18 @@ interface UserTurn {
   readonly text: string;
 }
 
+/** What a reply is: an answer, a refusal, a proposed change, or an error. */
+export type ReplyKind = AskResponse['kind'] | 'error';
+
 interface AssistantTurn {
   readonly id: number;
   readonly role: 'assistant';
   readonly text: string;
-  readonly kind: AskResponse['kind'] | 'error';
+  readonly kind: ReplyKind;
   readonly provenance: Provenance | undefined;
   readonly proposal: Proposal | undefined;
   /** Set once the family chose Apply or Dismiss. */
-  readonly decision: 'applied' | 'dismissed' | undefined;
+  readonly decision: ProposalDecision | undefined;
 }
 
 /** One line of the conversation as it is shown. */
@@ -55,11 +58,28 @@ export function exchanges(turns: readonly AskTurn[]): readonly Exchange[] {
   return pairs;
 }
 
+/** The assistant's turn for the server's answer, or for the error that came back instead. */
+function replyTurn(id: number, result: ApiResult<AskResponse>): AssistantTurn {
+  if (!result.ok) {
+    return {
+      id,
+      role: 'assistant',
+      text: result.error.message,
+      kind: 'error',
+      provenance: undefined,
+      proposal: undefined,
+      decision: undefined,
+    };
+  }
+  const { answer, kind, provenance, proposal } = result.value;
+  return { id, role: 'assistant', text: answer, kind, provenance, proposal, decision: undefined };
+}
+
 export interface Asker {
   readonly turns: readonly AskTurn[];
   readonly pending: boolean;
   readonly ask: (question: string) => void;
-  readonly settle: (id: number, decision: 'applied' | 'dismissed') => void;
+  readonly settle: (id: number, decision: ProposalDecision) => void;
 }
 
 /**
@@ -70,48 +90,26 @@ export interface Asker {
 export function useAsker(household: Household, today: string): Asker {
   const [turns, setTurns] = useState<readonly AskTurn[]>([]);
   const [pending, setPending] = useState(false);
-  const controller = useRef<AbortController | null>(null);
   const nextId = useRef(0);
-
-  useEffect(() => () => controller.current?.abort(), []);
+  const run = useLatestRequest();
 
   function ask(question: string): void {
-    controller.current?.abort();
-    const abort = new AbortController();
-    controller.current = abort;
     // The server keeps the last few turns; the visible text is all it needs of each.
     const history = turns.slice(-MAX_ASK_TURNS).map(({ role, text }) => ({ role, text }));
-    const userId = nextId.current++;
-    setTurns((all) => [...all, { id: userId, role: 'user', text: question }]);
+    const questionId = nextId.current++;
+    setTurns((all) => [...all, { id: questionId, role: 'user', text: question }]);
     setPending(true);
-    void askPlan({ household, today, question, history }, abort.signal).then((result) => {
-      if (abort.signal.aborted) return;
-      const id = nextId.current++;
-      const reply: AskTurn = result.ok
-        ? {
-            id,
-            role: 'assistant',
-            text: result.value.answer,
-            kind: result.value.kind,
-            provenance: result.value.provenance,
-            proposal: result.value.proposal,
-            decision: undefined,
-          }
-        : {
-            id,
-            role: 'assistant',
-            text: result.error.message,
-            kind: 'error',
-            provenance: undefined,
-            proposal: undefined,
-            decision: undefined,
-          };
-      setTurns((all) => [...all, reply]);
-      setPending(false);
-    });
+    run(
+      (signal) => askPlan({ household, today, question, history }, signal),
+      (result) => {
+        const reply = replyTurn(nextId.current++, result);
+        setTurns((all) => [...all, reply]);
+        setPending(false);
+      },
+    );
   }
 
-  function settle(id: number, decision: 'applied' | 'dismissed'): void {
+  function settle(id: number, decision: ProposalDecision): void {
     setTurns((all) =>
       all.map((turn) =>
         turn.role === 'assistant' && turn.id === id ? { ...turn, decision } : turn,

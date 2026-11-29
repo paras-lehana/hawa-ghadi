@@ -1,31 +1,22 @@
 /**
- * Responsibility: the Air clock tab as a family meets it: the day's headline in words, the dial with
- * a text twin, the table behind "Show as table", one numbered card per outing with both ledgers and
- * "Why this?", each person's day, the calibration chip and "Explain this plan" with its provenance.
- * Boundary: the plan is core's own, built from a sample household on the typical winter day; fetch
- * is stubbed only for the explainer.
+ * The Air clock tab as a family meets it: the headline in words, the dial and its table, a numbered
+ * card per outing with both ledgers and "Why this?", each person's day, the calibration chip and
+ * "Explain this plan". The plan is core's own; fetch is stubbed only for the explainer.
  */
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { AirClockTab } from '../../components/plan/clock/AirClockTab';
 import { CATEGORY_WORDS } from '../../lib/plan/words';
-import { decisionsOf, dosesOf, hoursOf } from '../../lib/plan/plan-view';
-import { GEMINI_PROVENANCE, jsonResponse, renderAt, stubFetch } from '../helpers';
+import { forDay } from '../../lib/plan/plan-view';
+import { GEMINI_PROVENANCE, jsonResponse, stubFetch } from '../helpers';
 import { READING, TODAY, airFor, planFor, sampleHousehold } from './plan-fixture';
+import { renderInPlan } from './render-in-plan';
 
 function renderClock(reading = false): void {
   const base = sampleHousehold();
   const household = reading ? { ...base, reading: READING } : base;
-  renderAt(
-    <AirClockTab
-      plan={planFor(household)}
-      air={airFor(household)}
-      household={household}
-      today={TODAY}
-      version={1}
-    />,
-  );
+  renderInPlan(<AirClockTab plan={planFor(household)} air={airFor(household)} />, household);
 }
 
 const plan = planFor(sampleHousehold());
@@ -68,7 +59,7 @@ describe('Air clock tab', () => {
     expect(toggle).toHaveAttribute('aria-expanded', 'false');
     await userEvent.click(toggle);
     const table = screen.getByRole('table', { name: /hour by hour/i });
-    expect(within(table).getAllByRole('row')).toHaveLength(hoursOf(plan, 'today').length + 1);
+    expect(within(table).getAllByRole('row')).toHaveLength(forDay(plan.hours, 'today').length + 1);
     expect(screen.getByRole('button', { name: 'Hide the table' })).toHaveAttribute(
       'aria-expanded',
       'true',
@@ -77,7 +68,7 @@ describe('Air clock tab', () => {
 
   it('gives each outing a numbered card with both ledgers and a "Why this?" that opens', async () => {
     renderClock();
-    const decisions = decisionsOf(plan, 'today');
+    const decisions = forDay(plan.decisions, 'today');
     const cards = screen.getAllByRole('article');
     expect(cards).toHaveLength(decisions.length);
     const card = cards[0];
@@ -100,7 +91,7 @@ describe('Air clock tab', () => {
 
   it('shows each person’s whole-day dose with a rough cigarette equivalent', () => {
     renderClock();
-    const doses = dosesOf(plan, 'today');
+    const doses = forDay(plan.doses, 'today');
     const section = screen.getByRole('region', { name: /what each person breathes in today/i });
     expect(within(section).getAllByRole('listitem')).toHaveLength(doses.length);
     expect(within(section).getAllByText(/cigarettes a day \(rough\)/).length).toBe(doses.length);

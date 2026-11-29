@@ -1,12 +1,13 @@
 /**
- * Number words for the plan: how a microgram, a gram, a share or a range reads on screen.
+ * Number words for the plan: how an amount, a range, a share, a count or rupees read on screen.
  *
- * Responsibility: the one place that turns the engine's values into the strings the tabs print,
- * with Indian digit grouping and a precision that fits the size of the number (no "0.4000 g", no
- * "120.3 µg"). Boundary: display only. Nothing here changes a value beyond display rounding, and a
- * sum or a difference is taken only where the caller says so (the ledger views).
+ * Responsibility: Indian digit grouping and a precision that fits the size of the number (no
+ * "0.4000 g", no "120.3 µg"). Boundary: display only; no value changes beyond display rounding.
  */
 import type { Range } from '@hawa-ghadi/core/schemas';
+
+/** A 0–1 share is this many percent. */
+export const PERCENT_PER_SHARE = 100;
 
 const WHOLE = new Intl.NumberFormat('en-IN', { maximumFractionDigits: 0 });
 const ONE_DECIMAL = new Intl.NumberFormat('en-IN', { maximumFractionDigits: 1 });
@@ -59,6 +60,16 @@ export function midWithRange(range: Range, unit: string): string {
  */
 export function formatShare(percent: number): string {
   return `${WHOLE.format(percent)}%`;
+}
+
+/**
+ * A count with its noun, singular for exactly one.
+ * @example
+ * countWords(1, 'person', 'people'); // '1 person'
+ * countWords(3, 'outing', 'outings'); // '3 outings'
+ */
+export function countWords(count: number, singular: string, plural: string): string {
+  return `${count} ${count === 1 ? singular : plural}`;
 }
 
 /**

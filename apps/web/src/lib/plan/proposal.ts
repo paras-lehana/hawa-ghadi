@@ -1,17 +1,21 @@
 /**
- * Applying an Ask proposal to the household.
+ * Applying an Ask proposal ("move the walk to 3 pm") to the household.
  *
- * Responsibility: turn "move the walk to 3 pm" into a changed household, only when the family
- * presses Apply: one routine's start time or travel mode, re-validated with core's
- * `householdSchema` so the proposal can never produce a household the engines would reject (an
- * outing running past midnight, a mode the schema does not know). Boundary: pure; saving the new
- * household and re-planning are the page's job.
+ * Responsibility: change one routine's start time or travel mode, then re-validate with core's
+ * `householdSchema`, so a proposal can never produce a household the engines would reject (an
+ * outing past midnight, an unknown mode). Boundary: pure; saving and re-planning are the page's.
  */
 import { appError, err, ok, type AppError, type Result } from '@hawa-ghadi/core';
 import { type AskResponse, type Household, householdSchema } from '@hawa-ghadi/core/schemas';
 
 /** What a proposal changes about one outing. */
 export type Proposal = NonNullable<AskResponse['proposal']>;
+
+/** What the family chose for a proposal. */
+export type ProposalDecision = 'applied' | 'dismissed';
+
+/** Applies a proposal the family approved; returns a message only when it could not be applied. */
+export type ApplyProposal = (proposal: Proposal) => string | undefined;
 
 export const PROPOSAL_STALE_MESSAGE =
   'That outing is no longer in your plan, so the change was not applied.';

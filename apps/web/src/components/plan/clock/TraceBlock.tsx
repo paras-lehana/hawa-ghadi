@@ -6,11 +6,12 @@
  * evidence is (A official or peer-reviewed down to D a stated assumption). Boundary: draws a
  * `TraceEntry` from the plan; nothing is looked up except the source titles.
  */
-import type { ReactElement } from 'react';
-import { Link } from 'react-router-dom';
 import { SOURCES } from '@hawa-ghadi/core/domain';
 import type { TraceEntry } from '@hawa-ghadi/core/schemas';
+import type { ReactElement } from 'react';
+import { Link } from 'react-router-dom';
 import { GRADE_LABELS } from '../../../lib/labels';
+import { sourceAnchorId } from '../../ui/element-ids';
 
 export interface TraceBlockProps {
   readonly entry: TraceEntry;
@@ -53,7 +54,7 @@ export function TraceBlock({ entry }: TraceBlockProps): ReactElement {
               <ul>
                 {entry.sourceIds.map((id) => (
                   <li key={id}>
-                    <Link to={`/about#source-${id}`}>{sourceTitle(id)}</Link>
+                    <Link to={`/about#${sourceAnchorId(id)}`}>{sourceTitle(id)}</Link>
                   </li>
                 ))}
               </ul>

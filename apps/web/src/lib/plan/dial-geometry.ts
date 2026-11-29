@@ -1,16 +1,22 @@
 /**
  * The 24-hour dial's geometry: minutes to angles, points and SVG path data.
  *
- * Responsibility: pure polar maths for the air clock. Noon sits at the top and midnight at the
- * bottom (the day's sky: sunrise on the left, sunset on the right), and time runs clockwise.
- * Boundary: numbers and `d` strings only; colours, text and markup belong to the components, so
- * the SVG needs no inline style (CSP) and the geometry is testable without a DOM.
+ * Responsibility: polar maths for the air clock, with noon at the top and midnight at the bottom
+ * (the day's sky: sunrise left, sunset right) and time running clockwise. Boundary: numbers and
+ * `d` strings only; colours, text and markup are the components', so the SVG needs no inline style.
  */
 import { MINUTES_PER_DAY } from '@hawa-ghadi/core/schemas';
 
 /** The SVG's own coordinate system: a square the page scales to the column. */
 export const DIAL_SIZE = 360;
 export const DIAL_CENTRE = DIAL_SIZE / 2;
+/** The face fills the square, inset so its outline is not clipped at the edge. */
+export const DIAL_FACE_RADIUS = DIAL_CENTRE - 2;
+/** The day's AQI sits just above the centre and its category word below it. */
+export const DIAL_VALUE_Y = DIAL_CENTRE - 2;
+export const DIAL_NOTE_Y = DIAL_CENTRE + 18;
+/** The hours written on the dial: midnight, 06:00, noon and 18:00. */
+export const DIAL_LABEL_HOURS = [0, 6, 12, 18] as const;
 /** Bars grow from the inner ring outwards; the outing track runs just outside the tallest bar. */
 export const DIAL_INNER_RADIUS = 84;
 export const DIAL_OUTER_RADIUS = 148;
@@ -51,7 +57,8 @@ export function pointAt(minute: number, radius: number): DialPoint {
   };
 }
 
-function fix(point: DialPoint): string {
+/** A point as the "x y" pair SVG path data expects. */
+function coords(point: DialPoint): string {
   return `${point.x} ${point.y}`;
 }
 
@@ -68,11 +75,11 @@ export function sectorPath(
 ): string {
   const large = toMinute - fromMinute > HALF_DAY ? 1 : 0;
   return [
-    `M ${fix(pointAt(fromMinute, innerRadius))}`,
-    `L ${fix(pointAt(fromMinute, outerRadius))}`,
-    `A ${outerRadius} ${outerRadius} 0 ${large} 1 ${fix(pointAt(toMinute, outerRadius))}`,
-    `L ${fix(pointAt(toMinute, innerRadius))}`,
-    `A ${innerRadius} ${innerRadius} 0 ${large} 0 ${fix(pointAt(fromMinute, innerRadius))}`,
+    `M ${coords(pointAt(fromMinute, innerRadius))}`,
+    `L ${coords(pointAt(fromMinute, outerRadius))}`,
+    `A ${outerRadius} ${outerRadius} 0 ${large} 1 ${coords(pointAt(toMinute, outerRadius))}`,
+    `L ${coords(pointAt(toMinute, innerRadius))}`,
+    `A ${innerRadius} ${innerRadius} 0 ${large} 0 ${coords(pointAt(fromMinute, innerRadius))}`,
     'Z',
   ].join(' ');
 }
@@ -85,7 +92,9 @@ export function sectorPath(
 export function arcPath(fromMinute: number, toMinute: number, radius: number): string {
   const [start, end] = fromMinute <= toMinute ? [fromMinute, toMinute] : [toMinute, fromMinute];
   const large = end - start > HALF_DAY ? 1 : 0;
-  return `M ${fix(pointAt(start, radius))} A ${radius} ${radius} 0 ${large} 1 ${fix(pointAt(end, radius))}`;
+  const from = coords(pointAt(start, radius));
+  const to = coords(pointAt(end, radius));
+  return `M ${from} A ${radius} ${radius} 0 ${large} 1 ${to}`;
 }
 
 /**

@@ -16,7 +16,7 @@ import {
   sectorPath,
 } from '../../lib/plan/dial-geometry';
 import { SCALE_FLOOR_PM25, buildDialModel } from '../../lib/plan/dial-model';
-import { decisionsOf, hoursOf } from '../../lib/plan/plan-view';
+import { forDay } from '../../lib/plan/plan-view';
 import { READING, planFor, sampleHousehold } from './plan-fixture';
 
 const RADIUS = 100;
@@ -61,7 +61,7 @@ describe('dial model', () => {
     'draws one bar per %s hour with its text label',
     (day) => {
       const model = buildDialModel(plan, household, day);
-      const hours = hoursOf(plan, day);
+      const hours = forDay(plan.hours, day);
       expect(model.bars).toHaveLength(hours.length);
       for (const [index, bar] of model.bars.entries()) {
         const hour = hours[index];
@@ -74,7 +74,7 @@ describe('dial model', () => {
 
   it('numbers the outings like the cards and links only the ones that move', () => {
     const model = buildDialModel(plan, household, 'today');
-    const decisions = decisionsOf(plan, 'today');
+    const decisions = forDay(plan.decisions, 'today');
     expect(model.outings.map((outing) => outing.n)).toEqual(
       decisions.map((_d, index) => index + 1),
     );

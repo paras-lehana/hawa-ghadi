@@ -11,8 +11,9 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { AskTab, EMPTY_QUESTION_MESSAGE } from '../../components/plan/ask/AskTab';
 import { CommunityTab } from '../../components/plan/community/CommunityTab';
 import { COPIED_MESSAGE } from '../../components/plan/community/NoticeSheet';
-import { GEMINI_PROVENANCE, jsonResponse, renderAt, stubFetch } from '../helpers';
-import { TODAY, planFor, sampleHousehold } from './plan-fixture';
+import { GEMINI_PROVENANCE, jsonResponse, stubFetch } from '../helpers';
+import { planFor, sampleHousehold } from './plan-fixture';
+import { renderInPlan } from './render-in-plan';
 
 /** The written conversation only: the live region repeats each answer for screen readers, on purpose. */
 async function conversation(): Promise<ReturnType<typeof within>> {
@@ -29,7 +30,7 @@ afterEach(() => {
 
 describe('Community tab', () => {
   it('refuses a nameless community with an alert and focuses the name', async () => {
-    renderAt(<CommunityTab plan={plan} today={TODAY} />);
+    renderInPlan(<CommunityTab plan={plan} />);
     await userEvent.click(screen.getByRole('button', { name: 'Make the advisory' }));
     expect(screen.getByRole('alert')).toHaveTextContent(/one detail needs attention/i);
     const name = screen.getByLabelText('Its name');
@@ -39,7 +40,7 @@ describe('Community tab', () => {
   });
 
   it('builds the advisory with windows, GRAP, totals and every way to share it', async () => {
-    renderAt(<CommunityTab plan={plan} today={TODAY} />);
+    renderInPlan(<CommunityTab plan={plan} />);
     await userEvent.type(screen.getByLabelText('Its name'), 'Sunrise RWA');
     await userEvent.click(screen.getByRole('button', { name: 'Make the advisory' }));
     const advisory = await screen.findByRole('region', { name: /sunrise rwa/i });
@@ -63,7 +64,7 @@ describe('Community tab', () => {
 
   it('prints only the notice and clears the mark afterwards', async () => {
     const print = vi.spyOn(window, 'print').mockImplementation(() => undefined);
-    renderAt(<CommunityTab plan={plan} today={TODAY} />);
+    renderInPlan(<CommunityTab plan={plan} />);
     await userEvent.type(screen.getByLabelText('Its name'), 'Sunrise RWA');
     await userEvent.click(screen.getByRole('button', { name: 'Make the advisory' }));
     await userEvent.click(await screen.findByRole('button', { name: 'Print' }));
@@ -76,7 +77,7 @@ describe('Community tab', () => {
   it('copies the notice, and says so', async () => {
     const writeText = vi.fn().mockResolvedValue(undefined);
     Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
-    renderAt(<CommunityTab plan={plan} today={TODAY} />);
+    renderInPlan(<CommunityTab plan={plan} />);
     await userEvent.type(screen.getByLabelText('Its name'), 'Sunrise RWA');
     await userEvent.click(screen.getByRole('button', { name: 'Make the advisory' }));
     await userEvent.click(await screen.findByRole('button', { name: 'Copy the text' }));
@@ -97,7 +98,7 @@ describe('Ask tab', () => {
     stubFetch(
       jsonResponse({ kind: 'answer', answer: 'Later is cleaner.', provenance: GEMINI_PROVENANCE }),
     );
-    renderAt(<AskTab household={household} today={TODAY} onApply={() => undefined} />);
+    renderInPlan(<AskTab onApply={() => undefined} />);
     await userEvent.type(screen.getByLabelText('Your question'), 'Is 6 pm fine?');
     await userEvent.click(screen.getByRole('button', { name: 'Ask' }));
     expect(await (await conversation()).findByText('Later is cleaner.')).toBeVisible();
@@ -113,7 +114,7 @@ describe('Ask tab', () => {
         provenance: GEMINI_PROVENANCE,
       }),
     );
-    renderAt(<AskTab household={household} today={TODAY} onApply={() => undefined} />);
+    renderInPlan(<AskTab onApply={() => undefined} />);
     await userEvent.type(screen.getByLabelText('Your question'), 'What medicine should she take?');
     await userEvent.click(screen.getByRole('button', { name: 'Ask' }));
     const answer = (await (await conversation()).findByText(/ask a doctor/i)).closest(
@@ -134,7 +135,7 @@ describe('Ask tab', () => {
       }),
     );
     const onApply = vi.fn().mockReturnValue(undefined);
-    renderAt(<AskTab household={household} today={TODAY} onApply={onApply} />);
+    renderInPlan(<AskTab onApply={onApply} />);
     await userEvent.type(screen.getByLabelText('Your question'), 'Move the walk to 3 pm');
     await userEvent.click(screen.getByRole('button', { name: 'Ask' }));
     expect(await screen.findByText(/nothing changes until you press apply/i)).toBeVisible();
@@ -154,7 +155,7 @@ describe('Ask tab', () => {
         provenance: GEMINI_PROVENANCE,
       }),
     );
-    renderAt(<AskTab household={household} today={TODAY} onApply={() => 'That outing is gone.'} />);
+    renderInPlan(<AskTab onApply={() => 'That outing is gone.'} />);
     await userEvent.type(screen.getByLabelText('Your question'), 'Move it');
     await userEvent.click(screen.getByRole('button', { name: 'Ask' }));
     await userEvent.click(await screen.findByRole('button', { name: 'Apply this change' }));
@@ -168,7 +169,7 @@ describe('Ask tab', () => {
       jsonResponse({ kind: 'answer', answer: 'First answer.', provenance: GEMINI_PROVENANCE }),
       jsonResponse({ kind: 'answer', answer: 'Second answer.', provenance: GEMINI_PROVENANCE }),
     );
-    renderAt(<AskTab household={household} today={TODAY} onApply={() => undefined} />);
+    renderInPlan(<AskTab onApply={() => undefined} />);
     await userEvent.click(screen.getByRole('button', { name: 'Ask' }));
     expect(screen.getByRole('alert')).toHaveTextContent(EMPTY_QUESTION_MESSAGE);
     expect(screen.getByLabelText('Your question')).toHaveFocus();

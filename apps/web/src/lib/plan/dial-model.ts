@@ -1,11 +1,10 @@
 /**
- * The air clock's drawing plan for one day: an hour bar per hour, the family's outings on a track
- * and the cleanest and worst windows on a rail.
+ * The air clock's drawing plan for one day: a bar per hour, the outings on a track and the
+ * cleanest and worst windows on a rail.
  *
- * Responsibility: turn a plan into SVG path data and text labels (pure, no DOM), so the component
- * only maps them to elements. Bars encode PM2.5 twice, by height and by the category class the
- * component adds, and every shape has a text label for assistive technology. Boundary: reads the
- * plan, never changes it; the shared scale makes Today and Tomorrow directly comparable.
+ * Responsibility: SVG path data and a text label for every shape, so the component only maps them
+ * to elements. Bars show PM2.5 by height and by category colour, on one scale for both days, so
+ * Today and Tomorrow compare directly. Boundary: pure; reads the plan and never changes it.
  */
 import {
   type AqiCategory,
@@ -27,7 +26,7 @@ import {
   sectorPath,
 } from './dial-geometry';
 import { formatAmount } from './numbers';
-import { decisionsOf, hoursOf, outingInfo, windowsOf } from './plan-view';
+import { forDay, outingInfo } from './plan-view';
 import { hourStart, spanWords } from './time';
 import { CATEGORY_WORDS } from './words';
 
@@ -109,7 +108,7 @@ function outingOf(decision: Decision, household: Household, index: number): Dial
  */
 export function buildDialModel(plan: HouseholdPlan, household: Household, day: PlanDay): DialModel {
   const scale = scaleOf(plan);
-  const bars = hoursOf(plan, day).map((hour): DialBar => {
+  const bars = forDay(plan.hours, day).map((hour): DialBar => {
     const from = hour.hour * MINUTES_PER_HOUR;
     const to = from + MINUTES_PER_HOUR;
     const moved = Math.abs(hour.pm25 - hour.pm25Model) >= hour.pm25Model * BAND_VISIBLE_SHARE;
@@ -124,14 +123,16 @@ export function buildDialModel(plan: HouseholdPlan, household: Household, day: P
     };
   });
   const rail = (kind: DialRail['kind'], source: HouseholdPlan['cleanest']): DialRail[] =>
-    windowsOf(source, day).map((span) => ({
+    forDay(source, day).map((span) => ({
       kind,
       path: arcPath(minutesOfDay(span.start), minutesOfDay(span.end), DIAL_RAIL_RADIUS),
       label: `${kind === 'cleanest' ? 'Cleanest' : 'Worst'} window ${spanWords(span)}`,
     }));
   return {
     bars,
-    outings: decisionsOf(plan, day).map((decision, index) => outingOf(decision, household, index)),
+    outings: forDay(plan.decisions, day).map((decision, index) =>
+      outingOf(decision, household, index),
+    ),
     rails: [...rail('cleanest', plan.cleanest), ...rail('worst', plan.worst)],
   };
 }

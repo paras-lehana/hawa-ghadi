@@ -1,24 +1,23 @@
 /**
- * The plan page's body: title, then loading, an error with a retry, or the five-tab plan.
- *
- * Responsibility: run the plan hook for the household and show each state the way a reader needs
- * it (a status while the forecast loads, an alert with a retry if it cannot be used, focus on the
- * title when the plan appears). Boundary: no plan content; `PlanTabs` draws it.
+ * The plan page's body: the title, then the forecast loading, an error with a retry, or the
+ * five-tab plan. Focus lands on the title when the plan appears, so a screen reader announces it,
+ * and the tabs below read the household, day and version from the `PlanContext` provided here.
  */
 import { type ReactElement, useLayoutEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import type { Household } from '@hawa-ghadi/core/schemas';
-import type { saveHousehold } from '../../lib/household-state';
 import { PLAN_HEADING_ID, focusPlanHeading } from '../../lib/plan/focus';
+import { householdSummary } from '../../lib/plan/plan-view';
 import { useCategoryColours } from '../../lib/plan/use-category-colours';
 import { usePlan } from '../../lib/plan/use-plan';
 import { PageHero } from '../ui/PageHero';
+import { PlanContext, type PlanContextValue } from './plan-context';
 import { PlanTabs } from './PlanTabs';
 
 export interface PlanViewProps {
   readonly household: Household;
   readonly version: number;
-  readonly save: typeof saveHousehold;
+  readonly save: PlanContextValue['save'];
   /** A damaged share link that was ignored in favour of this session's household. */
   readonly linkError: string | undefined;
 }
@@ -29,8 +28,7 @@ export function PlanView({ household, version, save, linkError }: PlanViewProps)
   useCategoryColours(root);
   const ready = state.status === 'ready';
 
-  // Landing on the title when the plan first appears lets a screen reader announce the result; a
-  // layout effect does it in the same commit that shows the plan, so focus is never a beat behind.
+  // A layout effect moves focus in the same commit that shows the plan, never a beat behind.
   useLayoutEffect(() => {
     if (ready) focusPlanHeading();
   }, [ready]);
@@ -38,7 +36,7 @@ export function PlanView({ household, version, save, linkError }: PlanViewProps)
   return (
     <div className="container plan" ref={root}>
       <PageHero eyebrow="Air plan" title="Your air plan" headingId={PLAN_HEADING_ID}>
-        {`For ${household.place.name}: ${household.people.length} ${household.people.length === 1 ? 'person' : 'people'}, ${household.routines.length} ${household.routines.length === 1 ? 'outing' : 'outings'}.`}
+        {householdSummary(household)}
       </PageHero>
       {linkError === undefined ? null : (
         <p className="notice notice--error" role="alert">
@@ -64,14 +62,9 @@ export function PlanView({ household, version, save, linkError }: PlanViewProps)
         </div>
       ) : null}
       {state.status === 'ready' ? (
-        <PlanTabs
-          plan={state.plan}
-          air={state.air}
-          today={state.today}
-          household={household}
-          version={version}
-          save={save}
-        />
+        <PlanContext value={{ household, today: state.today, version, save }}>
+          <PlanTabs plan={state.plan} air={state.air} />
+        </PlanContext>
       ) : null}
     </div>
   );

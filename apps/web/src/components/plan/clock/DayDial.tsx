@@ -1,23 +1,25 @@
 /**
- * The air clock: a 24-hour dial of the day's PM2.5, with the family's outings on a track.
+ * The air clock: a 24-hour dial of the day's PM2.5 with the family's outings on a track.
  *
- * Responsibility: draw one bar per hour (taller means more PM2.5, coloured by category, outlined in
- * ink so the colour is never the only cue), the cleanest and worst windows on an inner rail (solid
- * and dashed), and each outing as a numbered marker, hollow for how it is done now and filled for
- * the suggested time, joined by a dotted arc. Noon is at the top. Boundary: pure drawing of the
- * `DialModel`; all geometry is SVG attributes (no inline style, CSP), and the same hours are in
- * the table below the dial for anyone who cannot use the picture.
+ * Responsibility: a bar per hour (taller means more PM2.5, coloured by category and outlined in
+ * ink, so colour is never the only cue), the cleanest and worst windows on an inner rail, and each
+ * outing's markers. Boundary: draws the `DialModel` with SVG attributes only (no inline style,
+ * CSP); the table below the dial carries the same hours for anyone who cannot use the picture.
  */
 import type { ReactElement } from 'react';
-import { clockOf } from '@hawa-ghadi/core';
-import type { DaySummary } from '@hawa-ghadi/core/schemas';
+import { MINUTES_PER_HOUR, type DaySummary } from '@hawa-ghadi/core/schemas';
 import {
   DIAL_CENTRE,
+  DIAL_FACE_RADIUS,
+  DIAL_LABEL_HOURS,
   DIAL_LABEL_RADIUS,
+  DIAL_NOTE_Y,
   DIAL_SIZE,
+  DIAL_VALUE_Y,
   pointAt,
 } from '../../../lib/plan/dial-geometry';
 import type { DialModel } from '../../../lib/plan/dial-model';
+import { hourStart } from '../../../lib/plan/time';
 import { CATEGORY_WORDS } from '../../../lib/plan/words';
 import { DialOutings } from './DialOutings';
 
@@ -25,9 +27,6 @@ export interface DayDialProps {
   readonly model: DialModel;
   readonly summary: DaySummary;
 }
-
-/** Hour labels: the four quarter-days, noon at the top. */
-const LABEL_MINUTES = [0, 360, 720, 1080] as const;
 
 export function DayDial({ model, summary }: DayDialProps): ReactElement {
   const description = `Air clock: ${summary.aqi}, ${CATEGORY_WORDS[summary.category]}. Taller bars mean more PM2.5. ${model.outings.map((o) => o.label).join('. ')}`;
@@ -39,7 +38,7 @@ export function DayDial({ model, summary }: DayDialProps): ReactElement {
         role="img"
         aria-label={description}
       >
-        <circle className="dial__face" cx={DIAL_CENTRE} cy={DIAL_CENTRE} r={DIAL_SIZE / 2 - 2} />
+        <circle className="dial__face" cx={DIAL_CENTRE} cy={DIAL_CENTRE} r={DIAL_FACE_RADIUS} />
         {model.bars.map((bar) => (
           <g key={bar.hour}>
             <path className={`dial__bar dial__bar--${bar.category}`} d={bar.path}>
@@ -55,18 +54,18 @@ export function DayDial({ model, summary }: DayDialProps): ReactElement {
             <title>{rail.label}</title>
           </path>
         ))}
-        {LABEL_MINUTES.map((minute) => {
-          const at = pointAt(minute, DIAL_LABEL_RADIUS);
+        {DIAL_LABEL_HOURS.map((hour) => {
+          const at = pointAt(hour * MINUTES_PER_HOUR, DIAL_LABEL_RADIUS);
           return (
-            <text key={minute} className="dial__hour" x={at.x} y={at.y}>
-              {clockOf(minute)}
+            <text key={hour} className="dial__hour" x={at.x} y={at.y}>
+              {hourStart(hour)}
             </text>
           );
         })}
-        <text className="dial__centre" x={DIAL_CENTRE} y={DIAL_CENTRE - 2}>
+        <text className="dial__centre" x={DIAL_CENTRE} y={DIAL_VALUE_Y}>
           {summary.aqi}
         </text>
-        <text className="dial__centre-note" x={DIAL_CENTRE} y={DIAL_CENTRE + 18}>
+        <text className="dial__centre-note" x={DIAL_CENTRE} y={DIAL_NOTE_Y}>
           {CATEGORY_WORDS[summary.category]}
         </text>
         <DialOutings outings={model.outings} />

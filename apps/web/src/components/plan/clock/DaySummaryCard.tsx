@@ -1,18 +1,18 @@
 /**
- * The day's headline: the AQI estimate in words and numbers, what to do about it and the
- * calibration chip.
- *
- * Responsibility: say plainly what the day looks like (category in text beside the number, main
- * pollutant, the 24-hour PM2.5 the index came from), list the engine's actions most important
- * first, and show the calibration chip and the implied GRAP stage for Delhi NCR. Boundary: every
- * figure and sentence is the engine's; this only lays them out and labels the estimate as one.
+ * The day's headline: the AQI estimate in numbers and words, the main pollutant and 24-hour PM2.5,
+ * the engine's actions most important first, the calibration chip and the implied GRAP stage.
  */
 import type { ReactElement } from 'react';
-import { AQI_CATEGORY_INFO, AQI_ESTIMATE_LABEL } from '@hawa-ghadi/core/domain';
+import { AQI_ESTIMATE_LABEL } from '@hawa-ghadi/core/domain';
 import type { DaySummary, HouseholdPlan } from '@hawa-ghadi/core/schemas';
 import { formatAmount } from '../../../lib/plan/numbers';
 import { DAY_WORDS } from '../../../lib/plan/time';
-import { AQI_ESTIMATE_NOTE, CATEGORY_WORDS, POLLUTANT_WORDS } from '../../../lib/plan/words';
+import {
+  AQI_ESTIMATE_NOTE,
+  CATEGORY_HEALTH_WORDS,
+  CATEGORY_WORDS,
+  POLLUTANT_WORDS,
+} from '../../../lib/plan/words';
 import { GrapBlock } from '../GrapBlock';
 import { CalibrationChip } from './CalibrationChip';
 
@@ -42,7 +42,7 @@ export function DaySummaryCard({ summary, plan }: DaySummaryCardProps): ReactEle
           {formatAmount(summary.meanPm25)} µg/m³
         </span>
       </p>
-      <p>{AQI_CATEGORY_INFO[summary.category].health.en}</p>
+      <p>{CATEGORY_HEALTH_WORDS[summary.category]}</p>
       <p className="muted">
         {AQI_ESTIMATE_NOTE}
         {plan.calibration.applied ? ' Adjusted to your reading.' : ''}

@@ -1,10 +1,9 @@
 /**
  * The words the plan tabs use for every closed list in the plan and community contracts.
  *
- * Responsibility: one `Record<Union, string>` per list (a new category, mask level or activity in
- * core is a compile error here until it has words) plus the few fixed sentences of the product
- * boundary. Boundary: labels only; the household's own lists are in `lib/labels.ts` and every
- * number comes from the engine.
+ * Responsibility: one `Record<Union, string>` per list, so a new category, mask level or activity
+ * in core is a compile error here until it has words, plus the fixed sentences shown beside the
+ * numbers. Boundary: labels only; the household's own lists are in `lib/labels.ts`.
  */
 import {
   AQI_CATEGORY_INFO,
@@ -22,15 +21,27 @@ import type {
   Swap,
 } from '@hawa-ghadi/core/schemas';
 
-/** The English category names, read from core's CPCB table so there is one copy of each word. */
-export const CATEGORY_WORDS: Readonly<Record<AqiCategory, string>> = {
-  good: AQI_CATEGORY_INFO.good.label.en,
-  satisfactory: AQI_CATEGORY_INFO.satisfactory.label.en,
-  moderate: AQI_CATEGORY_INFO.moderate.label.en,
-  poor: AQI_CATEGORY_INFO.poor.label.en,
-  'very-poor': AQI_CATEGORY_INFO['very-poor'].label.en,
-  severe: AQI_CATEGORY_INFO.severe.label.en,
-};
+/** A word for every AQI category, each read from core's CPCB table by `word`. */
+function perCategory(
+  word: (category: AqiCategory) => string,
+): Readonly<Record<AqiCategory, string>> {
+  return {
+    good: word('good'),
+    satisfactory: word('satisfactory'),
+    moderate: word('moderate'),
+    poor: word('poor'),
+    'very-poor': word('very-poor'),
+    severe: word('severe'),
+  };
+}
+
+/** The English category names. */
+export const CATEGORY_WORDS = perCategory((category) => AQI_CATEGORY_INFO[category].label.en);
+
+/** What each category means for health, in English. */
+export const CATEGORY_HEALTH_WORDS = perCategory(
+  (category) => AQI_CATEGORY_INFO[category].health.en,
+);
 
 export const POLLUTANT_WORDS: Readonly<Record<Pollutant, string>> = {
   pm25: 'PM2.5',
@@ -75,7 +86,7 @@ export const ACTIVITY_WORDS: Readonly<Record<GroupActivity, string>> = {
   'outdoor-event': GROUP_ACTIVITY_PROFILE['outdoor-event'].label,
 };
 
-/** What the numbers are and are not: shown with every AQI figure (research 01 §4.6). */
+/** What the numbers are and are not, shown with every AQI figure. */
 export const AQI_ESTIMATE_NOTE = 'From a forecast model, not a CPCB station reading.';
 
 /** Masks are advised beside the numbers and never counted in the savings. */

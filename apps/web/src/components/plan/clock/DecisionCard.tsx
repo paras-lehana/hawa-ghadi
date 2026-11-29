@@ -1,18 +1,16 @@
 /**
- * One outing's card: what changes, why, both ledgers, the mask advice and "Why this?".
- *
- * Responsibility: show how an outing is done now and how the plan suggests doing it (or that
- * nothing cleaner was feasible), with the engine's one-line reason, the Breathe-less and Emit-less
- * ledgers, the mask advice for the suggested time and links to put that time in Google Calendar
- * (and, for the metro or a bus, find the nearest station on Google Maps). Boundary: draws one
- * `Decision`; the number on the card matches the marker on the dial.
+ * One outing's card: how it is done now and the suggestion (or that nothing cleaner was feasible),
+ * the engine's reason, both ledgers, the mask advice, Calendar and station links, and "Why this?".
+ * Its number matches the outing's marker on the dial.
  */
 import type { ReactElement } from 'react';
-import type { Decision, Household, HouseholdPlan } from '@hawa-ghadi/core/schemas';
+import type { Decision, HouseholdPlan } from '@hawa-ghadi/core/schemas';
 import { TRAVEL_MODE_LABELS } from '../../../lib/labels';
 import { outingLinks } from '../../../lib/plan/links';
 import { outingInfo } from '../../../lib/plan/plan-view';
 import { MASK_NOTE, MASK_WORDS } from '../../../lib/plan/words';
+import { ExternalLink } from '../../ui/ExternalLink';
+import { usePlanContext } from '../plan-context';
 import { OutingLedgers } from './OutingLedgers';
 import { WhyThis } from './WhyThis';
 
@@ -20,18 +18,10 @@ export interface DecisionCardProps {
   readonly decision: Decision;
   readonly n: number;
   readonly plan: HouseholdPlan;
-  readonly household: Household;
-  /** The browser's date, so the Calendar event lands on the right day. */
-  readonly today: string;
 }
 
-export function DecisionCard({
-  decision,
-  n,
-  plan,
-  household,
-  today,
-}: DecisionCardProps): ReactElement {
+export function DecisionCard({ decision, n, plan }: DecisionCardProps): ReactElement {
+  const { household, today } = usePlanContext();
   const { title, who } = outingInfo(household, decision.routineId);
   const links = outingLinks(decision, household, today, title);
   const { current, suggested } = decision;
@@ -62,20 +52,16 @@ export function DecisionCard({
         )}
       </p>
       <p>{decision.reason}</p>
-      <OutingLedgers decision={decision} household={household} />
+      <OutingLedgers decision={decision} />
       <p className="decision__mask">
         <strong>{MASK_WORDS[decision.mask]}.</strong> <span className="muted">{MASK_NOTE}</span>
       </p>
       <p className="decision__links print-hide">
-        <a href={links.calendar} target="_blank" rel="noreferrer noopener">
-          Add {decision.suggested.start} to Google Calendar
-        </a>
+        <ExternalLink href={links.calendar}>Add {suggested.start} to Google Calendar</ExternalLink>
         {links.station === undefined ? null : (
           <>
             {' · '}
-            <a href={links.station.href} target="_blank" rel="noreferrer noopener">
-              {links.station.label}
-            </a>
+            <ExternalLink href={links.station.href}>{links.station.label}</ExternalLink>
           </>
         )}
       </p>

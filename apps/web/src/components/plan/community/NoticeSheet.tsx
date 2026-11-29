@@ -1,15 +1,13 @@
 /**
- * The ready-to-share notice and the four ways to send it: Gmail, WhatsApp, print, copy.
- *
- * Responsibility: show the notice lines as they will read, and offer a Gmail compose link and a
- * WhatsApp share link (both open a pre-filled screen; nothing is sent from here), Print (only this
- * notice goes to paper) and Copy (with a spoken confirmation, or a plain hint when the browser
- * blocks the clipboard). Boundary: draws `CommunityAdvisory.notice`; the text is the engine's.
+ * The ready-to-share notice and the ways to send it: Gmail and WhatsApp (each opens a pre-filled
+ * screen; nothing is sent from here), any email app, Print (this notice alone) and Copy, which
+ * confirms aloud or, when the browser blocks the clipboard, says how to copy by hand.
  */
 import { type ReactElement, useState } from 'react';
 import type { CommunityAdvisory } from '@hawa-ghadi/core/schemas';
 import { noticeText, shareLinks } from '../../../lib/plan/links';
 import { printNoticeOnly } from '../../../lib/plan/print-notice';
+import { ExternalLink } from '../../ui/ExternalLink';
 import { LiveRegion } from '../../ui/LiveRegion';
 
 export interface NoticeSheetProps {
@@ -43,15 +41,15 @@ export function NoticeSheet({ advisory }: NoticeSheetProps): ReactElement {
         ))}
       </div>
       <div className="actions print-hide">
-        <a className="button" href={links.gmail} target="_blank" rel="noreferrer noopener">
+        <ExternalLink className="button" href={links.gmail}>
           Open in Gmail
-        </a>
+        </ExternalLink>
         <a className="button" href={links.email}>
           Other email app
         </a>
-        <a className="button" href={links.whatsapp} target="_blank" rel="noreferrer noopener">
+        <ExternalLink className="button" href={links.whatsapp}>
           Share on WhatsApp
-        </a>
+        </ExternalLink>
         <button type="button" className="button" onClick={printNoticeOnly}>
           Print
         </button>

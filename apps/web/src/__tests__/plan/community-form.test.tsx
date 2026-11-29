@@ -1,16 +1,14 @@
 /**
- * Responsibility: the community form filled in field by field — kind, name, households, share who
- * might switch, activities, how families travel now and what they could switch to, and the usual
- * trip — then an advisory built from those answers.
- * Boundary: the plan is core's own; the form is read back from the screen, as the organiser sees it.
+ * The community form filled in field by field, read back from the screen as the organiser sees it,
+ * then an advisory built from those answers.
  */
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { COMMUNITY_KINDS, TRAVEL_MODES } from '@hawa-ghadi/core/schemas';
 import { CommunityTab } from '../../components/plan/community/CommunityTab';
-import { renderAt } from '../helpers';
-import { TODAY, planFor, sampleHousehold } from './plan-fixture';
+import { planFor, sampleHousehold } from './plan-fixture';
+import { renderInPlan } from './render-in-plan';
 
 const plan = planFor(sampleHousehold());
 
@@ -22,7 +20,7 @@ async function enter(field: HTMLElement, text: string): Promise<void> {
 
 describe('the community form', () => {
   it('takes every answer and builds the advisory for that community', async () => {
-    renderAt(<CommunityTab plan={plan} today={TODAY} />);
+    renderInPlan(<CommunityTab plan={plan} />);
     const [, otherKind = 'school'] = COMMUNITY_KINDS;
     const [, otherMode = 'metro'] = TRAVEL_MODES;
     const modes = TRAVEL_MODES.slice(-2);

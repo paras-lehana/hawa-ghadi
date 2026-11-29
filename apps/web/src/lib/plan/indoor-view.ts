@@ -1,11 +1,15 @@
 /**
- * Small view for the Indoor tab: purifier hours as readable runs.
- *
- * Responsibility: turn the engine's list of purifier "run on high" hours into runs ("22:00-07:00").
- * Boundary: pure; the hours come from the plan, and no number is invented.
+ * Small views for the Indoor tab: purifier hours as readable runs, and which habits risk carbon
+ * monoxide.
  */
 import { clockOf } from '@hawa-ghadi/core';
-import { MINUTES_PER_DAY, MINUTES_PER_HOUR, minutesOfDay } from '@hawa-ghadi/core/schemas';
+import { HABIT_PROFILE } from '@hawa-ghadi/core/domain';
+import {
+  type IndoorHabit,
+  MINUTES_PER_DAY,
+  MINUTES_PER_HOUR,
+  minutesOfDay,
+} from '@hawa-ghadi/core/schemas';
 
 /**
  * Hour starts merged into runs, in clock order. A run that crosses midnight appears as two runs,
@@ -27,4 +31,13 @@ export function hourRuns(starts: readonly string[]): readonly string[] {
     const end = to * MINUTES_PER_HOUR;
     return `${clockOf(from * MINUTES_PER_HOUR)}–${end >= MINUTES_PER_DAY ? '24:00' : clockOf(end)}`;
   });
+}
+
+/**
+ * Whether a habit burns fuel indoors that can give off carbon monoxide (core's safety flag).
+ * @example
+ * isCarbonMonoxideRisk('coal-angithi'); // true
+ */
+export function isCarbonMonoxideRisk(habit: IndoorHabit): boolean {
+  return HABIT_PROFILE[habit].co;
 }

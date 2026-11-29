@@ -1,9 +1,7 @@
 /**
- * "Why this?": the disclosure under every outing card.
- *
- * Responsibility: open to the rule, inputs, formula, sources and grade behind the suggestion, plus
- * the alternatives the engine weighed. A native <details> keeps it keyboard- and screen-reader
- * friendly with no script. Boundary: looks up the decision's trace entries in the plan; draws only.
+ * "Why this?" under every outing card: a native disclosure (keyboard and screen-reader friendly
+ * with no script) that opens to the rule, inputs, formula, sources and grade behind the suggestion,
+ * and the alternatives the engine weighed.
  */
 import type { ReactElement } from 'react';
 import type { Decision, HouseholdPlan } from '@hawa-ghadi/core/schemas';
@@ -19,9 +17,9 @@ export interface WhyThisProps {
 export function WhyThis({ plan, decision }: WhyThisProps): ReactElement {
   const entries = traceFor(plan, decision.traceIds);
   return (
-    <details className="why">
+    <details className="why-this">
       <summary>Why this?</summary>
-      <div className="why__body">
+      <div className="why-this__body">
         {entries.length === 0 ? (
           <p>{decision.reason}</p>
         ) : (

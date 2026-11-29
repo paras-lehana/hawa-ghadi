@@ -1,24 +1,19 @@
 /**
- * The Ask tab: questions about the plan, in English, Hindi or Hinglish.
- *
- * Responsibility: a question box (with a few example questions), the conversation newest first, and
- * the hand-off of a proposal's Apply to the plan page. Medical questions are refused and pointed to
- * a doctor, emergencies to 112; every number in an answer comes from the plan. Boundary: no
- * answering here; `useAsker` calls the server, which grounds and guards the answer.
+ * The Ask tab: a question box with example questions, the conversation newest first, and a
+ * proposal's Apply handed to the plan page. The server grounds and guards every answer (medical
+ * questions go to a doctor, emergencies to 112).
  */
 import { type FormEvent, type ReactElement, useRef, useState } from 'react';
 import { EMERGENCY_NUMBER } from '@hawa-ghadi/core/domain';
-import type { Household } from '@hawa-ghadi/core/schemas';
 import { MAX_QUESTION_CHARS } from '@hawa-ghadi/core/schemas';
-import type { Proposal } from '../../../lib/plan/proposal';
+import type { ApplyProposal } from '../../../lib/plan/proposal';
 import { exchanges, useAsker } from '../../../lib/plan/use-ask';
 import { LiveRegion } from '../../ui/LiveRegion';
+import { usePlanContext } from '../plan-context';
 import { AskExchange } from './AskExchange';
 
 export interface AskTabProps {
-  readonly household: Household;
-  readonly today: string;
-  readonly onApply: (proposal: Proposal) => string | undefined;
+  readonly onApply: ApplyProposal;
 }
 
 export const EMPTY_QUESTION_MESSAGE = 'Type a question first.';
@@ -30,7 +25,8 @@ const EXAMPLES = [
   'Move the walk to 3 pm',
 ] as const;
 
-export function AskTab({ household, today, onApply }: AskTabProps): ReactElement {
+export function AskTab({ onApply }: AskTabProps): ReactElement {
+  const { household, today } = usePlanContext();
   const { turns, pending, ask, settle } = useAsker(household, today);
   const [question, setQuestion] = useState('');
   const [problem, setProblem] = useState<string | undefined>();

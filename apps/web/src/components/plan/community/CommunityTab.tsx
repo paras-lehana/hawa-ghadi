@@ -1,19 +1,18 @@
 /**
  * The Community tab: an advisory for a housing society, a school or an office.
  *
- * Responsibility: collect the organiser's details, validate them with core's `communityInputSchema`
- * (a problem is announced and focus goes to the first invalid field), and build the advisory with
- * core's `buildAdvisory` from the plan's own hours. The advisory follows the plan: if the family's
- * plan changes, it is rebuilt from the same details. Boundary: no numbers are made here.
+ * Responsibility: collect the organiser's details, parse them with core's `communityInputSchema`
+ * (a problem is announced and focus goes to the first invalid field) and build the advisory with
+ * core's `buildAdvisory` from the plan's own hours, again whenever the plan changes. Boundary: no
+ * numbers are made here.
  */
 import { type ReactElement, useMemo, useState } from 'react';
 import { buildAdvisory } from '@hawa-ghadi/core/engine';
 import type { CommunityInput, HouseholdPlan } from '@hawa-ghadi/core/schemas';
-import { focusField } from '../../form/form-validation';
+import { type FieldErrors, focusField } from '../../form/form-validation';
 import {
   COMMUNITY_DEFAULTS,
   type CommunityDraft,
-  type CommunityErrors,
   parseCommunityDraft,
 } from '../../../lib/plan/community-form';
 import { AdvisoryView } from './AdvisoryView';
@@ -21,12 +20,11 @@ import { CommunityForm } from './CommunityForm';
 
 export interface CommunityTabProps {
   readonly plan: HouseholdPlan;
-  readonly today: string;
 }
 
-export function CommunityTab({ plan, today }: CommunityTabProps): ReactElement {
+export function CommunityTab({ plan }: CommunityTabProps): ReactElement {
   const [draft, setDraft] = useState<CommunityDraft>(COMMUNITY_DEFAULTS);
-  const [errors, setErrors] = useState<CommunityErrors>({});
+  const [errors, setErrors] = useState<FieldErrors>({});
   const [made, setMade] = useState<{ input: CommunityInput; count: number } | undefined>();
   // The advisory is rebuilt only when the organiser submits or the plan changes.
   const advisory = useMemo(
@@ -62,7 +60,7 @@ export function CommunityTab({ plan, today }: CommunityTabProps): ReactElement {
         </p>
       )}
       {advisory === undefined || made === undefined ? null : (
-        <AdvisoryView key={made.count} advisory={advisory} input={made.input} today={today} />
+        <AdvisoryView key={made.count} advisory={advisory} input={made.input} />
       )}
     </div>
   );

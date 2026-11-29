@@ -1,10 +1,7 @@
 /**
- * When the group's outdoor activities should happen, with a Calendar reminder for each.
- *
- * Responsibility: list every activity the organiser chose with the day, the window the engine
- * found in that day's own data, its advice and an "Add to Google Calendar" link (a pre-filled
- * template: nothing is saved until the organiser confirms it in Calendar). Boundary: draws
- * `CommunityAdvisory.activityWindows`; the windows are the engine's.
+ * When each of the group's outdoor activities should happen: the day, the window the engine found
+ * in that day's own data, its advice and a pre-filled Google Calendar reminder (nothing is saved
+ * until the organiser confirms it in Calendar).
  */
 import type { ReactElement } from 'react';
 import type { CommunityAdvisory } from '@hawa-ghadi/core/schemas';
@@ -12,13 +9,15 @@ import { reminderLinks } from '../../../lib/plan/links';
 import { formatAmount } from '../../../lib/plan/numbers';
 import { DAY_WORDS, spanWords } from '../../../lib/plan/time';
 import { ACTIVITY_WORDS, CATEGORY_WORDS } from '../../../lib/plan/words';
+import { ExternalLink } from '../../ui/ExternalLink';
+import { usePlanContext } from '../plan-context';
 
 export interface ActivityWindowsProps {
   readonly advisory: CommunityAdvisory;
-  readonly today: string;
 }
 
-export function ActivityWindows({ advisory, today }: ActivityWindowsProps): ReactElement {
+export function ActivityWindows({ advisory }: ActivityWindowsProps): ReactElement {
+  const { today } = usePlanContext();
   const links = reminderLinks(advisory, today);
   return (
     <section aria-labelledby="windows-for-heading">
@@ -35,14 +34,9 @@ export function ActivityWindows({ advisory, today }: ActivityWindowsProps): Reac
               </p>
               <p>{entry.advice}</p>
               {reminder === undefined ? null : (
-                <a
-                  className="button"
-                  href={reminder.href}
-                  target="_blank"
-                  rel="noreferrer noopener"
-                >
+                <ExternalLink className="button" href={reminder.href}>
                   Add to Google Calendar
-                </a>
+                </ExternalLink>
               )}
             </li>
           );

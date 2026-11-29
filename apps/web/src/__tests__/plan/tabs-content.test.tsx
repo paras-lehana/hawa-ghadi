@@ -59,7 +59,7 @@ describe('Swaps tab', () => {
   const swaps = rankSwaps(plan.swaps);
 
   it('lists the swaps best first with all four ledger lines and an honest empty what-if', () => {
-    renderAt(<SwapsTab plan={plan} />);
+    renderAt(<SwapsTab plan={plan} budget={household.home.budget} />);
     const boxes = screen.getAllByRole('checkbox');
     expect(boxes).toHaveLength(swaps.length);
     expect(screen.getByText('Nothing ticked yet.')).toBeVisible();
@@ -82,7 +82,7 @@ describe('Swaps tab', () => {
   });
 
   it('updates the announced weekly totals as swaps are ticked and cleared', async () => {
-    renderAt(<SwapsTab plan={plan} />);
+    renderAt(<SwapsTab plan={plan} budget={household.home.budget} />);
     const status = screen.getByRole('status');
     const [first] = screen.getAllByRole('checkbox');
     if (first === undefined) throw new Error('the sample plan has swaps');
@@ -99,7 +99,7 @@ describe('Swaps tab', () => {
     const [lead] = swaps;
     if (lead === undefined) throw new Error('the sample plan has swaps');
     const rival = { ...lead, id: `${lead.id}-rival`, title: 'A rival way' };
-    renderAt(<SwapsTab plan={{ ...plan, swaps: [lead, rival] }} />);
+    renderAt(<SwapsTab plan={{ ...plan, swaps: [lead, rival] }} budget={household.home.budget} />);
     const [one, two] = screen.getAllByRole('checkbox');
     if (one === undefined || two === undefined) throw new Error('two swaps expected');
     await userEvent.click(one);

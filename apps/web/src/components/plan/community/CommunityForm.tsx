@@ -1,21 +1,17 @@
 /**
- * The organiser's form: what kind of community, how big, which activities to time and the trip
- * families could switch.
- *
- * Responsibility: hold the two halves in one labelled form, share the draft's setter and hand a
- * submit to the tab; a problem is announced by the tab and focus goes to the first invalid field.
- * Boundary: controlled by the tab, which parses the draft with core's schema; no advisory is built
- * here.
+ * The organiser's form: its two halves in one labelled form, sharing the draft's setter and the
+ * field errors. Controlled by the tab, which parses the draft and announces any problem.
  */
 import type { FormEvent, ReactElement } from 'react';
-import type { CommunityDraft, CommunityErrors } from '../../../lib/plan/community-form';
+import type { CommunityDraft } from '../../../lib/plan/community-form';
 import { FormErrorsContext } from '../../form/form-context';
+import type { FieldErrors } from '../../form/form-validation';
 import { CommunityBasics } from './CommunityBasics';
 import { CommunityTrips } from './CommunityTrips';
 
 export interface CommunityFormProps {
   readonly draft: CommunityDraft;
-  readonly errors: CommunityErrors;
+  readonly errors: FieldErrors;
   readonly onChange: (next: CommunityDraft) => void;
   readonly onSubmit: () => void;
 }

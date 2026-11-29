@@ -1,14 +1,15 @@
 /**
- * "Explain this plan": one request per day for the plan's words in the family's language.
+ * "Explain this plan": the day's plan in the family's language.
  *
- * Responsibility: call POST /api/ai/explain on demand (never on page load, so the free model quota
- * is spent only when a family asks), keep the latest answer for the day and household it was asked
- * for, and drop it when either changes. Boundary: no markup. The server recomputes the plan from
- * the same forecast and only lets numbers the engine produced into the paragraphs.
+ * Responsibility: call POST /api/ai/explain only when the family asks (never on page load, so the
+ * free model quota is spent on purpose) and keep the answer for the day and household version it
+ * was asked for. Boundary: no markup; the server recomputes the plan and lets only numbers the
+ * engine produced into the paragraphs.
  */
-import { useEffect, useRef, useState } from 'react';
-import type { Household, PlanDay, Provenance } from '@hawa-ghadi/core/schemas';
-import { explainPlan } from '../api';
+import { useState } from 'react';
+import type { ExplainResponse, Household, PlanDay, Provenance } from '@hawa-ghadi/core/schemas';
+import { type ApiResult, explainPlan } from '../api';
+import { useLatestRequest } from './use-latest-request';
 
 type ExplainState =
   | { readonly status: 'idle' }
@@ -27,6 +28,12 @@ export interface Explainer {
 
 const IDLE: ExplainState = { status: 'idle' };
 
+function answerState(result: ApiResult<ExplainResponse>): ExplainState {
+  return result.ok
+    ? { status: 'ready', paragraphs: result.value.paragraphs, provenance: result.value.provenance }
+    : { status: 'error', message: result.error.message };
+}
+
 /**
  * The explainer for one day of one household.
  * @example
@@ -40,28 +47,14 @@ export function useExplainer(
 ): Explainer {
   const key = `${version}:${day}`;
   const [answer, setAnswer] = useState<{ key: string; state: ExplainState } | undefined>();
-  const pending = useRef<AbortController | null>(null);
-
-  useEffect(() => () => pending.current?.abort(), []);
+  const run = useLatestRequest();
 
   function explain(): void {
-    pending.current?.abort();
-    const controller = new AbortController();
-    pending.current = controller;
     setAnswer({ key, state: { status: 'loading' } });
-    void explainPlan({ household, day, today }, controller.signal).then((result) => {
-      if (controller.signal.aborted) return;
-      setAnswer({
-        key,
-        state: result.ok
-          ? {
-              status: 'ready',
-              paragraphs: result.value.paragraphs,
-              provenance: result.value.provenance,
-            }
-          : { status: 'error', message: result.error.message },
-      });
-    });
+    run(
+      (signal) => explainPlan({ household, day, today }, signal),
+      (result) => setAnswer({ key, state: answerState(result) }),
+    );
   }
 
   // An answer belongs to the day and household it was asked for; anything else starts again.

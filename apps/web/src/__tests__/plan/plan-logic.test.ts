@@ -93,11 +93,15 @@ describe('swap what-if', () => {
   it('adds the ticked swaps’ weekly ranges and counts the ones with no price', () => {
     const unpriced = { ...other, costInrPerWeek: null };
     const totals = swapTotals([first, unpriced], new Set([first.id, unpriced.id]));
-    expect(totals.breatheLessUg.mid).toBeCloseTo(first.breatheLessUgPerWeek.mid * 2);
-    expect(totals.emitLessCo2Kg.high).toBeCloseTo(first.emitLessCo2KgPerWeek.high * 2);
-    expect(totals.unpriced).toBe(1);
-    expect(totals.costInr).toBe(first.costInrPerWeek ?? 0);
-    expect(swapTotals(swaps, new Set()).breatheLessUg).toEqual({ low: 0, mid: 0, high: 0 });
+    expect(totals.count).toBe(2);
+    expect(totals.ledger.breatheLessUgPerWeek.mid).toBeCloseTo(first.breatheLessUgPerWeek.mid * 2);
+    expect(totals.ledger.emitLessCo2KgPerWeek.high).toBeCloseTo(
+      first.emitLessCo2KgPerWeek.high * 2,
+    );
+    expect(totals.cost).toEqual({ inrPerWeek: first.costInrPerWeek ?? 0, unpriced: 1 });
+    const none = swapTotals(swaps, new Set());
+    expect(none.count).toBe(0);
+    expect(none.ledger.breatheLessUgPerWeek).toEqual({ low: 0, mid: 0, high: 0 });
   });
 });
 

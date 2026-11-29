@@ -1,10 +1,6 @@
 /**
- * The Indoor, Swaps, Community and Ask tabs, and the print rules for the community notice.
- *
- * Responsibility: phone-first single columns of cards. A swap shows its tick, fill and weight when
- * chosen; a refusal in Ask is boxed and labelled in words; the notice sheet is plain paper text
- * that prints alone (`data-print="notice"` on <html>, set for one print job by `printNoticeOnly`).
- * Boundary: shared surfaces are surfaces.css, form controls are forms.css.
+ * The Indoor, Swaps, Community and Ask tabs as phone-first columns of cards, and the print rules
+ * that send only the community notice to paper (`data-print="notice"`, set by `printNoticeOnly`).
  */
 .indoor,
 .swaps,
@@ -60,10 +56,6 @@
 .swap__effort {
   font-weight: 400;
   color: var(--color-text-muted);
-}
-
-.ledger-list {
-  padding-left: 1.25rem;
 }
 
 .swaps__totals {

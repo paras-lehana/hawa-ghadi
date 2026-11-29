@@ -1,12 +1,10 @@
 /**
- * One swap: a "what if" checkbox, what it asks of the family and what it changes each week.
- *
- * Responsibility: a native checkbox (large target, a visible tick) beside the swap's title and
- * effort, its plain-language detail, which includes the trade-off, and the four ledger lines.
- * Boundary: controlled; the tab owns the ticks and the one-per-group rule.
+ * One swap: a "what if" checkbox beside its title and effort, the detail (which names any
+ * trade-off) and its weekly ledger. The tab owns the ticks and the one-per-group rule.
  */
 import type { ReactElement } from 'react';
 import type { Swap } from '@hawa-ghadi/core/schemas';
+import { swapCost } from '../../../lib/plan/swap-totals';
 import { EFFORT_WORDS } from '../../../lib/plan/words';
 import { LedgerList } from './LedgerList';
 
@@ -31,12 +29,7 @@ export function SwapRow({ swap, checked, onChange }: SwapRowProps): ReactElement
         </span>
       </label>
       <p>{swap.detail}</p>
-      <LedgerList
-        breatheLessUg={swap.breatheLessUgPerWeek}
-        emitLessPm25G={swap.emitLessPm25GPerWeek}
-        emitLessCo2Kg={swap.emitLessCo2KgPerWeek}
-        costInr={swap.costInrPerWeek}
-      />
+      <LedgerList ledger={swap} cost={swapCost(swap)} />
     </li>
   );
 }

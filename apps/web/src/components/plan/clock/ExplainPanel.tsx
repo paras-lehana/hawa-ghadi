@@ -1,19 +1,16 @@
 /**
- * "Explain this plan": the day's plan in plain words, with who wrote it.
- *
- * Responsibility: a button that asks the explainer for the chosen day (nothing is sent until the
- * family presses it), then shows the paragraphs with the provenance badge (Gemini and its model,
- * or the labelled offline helper and why) and a note that every number comes from the plan above.
- * Boundary: the paragraphs are the server's, already checked so that no number appears that the
- * engine did not produce; a polite live region says when the work starts and when it is ready.
+ * "Explain this plan": a button that asks for the chosen day's plan in plain words (nothing is sent
+ * until the family presses it), then the paragraphs with who wrote them (Gemini, or the labelled
+ * offline helper). A polite live region says when the work starts and when it is ready.
  */
 import type { ReactElement } from 'react';
-import type { Household, PlanDay } from '@hawa-ghadi/core/schemas';
-import { useExplainer } from '../../../lib/plan/use-explain';
+import type { PlanDay } from '@hawa-ghadi/core/schemas';
 import { DAY_WORDS } from '../../../lib/plan/time';
+import { useExplainer } from '../../../lib/plan/use-explain';
 import { LiveRegion } from '../../ui/LiveRegion';
 import { ProvenanceBadge } from '../../ui/ProvenanceBadge';
 import { Words } from '../../ui/Words';
+import { usePlanContext } from '../plan-context';
 
 /** What the live region says in each state (an error has its own alert). */
 const ANNOUNCEMENTS = {
@@ -24,13 +21,11 @@ const ANNOUNCEMENTS = {
 } as const;
 
 export interface ExplainPanelProps {
-  readonly household: Household;
-  readonly today: string;
   readonly day: PlanDay;
-  readonly version: number;
 }
 
-export function ExplainPanel({ household, today, day, version }: ExplainPanelProps): ReactElement {
+export function ExplainPanel({ day }: ExplainPanelProps): ReactElement {
+  const { household, today, version } = usePlanContext();
   const { state, explain } = useExplainer(household, today, day, version);
   const loading = state.status === 'loading';
   return (

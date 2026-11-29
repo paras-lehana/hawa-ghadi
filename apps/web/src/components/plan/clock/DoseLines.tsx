@@ -1,23 +1,21 @@
 /**
- * What each person breathes in over the whole day, now and with the plan.
- *
- * Responsibility: one line per person with the day's inhaled PM2.5 as a range (indoors included),
- * the share the plan keeps out, and the cigarette-equivalent, always labelled "rough". Boundary:
- * draws the engine's `DoseLine`s; masks are not folded into these savings.
+ * What each person breathes in over the whole day, now and with the plan (indoors included), the
+ * share the plan keeps out, and a cigarette equivalent that is always labelled "rough".
  */
 import type { ReactElement } from 'react';
 import { CIGARETTE_NOTE } from '@hawa-ghadi/core/domain';
-import type { DoseLine, Household } from '@hawa-ghadi/core/schemas';
+import type { DoseLine } from '@hawa-ghadi/core/schemas';
 import { AGE_BAND_LABELS } from '../../../lib/labels';
 import { formatCigarettes, formatShare, midWithRange } from '../../../lib/plan/numbers';
 import { personName } from '../../../lib/plan/plan-view';
+import { usePlanContext } from '../plan-context';
 
 export interface DoseLinesProps {
   readonly doses: readonly DoseLine[];
-  readonly household: Household;
 }
 
-export function DoseLines({ doses, household }: DoseLinesProps): ReactElement | null {
+export function DoseLines({ doses }: DoseLinesProps): ReactElement | null {
+  const { household } = usePlanContext();
   if (doses.length === 0) return null;
   return (
     <section className="doses" aria-labelledby="doses-heading">

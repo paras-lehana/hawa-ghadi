@@ -1,23 +1,17 @@
 /**
- * Read-only views over a plan: what belongs to one day, who and what an outing is, and the dose
- * one move saves.
- *
- * Responsibility: small pure selectors the tabs share, so each component receives exactly the slice
- * it draws. Boundary: nothing here builds or changes a plan; the one derived figure, the dose
- * saved by a move, is a plain subtraction of two engine values and is labelled that way.
+ * Read-only views over a plan and its household: one day's items, who and what an outing is, the
+ * household in one line, and the dose one move saves (a subtraction of two engine values).
  */
 import type {
-  AirWindow,
   Decision,
-  DoseLine,
   Household,
   HouseholdPlan,
-  HourAir,
   PlanDay,
   Range,
   Routine,
   TraceEntry,
 } from '@hawa-ghadi/core/schemas';
+import { PERCENT_PER_SHARE, countWords } from './numbers';
 
 /** An outing with the household's own name for it. */
 export interface OutingInfo {
@@ -36,20 +30,27 @@ export interface SavedDose {
   readonly savedPct: number;
 }
 
-export function hoursOf(plan: HouseholdPlan, day: PlanDay): readonly HourAir[] {
-  return plan.hours.filter((hour) => hour.day === day);
+/**
+ * The items of one planned day: hours, windows, decisions or doses.
+ * @example
+ * forDay(plan.hours, 'tomorrow').length; // 24
+ */
+export function forDay<T extends { readonly day: PlanDay }>(
+  items: readonly T[],
+  day: PlanDay,
+): readonly T[] {
+  return items.filter((item) => item.day === day);
 }
 
-export function windowsOf(windows: readonly AirWindow[], day: PlanDay): readonly AirWindow[] {
-  return windows.filter((span) => span.day === day);
-}
-
-export function decisionsOf(plan: HouseholdPlan, day: PlanDay): readonly Decision[] {
-  return plan.decisions.filter((decision) => decision.day === day);
-}
-
-export function dosesOf(plan: HouseholdPlan, day: PlanDay): readonly DoseLine[] {
-  return plan.doses.filter((dose) => dose.day === day);
+/**
+ * The household in one line, under the plan's title.
+ * @example
+ * householdSummary(household); // 'For Dwarka: 4 people, 4 outings.'
+ */
+export function householdSummary(household: Household): string {
+  const people = countWords(household.people.length, 'person', 'people');
+  const outings = countWords(household.routines.length, 'outing', 'outings');
+  return `For ${household.place.name}: ${people}, ${outings}.`;
 }
 
 /**
@@ -97,7 +98,7 @@ export function savedDoses(household: Household, decision: Decision): readonly S
       current: line.currentUg,
       suggested: line.suggestedUg,
       savedUg,
-      savedPct: line.currentUg.mid > 0 ? (savedUg / line.currentUg.mid) * 100 : 0,
+      savedPct: line.currentUg.mid > 0 ? (savedUg / line.currentUg.mid) * PERCENT_PER_SHARE : 0,
     };
   });
 }

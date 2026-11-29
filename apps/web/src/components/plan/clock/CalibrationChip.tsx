@@ -6,9 +6,10 @@
  * family to add a reading when none was. Boundary: text from the engine's `calibration`; adding a
  * reading happens on the family form.
  */
+import type { HouseholdPlan } from '@hawa-ghadi/core/schemas';
 import type { ReactElement } from 'react';
 import { Link } from 'react-router-dom';
-import type { HouseholdPlan } from '@hawa-ghadi/core/schemas';
+import { ELEMENT_IDS } from '../../ui/element-ids';
 
 export interface CalibrationChipProps {
   readonly calibration: HouseholdPlan['calibration'];
@@ -22,7 +23,8 @@ export function CalibrationChip({ calibration }: CalibrationChipProps): ReactEle
     return (
       <p className="chip chip--plain">
         <strong>Forecast model level.</strong> {calibration.note}{' '}
-        <Link to="/#reading-heading">Add a reading you trust</Link> to set the level.
+        <Link to={`/#${ELEMENT_IDS.readingHeading}`}>Add a reading you trust</Link> to set the
+        level.
       </p>
     );
   }

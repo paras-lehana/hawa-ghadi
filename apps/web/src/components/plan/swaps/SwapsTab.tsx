@@ -1,26 +1,29 @@
 /**
- * The Swaps tab: ranked sustainable alternatives and a "what if" for the weekly ledger.
- *
- * Responsibility: list the swaps best first, let the family tick the ones they would try (one per
- * group, so a change is never counted twice) and announce the new weekly totals to screen readers
- * as they change. The whole plan's weekly ledger is shown beside the what-if. Boundary: totals are
- * the engine's weekly ranges added up; no swap's figures are recomputed.
+ * The Swaps tab: sustainable alternatives best first, a "what if" where the family ticks the ones
+ * they would try (one per group, so no change counts twice) with the weekly totals announced as
+ * they change, and the whole plan's weekly ledger.
  */
 import { type ReactElement, useMemo, useState } from 'react';
 import type { Budget, HouseholdPlan } from '@hawa-ghadi/core/schemas';
 import { BUDGET_LABELS } from '../../../lib/labels';
-import { rankSwaps, swapTotals, toggleSwap } from '../../../lib/plan/swap-totals';
+import {
+  NOTHING_TICKED,
+  rankSwaps,
+  swapTotals,
+  tickedWords,
+  toggleSwap,
+} from '../../../lib/plan/swap-totals';
 import { LedgerList } from './LedgerList';
 import { SwapRow } from './SwapRow';
 
 export interface SwapsTabProps {
   readonly plan: HouseholdPlan;
-  /** The household's budget: with nothing to spend, swaps that cost money are hidden, and the empty state says so. */
-  readonly budget?: Budget | undefined;
+  /** With nothing to spend, swaps that cost money are hidden, and the empty state says so. */
+  readonly budget: Budget;
 }
 
 /** Why no swap is listed: a budget of nothing hides every swap with a price, which is most of them. */
-function EmptySwaps({ budget }: { readonly budget: Budget | undefined }): ReactElement {
+function EmptySwaps({ budget }: { readonly budget: Budget }): ReactElement {
   if (budget === 'no-spend') {
     return (
       <p className="notice">
@@ -39,7 +42,6 @@ export function SwapsTab({ plan, budget }: SwapsTabProps): ReactElement {
   const swaps = useMemo(() => rankSwaps(plan.swaps), [plan.swaps]);
   const [ticked, setTicked] = useState<ReadonlySet<string>>(new Set());
   const totals = swapTotals(swaps, ticked);
-  const count = swaps.filter((swap) => ticked.has(swap.id)).length;
   return (
     <div className="swaps">
       <h2>Swaps</h2>
@@ -49,21 +51,14 @@ export function SwapsTab({ plan, budget }: SwapsTabProps): ReactElement {
       </p>
       <section className="card swaps__totals" aria-labelledby="totals-heading">
         <h3 id="totals-heading">Your what-if, per week</h3>
+        {/* The visible totals are the live region, so each change is read out once. */}
         <div role="status" aria-live="polite" aria-atomic="true">
-          {count === 0 ? (
-            <p className="muted">Nothing ticked yet.</p>
+          {totals.count === 0 ? (
+            <p className="muted">{NOTHING_TICKED}</p>
           ) : (
             <>
-              <p>
-                {count} {count === 1 ? 'swap' : 'swaps'} ticked:
-              </p>
-              <LedgerList
-                breatheLessUg={totals.breatheLessUg}
-                emitLessPm25G={totals.emitLessPm25G}
-                emitLessCo2Kg={totals.emitLessCo2Kg}
-                costInr={totals.costInr}
-                unpriced={totals.unpriced}
-              />
+              <p>{tickedWords(totals.count)}</p>
+              <LedgerList ledger={totals.ledger} cost={totals.cost} />
             </>
           )}
         </div>
@@ -87,11 +82,7 @@ export function SwapsTab({ plan, budget }: SwapsTabProps): ReactElement {
         <p className="muted">
           Every suggested time change and swap together, without counting any change twice.
         </p>
-        <LedgerList
-          breatheLessUg={plan.ledger.breatheLessUgPerWeek}
-          emitLessPm25G={plan.ledger.emitLessPm25GPerWeek}
-          emitLessCo2Kg={plan.ledger.emitLessCo2KgPerWeek}
-        />
+        <LedgerList ledger={plan.ledger} />
       </section>
     </div>
   );

@@ -1,10 +1,9 @@
 /**
  * The community advisory form's draft: text fields as typed, parsed into core's input contract.
  *
- * Responsibility: hold what an organiser typed (numbers stay text until they are valid, so a
- * half-typed "2" is never rewritten), and turn it into `CommunityInput` with `communityInputSchema`,
- * the same contract the engine trusts, or into one plain-language message per field. Boundary: no
- * markup and no advisory building; the tab calls core's `buildAdvisory` with the parsed input.
+ * Responsibility: keep what an organiser typed (numbers stay text until valid, so a half-typed "2"
+ * is never rewritten) and parse it with `communityInputSchema`, the contract the engine trusts, or
+ * give one plain message per field. Boundary: no markup; the tab builds the advisory.
  */
 import { err, ok, type Result } from '@hawa-ghadi/core';
 import {
@@ -16,6 +15,8 @@ import {
   MAX_DISTANCE_KM,
   communityInputSchema,
 } from '@hawa-ghadi/core/schemas';
+import type { FieldErrors } from '../../components/form/form-validation';
+import { PERCENT_PER_SHARE } from './numbers';
 
 export interface CommunityDraft {
   readonly kind: CommunityKind;
@@ -29,9 +30,6 @@ export interface CommunityDraft {
   readonly tripKm: string;
 }
 
-/** Element id → message, keyed the way `Field` and `CheckGroup` look their errors up. */
-export type CommunityErrors = Readonly<Record<string, string>>;
-
 /** A mid-sized society whose families drive a short trip and could take the metro. */
 export const COMMUNITY_DEFAULTS: CommunityDraft = {
   kind: 'society',
@@ -43,8 +41,6 @@ export const COMMUNITY_DEFAULTS: CommunityDraft = {
   switchTo: 'metro',
   tripKm: '8',
 };
-
-const PERCENT = 100;
 
 /** The contract's field names → the id of the control that shows them, and its message. */
 export const COMMUNITY_FIELDS = {
@@ -64,6 +60,10 @@ export const COMMUNITY_FIELDS = {
   },
 } as const;
 
+/** `COMMUNITY_FIELDS` keyed for lookup by the field name a schema issue points at. */
+const FIELD_BY_NAME: ReadonlyMap<string, { readonly id: string; readonly message: string }> =
+  new Map(Object.entries(COMMUNITY_FIELDS));
+
 /** A number box's text as a number; blank or junk is NaN, which the schema refuses. */
 function toNumber(text: string): number {
   return text.trim() === '' ? Number.NaN : Number(text);
@@ -74,14 +74,12 @@ function toNumber(text: string): number {
  * @example
  * parseCommunityDraft({ ...COMMUNITY_DEFAULTS, name: 'Sunrise RWA' }); // { ok: true, value: … }
  */
-export function parseCommunityDraft(
-  draft: CommunityDraft,
-): Result<CommunityInput, CommunityErrors> {
+export function parseCommunityDraft(draft: CommunityDraft): Result<CommunityInput, FieldErrors> {
   const parsed = communityInputSchema.safeParse({
     kind: draft.kind,
     name: draft.name,
     households: toNumber(draft.households),
-    adoption: toNumber(draft.adoptionPct) / PERCENT,
+    adoption: toNumber(draft.adoptionPct) / PERCENT_PER_SHARE,
     activities: draft.activities,
     usualMode: draft.usualMode,
     switchTo: draft.switchTo,
@@ -90,12 +88,9 @@ export function parseCommunityDraft(
   if (parsed.success) return ok(parsed.data);
   const errors: Record<string, string> = {};
   for (const issue of parsed.error.issues) {
-    const head = issue.path[0];
-    const field =
-      typeof head === 'string'
-        ? Object.entries(COMMUNITY_FIELDS).find(([key]) => key === head)
-        : undefined;
-    if (field !== undefined) errors[field[1].id] = field[1].message;
+    const name = issue.path[0];
+    const field = typeof name === 'string' ? FIELD_BY_NAME.get(name) : undefined;
+    if (field !== undefined) errors[field.id] = field.message;
   }
   return err(errors);
 }

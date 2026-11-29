@@ -1,22 +1,20 @@
 /**
- * The Today / Tomorrow switch above the air clock.
- *
- * Responsibility: two toggle buttons (aria-pressed), each naming its day and date, so the dial and
- * every card below follow the chosen day. Boundary: controlled; the tab owns the chosen day, and a
- * day the forecast does not cover (no tomorrow yet) is simply not offered.
+ * The Today / Tomorrow switch above the air clock: toggle buttons that name each day and its date.
+ * A day the forecast does not cover (no tomorrow yet) is simply not offered.
  */
 import type { ReactElement } from 'react';
 import type { PlanDay } from '@hawa-ghadi/core/schemas';
 import { DAY_WORDS, formatShortDate, planDayDate } from '../../../lib/plan/time';
+import { usePlanContext } from '../plan-context';
 
 export interface DaySwitchProps {
   readonly days: readonly PlanDay[];
   readonly value: PlanDay;
-  readonly today: string;
   readonly onChange: (day: PlanDay) => void;
 }
 
-export function DaySwitch({ days, value, today, onChange }: DaySwitchProps): ReactElement {
+export function DaySwitch({ days, value, onChange }: DaySwitchProps): ReactElement {
+  const { today } = usePlanContext();
   return (
     <div role="group" aria-label="Choose the day" className="day-switch print-hide">
       {days.map((day) => (
