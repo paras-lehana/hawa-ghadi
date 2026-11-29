@@ -10,8 +10,9 @@
  * the domain table; every value is labelled an estimate by whoever shows it.
  */
 import { BULLETIN_HOUR, CO_AVERAGE_HOURS, MIN_AVERAGE_HOURS } from '../domain/air/calibration.js';
-import { CO_MG_PER_UG, NAQI_INDEX_UPPER, NAQI_UPPER } from '../domain/air/naqi.js';
-import { HOURS_PER_DAY } from '../dates.js';
+import { NAQI_INDEX_UPPER, NAQI_UPPER } from '../domain/air/naqi.js';
+import { MG_PER_UG } from '../domain/units.js';
+import { HOURS_PER_DAY } from '../schemas/common.js';
 import { POLLUTANTS, type Pollutant } from '../schemas/air.js';
 import { MAX_AQI } from '../schemas/limits.js';
 import { AQI_CATEGORIES, type AqiCategory } from '../schemas/plan.js';
@@ -45,7 +46,7 @@ export function categoryOf(aqi: number): AqiCategory {
  * subIndex('pm25', 105); // 250 (halfway through Poor, 90 to 120)
  */
 export function subIndex(pollutant: Pollutant, value: number): number {
-  const concentration = pollutant === 'co' ? value * CO_MG_PER_UG : value;
+  const concentration = pollutant === 'co' ? value * MG_PER_UG : value;
   const uppers = NAQI_UPPER[pollutant];
   let lowConcentration = 0;
   let lowIndex = 0;

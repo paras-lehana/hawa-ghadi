@@ -8,7 +8,6 @@
  * shown beside the dose. Boundary: pure; the exposure `expo` (µg·h/m³, ratio-weighted) is returned
  * alongside for the cigarette equivalence, which uses concentration, not inhaled mass.
  */
-import { HOURS_PER_DAY } from '../dates.js';
 import { MODE_EMISSION } from '../domain/emissions/modes.js';
 import {
   DAILY_INHALATION,
@@ -21,7 +20,7 @@ import {
   HEAVY_SMOG_UGM3,
   MODE_EXPOSURE,
 } from '../domain/exposure/microenvironments.js';
-import { MINUTES_PER_HOUR, type Range } from '../schemas/common.js';
+import { HOURS_PER_DAY, MINUTES_PER_HOUR, type Range } from '../schemas/common.js';
 import type { AgeBand, TravelMode } from '../schemas/household.js';
 import { rangeOf, type RangePick } from '../range.js';
 

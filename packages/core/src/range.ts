@@ -64,3 +64,6 @@ export function roundRange(range: Range, decimals: number): Range {
 export function pointRange(value: number): Range {
   return { low: value, mid: value, high: value };
 }
+
+/** Nothing in every scenario: the effect of a change that changes nothing. */
+export const ZERO_RANGE: Range = pointRange(0);

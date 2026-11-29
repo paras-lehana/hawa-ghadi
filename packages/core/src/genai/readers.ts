@@ -6,7 +6,7 @@
  * model typed is only trusted when the family's own words say the same. Boundary: pure string
  * functions over the table in domain/genai/hinglish.ts; no schema or prompt knowledge.
  */
-import { clockOf } from '../dates.js';
+import { BUDGET_CAP_INR } from '../domain/exposure/indoor-model.js';
 import {
   AFTERNOON_WORDS,
   AGE_BAND_UPPER,
@@ -22,8 +22,8 @@ import {
   TIME_SUFFIX,
   YEAR_UNITS,
 } from '../domain/genai/hinglish.js';
-import { MINUTES_PER_HOUR } from '../schemas/common.js';
-import type { AgeBand, Budget } from '../schemas/household.js';
+import { clockOf, MINUTES_PER_HOUR } from '../schemas/common.js';
+import { type AgeBand, type Budget, BUDGETS } from '../schemas/household.js';
 import { MAX_DISTANCE_KM, MAX_DURATION_MIN, MIN_DURATION_MIN } from '../schemas/limits.js';
 import { foldForMatch } from '../security/normalise.js';
 
@@ -36,10 +36,9 @@ const CLOCK =
 const NOON = 12;
 /** Hours 1-6 with no day-part word are read as afternoon or evening ("6 baje" for pick-up). */
 const LAST_SMALL_HOUR = 6;
-const BUDGET_STEPS: readonly (readonly [number, Budget])[] = [
-  [2000, 'under-2000'],
-  [10000, 'under-10000'],
-];
+const BUDGET_STEPS: readonly (readonly [number, Budget])[] = BUDGETS.filter(
+  (budget) => BUDGET_CAP_INR[budget] > 0 && Number.isFinite(BUDGET_CAP_INR[budget]),
+).map((budget) => [BUDGET_CAP_INR[budget], budget] as const);
 
 /** The questions the reader and the guard leave for the form, worded once so both agree. */
 export const gaps = {

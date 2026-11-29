@@ -6,7 +6,8 @@
  * hour stamp and clock formats the series and the plan share. Boundary: pure.
  */
 import { describe, expect, it } from 'vitest';
-import { HOURS_PER_DAY, addDaysIso, clockOf, hourStamp, twoDigits } from '../dates.js';
+import { addDaysIso, hourStamp, twoDigits } from '../dates.js';
+import { clockOf, HOURS_PER_DAY } from '../schemas/common.js';
 import { clipText, formatInr, roundTo } from '../format.js';
 import { hhmmSchema, localHourSchema, minutesOfDay } from '../schemas/index.js';
 

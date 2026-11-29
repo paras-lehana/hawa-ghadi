@@ -8,8 +8,7 @@
  * the NCR box is our approximation of CAQM's district list (grade D).
  */
 import { foldForMatch } from '../../security/normalise.js';
-
-export const GRAP_SCHEDULE_DATE = '2026-09-29';
+import { type Bounds, insideBounds } from './cities.js';
 
 /** A stage starts above these Delhi AQI values: I above 200, II above 300, III above 400, IV above 450. */
 export const GRAP_STAGE_ABOVE = [200, 300, 400, 450] as const;
@@ -62,7 +61,7 @@ export const GRAP_NOTE =
   'This is the stage the forecast implies. CAQM announces the actual stage; check caqm.nic.in.';
 
 /** Rough box around the NCR (Panipat to Alwar, Mahendragarh to Meerut); grade D. */
-export const NCR_BOUNDS = { minLat: 27.2, maxLat: 29.6, minLon: 76.1, maxLon: 78.5 } as const;
+const NCR_BOUNDS: Bounds = { minLat: 27.2, maxLat: 29.6, minLon: 76.1, maxLon: 78.5 };
 
 /** The NCR spans these four regions; a place with another region is outside it whatever its position. */
 const NCR_REGIONS: ReadonlySet<string> = new Set([
@@ -85,8 +84,8 @@ export function isNcrPlace(place: {
   readonly lat: number;
   readonly lon: number;
 }): boolean {
-  const { minLat, maxLat, minLon, maxLon } = NCR_BOUNDS;
-  const inBox =
-    place.lat >= minLat && place.lat <= maxLat && place.lon >= minLon && place.lon <= maxLon;
-  return inBox && (place.region === undefined || NCR_REGIONS.has(foldForMatch(place.region)));
+  return (
+    insideBounds(NCR_BOUNDS, place.lat, place.lon) &&
+    (place.region === undefined || NCR_REGIONS.has(foldForMatch(place.region)))
+  );
 }

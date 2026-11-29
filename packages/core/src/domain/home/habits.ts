@@ -9,6 +9,7 @@
  * 2018); a coal angithi 1.5 kg an evening at 4-34 g/kg (TERI-ARAI, Pervez 2019). Candles and
  * sweeping are qualitative in the sources, so those masses are grade D placeholders.
  */
+import { ZERO_RANGE } from '../../range.js';
 import type { Range } from '../../schemas/common.js';
 import type { IndoorHabit } from '../../schemas/household.js';
 import type { Swap } from '../../schemas/plan.js';
@@ -28,7 +29,6 @@ export interface HabitProfile {
   readonly sourceIds: readonly string[];
 }
 
-const NO_CO2: Range = { low: 0, mid: 0, high: 0 };
 const CO_ADVICE =
   'Never burn coal, wood or kerosene in a closed room or sleep with it burning: carbon monoxide can kill within hours. Open a window, use an electric heater or warm clothing, and fit a CO alarm.';
 
@@ -42,7 +42,7 @@ export const HABIT_PROFILE: Readonly<Record<IndoorHabit, HabitProfile>> = {
     cutDetail:
       'Burn one stick, in the airing hour, at the window, instead of several through the day.',
     effort: 'easy',
-    co2LessKgPerDay: NO_CO2,
+    co2LessKgPerDay: ZERO_RANGE,
     sourceIds: ['jetter-2002', 'ncdc-advisory'],
   },
   'mosquito-coil': {
@@ -53,7 +53,7 @@ export const HABIT_PROFILE: Readonly<Record<IndoorHabit, HabitProfile>> = {
     cutTitle: 'Use a net instead of a mosquito coil',
     cutDetail: 'A bed net or an electric repellent removes the coil smoke from the bedroom.',
     effort: 'easy',
-    co2LessKgPerDay: NO_CO2,
+    co2LessKgPerDay: ZERO_RANGE,
     sourceIds: ['liu-2003'],
   },
   'smoking-indoors': {
@@ -64,7 +64,7 @@ export const HABIT_PROFILE: Readonly<Record<IndoorHabit, HabitProfile>> = {
     cutTitle: 'Smoke outside',
     cutDetail: 'Taking cigarettes and bidis outdoors keeps the smoke out of every room.',
     effort: 'medium',
-    co2LessKgPerDay: NO_CO2,
+    co2LessKgPerDay: ZERO_RANGE,
     sourceIds: ['liao-2019'],
   },
   candles: {
@@ -74,7 +74,7 @@ export const HABIT_PROFILE: Readonly<Record<IndoorHabit, HabitProfile>> = {
     cutTitle: 'Swap candles for LED lights',
     cutDetail: 'LED lamps give the light without the particles.',
     effort: 'easy',
-    co2LessKgPerDay: NO_CO2,
+    co2LessKgPerDay: ZERO_RANGE,
     sourceIds: ['assumption'],
   },
   'coal-angithi': {
@@ -107,7 +107,7 @@ export const HABIT_PROFILE: Readonly<Record<IndoorHabit, HabitProfile>> = {
     cutTitle: 'Run the chimney while frying',
     cutDetail: 'An exhaust fan or chimney takes most of the frying smoke out of the home.',
     effort: 'easy',
-    co2LessKgPerDay: NO_CO2,
+    co2LessKgPerDay: ZERO_RANGE,
     sourceIds: ['chen-2018'],
   },
   'dry-sweeping': {
@@ -117,7 +117,7 @@ export const HABIT_PROFILE: Readonly<Record<IndoorHabit, HabitProfile>> = {
     cutTitle: 'Wet-mop instead of sweeping',
     cutDetail: 'A damp mop keeps settled dust from being thrown back into the air.',
     effort: 'easy',
-    co2LessKgPerDay: NO_CO2,
+    co2LessKgPerDay: ZERO_RANGE,
     sourceIds: ['ncdc-advisory'],
   },
 };

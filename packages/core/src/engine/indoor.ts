@@ -9,7 +9,6 @@
  * the airing slot (NCDC's 12:00-16:00 on days above AQI 200, else the cleanest half-hour of the
  * day), the hours to run the purifier on high, and one card per smoky habit. Boundary: pure.
  */
-import { clockOf, HOURS_PER_DAY } from '../dates.js';
 import {
   AIRING_MINUTES,
   AIRING_SLOT_MINUTES,
@@ -26,11 +25,12 @@ import {
   SLEEP_FROM_HOUR,
   SLEEP_TO_HOUR,
 } from '../domain/exposure/indoor-model.js';
+import { UG_PER_MG } from '../domain/units.js';
 import { MASK_AQI_STEPS } from '../domain/exposure/masks.js';
 import { COOKING_FUEL_PROFILE, SOURCE_ADD_CAP_UGM3 } from '../domain/home/fuels.js';
 import { HABIT_PROFILE } from '../domain/home/habits.js';
 import { roundTo } from '../format.js';
-import { MINUTES_PER_HOUR, PLAN_DAYS } from '../schemas/common.js';
+import { clockOf, HOURS_PER_DAY, MINUTES_PER_HOUR, PLAN_DAYS } from '../schemas/common.js';
 import type { Home } from '../schemas/household.js';
 import type { AirWindow, HourAir, IndoorPlan } from '../schemas/plan.js';
 import { pm25ForAqi } from './aqi.js';
@@ -46,7 +46,6 @@ const PURIFIER_PICK: Readonly<Record<RangePick, RangePick>> = {
   mid: 'mid',
   high: 'low',
 };
-const UG_PER_MG = 1000;
 
 /**
  * None, undersized or right-sized for the bedroom.

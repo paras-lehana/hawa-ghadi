@@ -9,10 +9,9 @@
  */
 import { AIRING_MINUTES, NCDC_AIRING_HOURS } from '../../domain/exposure/indoor-model.js';
 import { AQI_CATEGORY_INFO } from '../../domain/air/naqi.js';
-import { clockOf } from '../../dates.js';
 import { clipText } from '../../format.js';
 import type { Pollutant } from '../../schemas/air.js';
-import { MINUTES_PER_HOUR, type PlanDay } from '../../schemas/common.js';
+import { clockOf, MINUTES_PER_HOUR, type PlanDay } from '../../schemas/common.js';
 import { MAX_LINE_CHARS, MAX_TRACE_REFS } from '../../schemas/limits.js';
 import {
   AQI_CATEGORIES,

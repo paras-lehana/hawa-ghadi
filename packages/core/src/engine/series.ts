@@ -7,7 +7,7 @@
  * Boundary: pure; rejects a series that does not reach today or has fewer than 24 usable PM2.5
  * hours, because a plan built on less would be a guess dressed as a forecast.
  */
-import { HOURS_PER_DAY } from '../dates.js';
+import { HOURS_PER_DAY } from '../schemas/common.js';
 import { appError, type AppError } from '../errors.js';
 import { err, ok, type Result } from '../result.js';
 import type { AirHour, AirSeries } from '../schemas/air.js';
@@ -16,7 +16,7 @@ import { PLAN_HOURS } from '../schemas/limits.js';
 /** Gaps up to this many hours are interpolated; longer ones take the nearest value (the model's own steps are hourly). */
 const MAX_INTERPOLATED_GAP = 3;
 /** A plan needs one full day of PM2.5 at least. */
-const MIN_USABLE_HOURS = 24;
+const MIN_USABLE_HOURS = HOURS_PER_DAY;
 
 /** One planning hour after gap-filling: PM2.5 is always present, the rest may still be missing. */
 export interface SeriesHour {

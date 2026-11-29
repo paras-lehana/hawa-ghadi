@@ -6,6 +6,7 @@
  * model outputs. Boundary: primitives only; contracts live in the neighbouring files.
  */
 import { z } from 'zod';
+import { twoDigits } from '../dates.js';
 import { redactPii } from '../privacy/redact.js';
 import { sanitizeUserText } from '../security/sanitize.js';
 import { MAX_ID_CHARS, MAX_LABEL_CHARS, MAX_LINE_CHARS, MAX_TRACE_REFS } from './limits.js';
@@ -23,9 +24,10 @@ export const hhmmSchema = z
   .string()
   .regex(/^(?:[01]\d|2[0-3]):[0-5]\d$/, { error: 'Use the HH:MM 24-hour format.' });
 
-/** Minutes in an hour and in a day: the clock arithmetic every schema refinement and engine shares. */
+/** Hours, minutes and minutes per day: the clock arithmetic every schema refinement and engine shares. */
+export const HOURS_PER_DAY = 24;
 export const MINUTES_PER_HOUR = 60;
-export const MINUTES_PER_DAY = 1440;
+export const MINUTES_PER_DAY = HOURS_PER_DAY * MINUTES_PER_HOUR;
 
 /**
  * Minutes since local midnight for a valid HH:MM string; the single clock helper, so the schemas,
@@ -36,6 +38,16 @@ export const MINUTES_PER_DAY = 1440;
 export function minutesOfDay(hhmm: string): number {
   const [hours = '0', minutes = '0'] = hhmm.split(':');
   return Number(hours) * MINUTES_PER_HOUR + Number(minutes);
+}
+
+/**
+ * `HH:MM` for minutes since local midnight (the inverse of `minutesOfDay`).
+ * @example
+ * clockOf(450); // '07:30'
+ */
+export function clockOf(minutes: number): string {
+  const hours = Math.floor(minutes / MINUTES_PER_HOUR);
+  return `${twoDigits(hours)}:${twoDigits(minutes % MINUTES_PER_HOUR)}`;
 }
 
 /** A local hour stamp as Open-Meteo returns it with a timezone: 2026-11-19T07:00. */

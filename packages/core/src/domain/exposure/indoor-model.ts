@@ -30,11 +30,6 @@ export const SEAL_TIGHTER: Readonly<Record<WindowSeal, WindowSeal>> = {
   leaky: 'average',
 };
 
-/** Air changes per hour with a window wide open (2-10; grade D). Sets the airing time. */
-export const ACH_WINDOWS_OPEN = 4;
-/** Share of the room's air replaced when airing: 80% takes -ln(0.2)/a hours. */
-export const AIRING_REPLACEMENT = 0.8;
-
 /** Whole-home volume as a multiple of the bedroom's: sources dilute into the flat (Liao's 82 m³ flat over a 33 m³ room). */
 export const HOME_VOLUME_PER_BEDROOM = 2.5;
 

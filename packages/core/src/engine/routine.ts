@@ -12,10 +12,11 @@
  * what was weighed, and the same table feeds the swap catalogue.
  */
 import { MODE_EMISSION } from '../domain/emissions/modes.js';
+import { PERCENT } from '../domain/units.js';
 import { ROUTINE_KIND_DEFAULTS } from '../domain/exposure/routine-kinds.js';
-import { clockOf } from '../dates.js';
 import { roundTo } from '../format.js';
 import {
+  clockOf,
   MINUTES_PER_DAY,
   MINUTES_PER_HOUR,
   minutesOfDay,
@@ -38,7 +39,6 @@ const MAX_EXTRA_MIN = 20;
 /** A saving below this share of the dose is within the forecast's own error: leave the outing alone. */
 const MIN_GAIN = 0.02;
 const EPS = 1e-9;
-const PCT = 100;
 
 /** One start and mode, priced. */
 export interface Candidate {
@@ -162,7 +162,7 @@ function reasonOf(routine: Routine, current: Candidate, suggested: Candidate): s
   ]
     .filter((part) => part !== '')
     .join(' and ');
-  const pct = Math.round(((current.dose.mid - suggested.dose.mid) / current.dose.mid) * PCT);
+  const pct = Math.round(((current.dose.mid - suggested.dose.mid) / current.dose.mid) * PERCENT);
   return `${routine.label}: ${how} breathes about ${pct}% less (dose ${Math.round(current.dose.mid)} → ${Math.round(suggested.dose.mid)} µg).`;
 }
 
@@ -217,7 +217,7 @@ export function planRoutineDay(input: RoutineDayInput): RoutineDayResult | undef
       { label: 'Street PM2.5 added', value: `${roundTo(suggested.emission.pm25G.mid, 2)} g` },
       { label: 'People', value: String(people.length) },
     ],
-    formula: `dose = Σ hours C × ratio × breathing rate; lowest dose with no more emissions and at most ${MAX_EXTRA_MIN} extra minutes, gains under ${MIN_GAIN * PCT}% ignored`,
+    formula: `dose = Σ hours C × ratio × breathing rate; lowest dose with no more emissions and at most ${MAX_EXTRA_MIN} extra minutes, gains under ${MIN_GAIN * PERCENT}% ignored`,
     sourceIds: ['epa-efh', 'goel-2015', 'teri-arai', 'goel-guttikunda', 'uba-emep', 'openmeteo-aq'],
     grade: 'B',
   });

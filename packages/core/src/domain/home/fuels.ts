@@ -9,6 +9,7 @@
  * to induction removes indoor smoke but roughly doubles cooking CO2 on today's grid (0.675
  * kg/kWh, CEA 2026): both ledgers must show it. Wood CO2 is biogenic and not counted.
  */
+import { ZERO_RANGE } from '../../range.js';
 import type { Range } from '../../schemas/common.js';
 import type { CookingFuel } from '../../schemas/household.js';
 
@@ -36,7 +37,7 @@ export const COOKING_FUEL_PROFILE: Readonly<Record<CookingFuel, FuelProfile>> = 
     sourceIds: ['liao-2019', 'teri-arai', 'ipcc-2006', 'prices-2026'],
   },
   induction: {
-    mgPerDay: { low: 0, mid: 0, high: 0 },
+    mgPerDay: ZERO_RANGE,
     co2KgPerDay: { low: 1.6, mid: 1.8, high: 2.3 },
     inrPerDay: 21.2,
     sourceIds: ['cea-grid', 'assumption'],
@@ -49,7 +50,7 @@ export const COOKING_FUEL_PROFILE: Readonly<Record<CookingFuel, FuelProfile>> = 
   },
   biomass: {
     mgPerDay: { low: 12000, mid: 18400, high: 39000 },
-    co2KgPerDay: { low: 0, mid: 0, high: 0 },
+    co2KgPerDay: ZERO_RANGE,
     inrPerDay: null,
     sourceIds: ['teri-arai', 'pervez-2019'],
   },

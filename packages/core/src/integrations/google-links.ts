@@ -8,6 +8,7 @@
  * Boundary: URL construction only; no network, no keys, and only the text the user chose to share.
  */
 import { hhmmSchema, isoDateSchema } from '../schemas/common.js';
+import { addDaysIso } from '../dates.js';
 
 const CALENDAR_BASE = 'https://calendar.google.com/calendar/render';
 const MAPS_SEARCH_BASE = 'https://www.google.com/maps/search/';
@@ -74,9 +75,7 @@ function eventRange(input: CalendarEventInput): string | undefined {
   ) {
     return `${compactTime(day, start)}/${compactTime(day, end)}&ctz=${CALENDAR_ZONE}`;
   }
-  const next = new Date(`${input.isoDate}T00:00:00Z`);
-  next.setUTCDate(next.getUTCDate() + 1);
-  const nextDay = compactDate(next.toISOString().slice(0, 10));
+  const nextDay = compactDate(addDaysIso(input.isoDate, 1));
   return nextDay === undefined ? undefined : `${day}/${nextDay}`;
 }
 

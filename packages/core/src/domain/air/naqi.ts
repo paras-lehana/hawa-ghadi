@@ -27,9 +27,6 @@ export const NAQI_UPPER: Readonly<Record<Pollutant, readonly number[]>> = {
   so2: [40, 80, 380, 800, 1600, 2400],
 };
 
-/** CPCB's CO breakpoints are mg/m³ and the forecast gives µg/m³. */
-export const CO_MG_PER_UG = 0.001;
-
 /** What the engine may call a modelled index: never plain "AQI". */
 export const AQI_ESTIMATE_LABEL = 'AQI estimate (CPCB scale)';
 

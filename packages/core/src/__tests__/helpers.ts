@@ -7,7 +7,8 @@
  */
 import { typicalWinterDay } from '../domain/air/typical-day.js';
 import { SAMPLES } from '../domain/samples.js';
-import { addDaysIso, hourStamp, HOURS_PER_DAY } from '../dates.js';
+import { addDaysIso, hourStamp } from '../dates.js';
+import { HOURS_PER_DAY } from '../schemas/common.js';
 import { buildPlan } from '../engine/plan.js';
 import type { Result } from '../result.js';
 import type { AirSeries } from '../schemas/air.js';

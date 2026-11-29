@@ -6,8 +6,14 @@
  * and a length in minutes, each hour's value holding for its whole hour. Boundary: pure; ties go
  * to the earliest start; a window that runs past the data is not a candidate.
  */
-import { clockOf, HOURS_PER_DAY } from '../dates.js';
-import { MINUTES_PER_DAY, MINUTES_PER_HOUR, type PlanDay } from '../schemas/common.js';
+import {
+  clockOf,
+  HOURS_PER_DAY,
+  MINUTES_PER_DAY,
+  MINUTES_PER_HOUR,
+  type PlanDay,
+} from '../schemas/common.js';
+import { roundTo } from '../format.js';
 import type { AirWindow, HourAir } from '../schemas/plan.js';
 import { categoryOf } from './aqi.js';
 
@@ -81,7 +87,7 @@ function extremeWindow(
     start: clockOf(best.start),
     // A window that ends at midnight reads 23:59: the contract has no 24:00.
     end: clockOf(Math.min(best.start + range.minutes, MINUTES_PER_DAY - 1)),
-    meanPm25: Math.round(best.mean * 10) / 10,
+    meanPm25: roundTo(best.mean, 1),
     meanAqi,
     category: categoryOf(meanAqi),
   };

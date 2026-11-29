@@ -10,6 +10,7 @@
  * grade D). CO2 is tank-to-wheel from fuel economy; the metro figure is per passenger-km with
  * stations included (grade C/D, the source table is no longer online). Speeds are Goel et al. 2015.
  */
+import { ZERO_RANGE } from '../../range.js';
 import type { Range } from '../../schemas/common.js';
 import type { TravelMode } from '../../schemas/household.js';
 
@@ -50,7 +51,6 @@ export interface ModeEmission {
   readonly note: string;
 }
 
-const NIL: Range = { low: 0, mid: 0, high: 0 };
 const FREE: Fare = { base: 0, baseKm: 0, perKm: 0 };
 /** A petrol car in Delhi traffic: tailpipe PM2.5 is tiny (0.002 g/km), CO2 145 g/km at 15.5 km/L, fuel about ₹6.6/km. */
 const CAR_EXHAUST: Range = { low: 0.001, mid: 0.002, high: 0.05 };
@@ -61,10 +61,10 @@ const BUS_OCCUPANCY = 32;
 
 export const MODE_EMISSION: Readonly<Record<TravelMode, ModeEmission>> = {
   'on-foot': {
-    exhaustG: NIL,
+    exhaustG: ZERO_RANGE,
     tyreBrakeG: 0,
     massT: 0,
-    co2G: NIL,
+    co2G: ZERO_RANGE,
     basis: 'none',
     occupancy: 1,
     speedKmh: 4,
@@ -74,10 +74,10 @@ export const MODE_EMISSION: Readonly<Record<TravelMode, ModeEmission>> = {
     note: '',
   },
   cycle: {
-    exhaustG: NIL,
+    exhaustG: ZERO_RANGE,
     tyreBrakeG: 0,
     massT: 0,
-    co2G: NIL,
+    co2G: ZERO_RANGE,
     basis: 'none',
     occupancy: 1,
     speedKmh: 17,
@@ -152,7 +152,7 @@ export const MODE_EMISSION: Readonly<Record<TravelMode, ModeEmission>> = {
     note: 'A bus looks dirty per bus-km and clean per passenger; an AC bus is no cleaner to sit in than an open one.',
   },
   metro: {
-    exhaustG: NIL,
+    exhaustG: ZERO_RANGE,
     tyreBrakeG: 0,
     massT: 0,
     co2G: { low: 28, mid: 43, high: 60 },

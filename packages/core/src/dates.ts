@@ -1,14 +1,13 @@
 /**
  * Calendar-date arithmetic and hour stamps, without a clock.
  *
- * Responsibility: the two date helpers the typical-day series and the plan share: "the date n
- * days after" a YYYY-MM-DD string, and the local hour stamp (2026-11-19T07:00) Open-Meteo uses.
- * Boundary: pure; "today" is always passed in, core never reads a clock. UTC arithmetic on a
- * date-only string has no daylight-saving edge, and India has none anyway.
+ * Responsibility: the date helpers the typical-day series and the plan share: "the date n days
+ * after" a YYYY-MM-DD string, the local hour stamp (2026-11-19T07:00) Open-Meteo uses, and the
+ * two-digit padding both need. Clock times of day live with the schemas' clock arithmetic in
+ * schemas/common.ts. Boundary: pure; "today" is always passed in, core never reads a clock. UTC
+ * arithmetic on a date-only string has no daylight-saving edge, and India has none anyway.
  */
 
-/** Hours in a planned day: the plan is hour by hour, today then tomorrow. */
-export const HOURS_PER_DAY = 24;
 const MS_PER_DAY = 86_400_000;
 const TWO_DIGITS = 2;
 
@@ -38,14 +37,4 @@ export function addDaysIso(isoDate: string, days: number): string {
  */
 export function hourStamp(isoDate: string, hour: number): string {
   return `${isoDate}T${twoDigits(hour)}:00`;
-}
-
-/**
- * `HH:MM` for minutes since local midnight (the inverse of `minutesOfDay`).
- * @example
- * clockOf(450); // '07:30'
- */
-export function clockOf(minutes: number): string {
-  const hours = Math.floor(minutes / 60);
-  return `${twoDigits(hours)}:${twoDigits(minutes % 60)}`;
 }

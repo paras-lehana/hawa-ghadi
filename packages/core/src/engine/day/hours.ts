@@ -7,8 +7,7 @@
  * PM10, NO2, SO2 and CO with modelled ozone left out. Boundary: pure; the hourly "AQI" is an
  * estimate and is labelled so wherever it is shown.
  */
-import { PLAN_DAYS, type PlanDay } from '../../schemas/common.js';
-import { HOURS_PER_DAY } from '../../dates.js';
+import { HOURS_PER_DAY, PLAN_DAYS, type PlanDay } from '../../schemas/common.js';
 import { MIN_AVERAGE_HOURS } from '../../domain/air/calibration.js';
 import { roundTo } from '../../format.js';
 import type { HourAir } from '../../schemas/plan.js';

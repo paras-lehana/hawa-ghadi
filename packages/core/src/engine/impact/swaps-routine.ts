@@ -11,7 +11,7 @@
  */
 import { MODE_EMISSION } from '../../domain/emissions/modes.js';
 import { ROUTINE_KIND_DEFAULTS } from '../../domain/exposure/routine-kinds.js';
-import { clockOf } from '../../dates.js';
+import { clockOf } from '../../schemas/common.js';
 import { clipText, formatInr, roundTo } from '../../format.js';
 import { roundRange, savingRange, scaleRange, sumRanges } from '../../range.js';
 import type { Range } from '../../schemas/common.js';

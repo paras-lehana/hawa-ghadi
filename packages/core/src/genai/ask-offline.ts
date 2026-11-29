@@ -10,7 +10,13 @@
 import { AQI_CATEGORY_INFO } from '../domain/air/naqi.js';
 import { ROUTINE_WORDS } from '../domain/genai/hinglish.js';
 import type { AskResponse } from '../schemas/api.js';
-import { type Language, MINUTES_PER_DAY, type PlanDay, minutesOfDay } from '../schemas/common.js';
+import {
+  type Language,
+  MINUTES_PER_DAY,
+  MINUTES_PER_HOUR,
+  type PlanDay,
+  minutesOfDay,
+} from '../schemas/common.js';
 import type { Household, Routine } from '../schemas/household.js';
 import type { AqiCategory, HouseholdPlan } from '../schemas/plan.js';
 import { foldForMatch } from '../security/normalise.js';
@@ -108,8 +114,9 @@ function bestWindow(ask: Ask): string {
 }
 
 const hourPm25 = (ask: Ask, clock: string): number | undefined =>
-  ask.plan.hours.find((h) => h.day === 'today' && h.hour === Math.floor(minutesOfDay(clock) / 60))
-    ?.pm25;
+  ask.plan.hours.find(
+    (h) => h.day === 'today' && h.hour === Math.floor(minutesOfDay(clock) / MINUTES_PER_HOUR),
+  )?.pm25;
 
 /** "Move the walk to 3 pm": a proposal when the outing and a different, valid start are named. */
 function moveReply(ask: Ask): Reply | undefined {

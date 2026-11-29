@@ -13,6 +13,7 @@ import {
   MODE_EMISSION,
   ROAD_DUST_G_PER_VKM,
 } from '../domain/emissions/modes.js';
+import { G_PER_KG } from '../domain/units.js';
 import { MINUTES_PER_HOUR, type Range } from '../schemas/common.js';
 import type { TravelMode } from '../schemas/household.js';
 import { rangeOf, type RangePick } from '../range.js';
@@ -22,8 +23,6 @@ export interface TripEmission {
   readonly pm25G: Range;
   readonly co2Kg: Range;
 }
-
-const G_PER_KG = 1000;
 
 /** How many vehicle-km's worth of emissions the trip carries: all of it, a share per person, or none. */
 function shareOf(mode: TravelMode, people: number): number {

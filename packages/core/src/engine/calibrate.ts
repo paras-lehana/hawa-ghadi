@@ -19,9 +19,14 @@ import {
   MIN_AVERAGE_HOURS,
 } from '../domain/air/calibration.js';
 import { ESTIMATE_NOTE } from '../domain/copy.js';
-import { clockOf } from '../dates.js';
 import { roundTo } from '../format.js';
-import { MINUTES_PER_DAY, MINUTES_PER_HOUR, minutesOfDay } from '../schemas/common.js';
+import {
+  clockOf,
+  HOURS_PER_DAY,
+  MINUTES_PER_DAY,
+  MINUTES_PER_HOUR,
+  minutesOfDay,
+} from '../schemas/common.js';
 import type { Reading } from '../schemas/household.js';
 import { pm25ForAqi } from './aqi.js';
 import type { PlanSeries, SeriesHour } from './series.js';
@@ -78,7 +83,7 @@ function modelLevel(series: PlanSeries, reading: Reading, hourIndex: number): nu
   }
   const all = [...series.lead, ...series.hours];
   const end = series.lead.length + hourIndex + 1;
-  const window = all.slice(Math.max(0, end - MINUTES_PER_DAY / MINUTES_PER_HOUR), end);
+  const window = all.slice(Math.max(0, end - HOURS_PER_DAY), end);
   return window.length < MIN_AVERAGE_HOURS ? undefined : meanPm25(window);
 }
 

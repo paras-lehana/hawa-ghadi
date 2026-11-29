@@ -9,7 +9,9 @@
  * grade D for the levels, B for the shape. Mumbai-type coastal days break the shape, which is
  * why the engines still pick windows from whatever series they are given.
  */
-import { addDaysIso, hourStamp, HOURS_PER_DAY } from '../../dates.js';
+import { addDaysIso, hourStamp } from '../../dates.js';
+import { roundTo } from '../../format.js';
+import { HOURS_PER_DAY } from '../../schemas/common.js';
 import type { AirSeries } from '../../schemas/air.js';
 import { regionOf, type Region } from './cities.js';
 
@@ -48,11 +50,11 @@ export function typicalWinterDay(lat: number, lon: number, today: string): AirSe
   const level = REGION_LEVEL_UGM3[regionOf(lat, lon)];
   const hours = Array.from({ length: HOURS_PER_DAY * DAYS }, (_unused, index) => {
     const hour = index % HOURS_PER_DAY;
-    const pm25 = Math.round(((level * (DIURNAL_SHAPE[hour] ?? SHAPE_MEAN)) / SHAPE_MEAN) * 10) / 10;
+    const pm25 = roundTo((level * (DIURNAL_SHAPE[hour] ?? SHAPE_MEAN)) / SHAPE_MEAN, 1);
     return {
       t: hourStamp(addDaysIso(today, Math.floor(index / HOURS_PER_DAY)), hour),
       pm25,
-      pm10: Math.round(pm25 * PM10_PER_PM25 * 10) / 10,
+      pm10: roundTo(pm25 * PM10_PER_PM25, 1),
       ...TYPICAL_GASES,
     };
   });

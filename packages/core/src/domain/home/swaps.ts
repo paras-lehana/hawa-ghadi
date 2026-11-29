@@ -9,18 +9,20 @@
  * electric heater replaces a carbon-monoxide danger with CO2 at the power plant, and nothing here
  * is a "cleaner" angithi. Costs are 2026 Delhi prices (grade C) or our assumption (grade D).
  */
-import { pointRange, savingRange, scaleRange } from '../../range.js';
+import { ZERO_RANGE, pointRange, savingRange, scaleRange } from '../../range.js';
 import type { Range } from '../../schemas/common.js';
 import { INDOOR_HABITS, type Home } from '../../schemas/household.js';
 import type { Swap } from '../../schemas/plan.js';
 import {
   DIY_FILTERS,
   ELECTRICITY_INR_PER_KWH,
+  PURIFIER_POWER_W,
   SEAL_TIGHTER,
   neededCadrM3h,
   roomVolumeM3,
 } from '../exposure/indoor-model.js';
 import { COOKING_FUEL_PROFILE, GRID_CO2_KG_PER_KWH } from './fuels.js';
+import { G_PER_MG, W_PER_KW } from '../units.js';
 import { HABIT_PROFILE } from './habits.js';
 
 /** What a swap saves per day: street PM2.5 (g) and CO2 (kg), positive = less than now; running cost saved in ₹ (negative = costs more). */
@@ -44,13 +46,12 @@ export interface HomeSwapSpec {
   readonly sourceIds: readonly string[];
 }
 
-const G_PER_MG = 0.001;
 /** A purifier runs about ten hours a day: eight asleep and a couple on smoggy afternoons. */
 const PURIFIER_RUN_HOURS = 10;
 /** Weather-stripping and tape for a bedroom's doors and windows (grade D). */
 const SEALING_COST_INR = 500;
 
-const NO_CHANGE: HomeSwapEffect = { pm25G: pointRange(0), co2Kg: pointRange(0), inr: 0 };
+const NO_CHANGE: HomeSwapEffect = { pm25G: ZERO_RANGE, co2Kg: ZERO_RANGE, inr: 0 };
 
 const COOKING_SWAPS: readonly HomeSwapSpec[] = [
   {
@@ -95,9 +96,9 @@ function cookingEffect(from: Home['cooking'], to: Home['cooking']): HomeSwapEffe
 
 /** Running the purifier costs electricity and a little CO2 at the grid's factor. */
 function purifierEffect(powerW: number): HomeSwapEffect {
-  const kwh = (powerW * PURIFIER_RUN_HOURS) / 1000;
+  const kwh = (powerW * PURIFIER_RUN_HOURS) / W_PER_KW;
   return {
-    pm25G: pointRange(0),
+    pm25G: ZERO_RANGE,
     co2Kg: pointRange(-kwh * GRID_CO2_KG_PER_KWH),
     inr: -kwh * ELECTRICITY_INR_PER_KWH,
   };
@@ -127,7 +128,7 @@ const PURIFIER_SWAPS: readonly HomeSwapSpec[] = [
     capexInr: null,
     applies: (home) => home.purifierCadrM3h < neededCadrM3h(home),
     apply: (home) => ({ ...home, purifierCadrM3h: neededCadrM3h(home) }),
-    effect: () => purifierEffect(30),
+    effect: () => purifierEffect(PURIFIER_POWER_W),
     sourceIds: ['aham', 'epa-air-cleaners', 'chen-2015'],
   },
 ];

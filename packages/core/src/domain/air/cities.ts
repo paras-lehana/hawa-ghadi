@@ -114,6 +114,24 @@ export function hasMetroNear(lat: number, lon: number): boolean {
  * isInsideIndia(28.6, 77.2); // true
  */
 export function isInsideIndia(lat: number, lon: number): boolean {
-  const { minLat, maxLat, minLon, maxLon } = INDIA_BOUNDS;
-  return lat >= minLat && lat <= maxLat && lon >= minLon && lon <= maxLon;
+  return insideBounds(INDIA_BOUNDS, lat, lon);
+}
+
+/** A latitude and longitude box; the edges count as inside. */
+export interface Bounds {
+  readonly minLat: number;
+  readonly maxLat: number;
+  readonly minLon: number;
+  readonly maxLon: number;
+}
+
+/**
+ * True when a position lies inside a box, edges included: the one box test for India and the NCR.
+ * @example
+ * insideBounds({ minLat: 6, maxLat: 37.5, minLon: 68, maxLon: 98 }, 28.6, 77.2); // true
+ */
+export function insideBounds(bounds: Bounds, lat: number, lon: number): boolean {
+  return (
+    lat >= bounds.minLat && lat <= bounds.maxLat && lon >= bounds.minLon && lon <= bounds.maxLon
+  );
 }

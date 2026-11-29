@@ -8,10 +8,10 @@
  * from it the rough cigarette equivalence (24-hour average / 22 µg/m³). Boundary: pure; masks
  * never reduce these numbers, and the cigarette figure is a communication device, not a risk.
  */
-import { HOURS_PER_DAY } from '../dates.js';
 import { CIGARETTE_UGM3 } from '../domain/exposure/inhalation.js';
+import { PERCENT } from '../domain/units.js';
 import { roundTo } from '../format.js';
-import { MINUTES_PER_HOUR, type PlanDay, type Range } from '../schemas/common.js';
+import { HOURS_PER_DAY, MINUTES_PER_HOUR, type PlanDay, type Range } from '../schemas/common.js';
 import type { AgeBand, Person } from '../schemas/household.js';
 import type { DoseLine } from '../schemas/plan.js';
 import { backgroundRate, breathingRate, type Exposure } from './exposure.js';
@@ -26,8 +26,6 @@ export interface PersonOuting {
   readonly minutes: number;
   readonly exposure: Exposure;
 }
-
-const PCT = 100;
 
 /** Minutes of `hour` that the outings cover. */
 function busyMinutes(outings: readonly PersonOuting[], hour: number): number {
@@ -96,7 +94,7 @@ export function doseLine(input: DoseLineInput): DoseLine {
   const plan = dayExposure(person.ageBand, day, input.planned, input.indoorPlan);
   const savedPct =
     now.dose.mid > 0
-      ? Math.min(PCT, Math.max(0, ((now.dose.mid - plan.dose.mid) / now.dose.mid) * PCT))
+      ? Math.min(PERCENT, Math.max(0, ((now.dose.mid - plan.dose.mid) / now.dose.mid) * PERCENT))
       : 0;
   const cigarettes = (twa: number): number => roundTo(twa / CIGARETTE_UGM3, 1);
   const id = trace.add({
