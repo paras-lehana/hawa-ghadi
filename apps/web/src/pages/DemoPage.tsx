@@ -15,9 +15,12 @@ import '../styles/demo.css';
 const SHOWN = [
   'A family described live, typed in Hinglish, in their own words.',
   'Gemini filling in the form from those words for you to check, quoting them for each field.',
+  'Google suggesting the place as you type, and a map asking “Is this your area?”.',
   'The air clock, with the cleanest and the worst hours of today and tomorrow.',
-  '“Why this?” behind every number: the rule, the inputs, the formula and the source.',
-  'The indoor plan, the swaps and the notice for the community.',
+  'Gemini explaining the plan in plain words, while code decides every number.',
+  'A map of the air around home, square by square.',
+  'Dadi’s walk moved to a cleaner hour, and “Why this?”: the rule, the inputs, the formula and the sources.',
+  'The indoor plan, the swaps with their two ledgers and the notice for the community.',
   'Ask refusing a medicine question, then proposing a change to the plan that you apply.',
 ] as const;
 

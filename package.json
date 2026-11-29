@@ -1,6 +1,6 @@
 {
   "name": "hawa-ghadi",
-  "version": "0.4.1",
+  "version": "0.4.2",
   "private": true,
   "description": "Hawa Ghadi (हवा घड़ी) — a GenAI air-quality assistant for families and communities in winter smog. Deterministic engines read the hourly air forecast, move routines into the cleanest hours and price every choice in what the family breathes and what it adds to the street; Gemini reads the family in its own words and explains the plan.",
   "license": "MIT",

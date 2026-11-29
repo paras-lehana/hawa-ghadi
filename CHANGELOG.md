@@ -2,6 +2,15 @@
 
 All notable changes to Hawa Ghadi. Dates are IST.
 
+## 0.4.2 — 2026-11-30
+
+### Changed
+
+- `/demo` plays the new two-minute launch video, captured from the live 0.4 site: the Hinglish description, Gemini's
+  review, Google's place suggestions and the map, the air clock, Gemini's explanation, the air map, a walk moved with
+  "Why this?", indoor, swaps, the community notice and Ask; captions match the caption band. The page's list of what
+  the video shows follows its nine scenes. Media edition 3, so the CDN serves the new files at once.
+
 ## 0.4.1 — 2026-11-30
 
 ### Fixed

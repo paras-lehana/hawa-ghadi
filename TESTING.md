@@ -1,6 +1,6 @@
 # Testing
 
-1404 automated tests at version 0.4.1. Expected values come from the sourced tables the engines read (CPCB
+1404 automated tests at version 0.4.2. Expected values come from the sourced tables the engines read (CPCB
 breakpoints, emission factors), from hand-checked points, or from properties that must hold (ranges stay ordered,
 weekly totals add up); route tests compare the server's answer with core's own output on the same inputs.
 

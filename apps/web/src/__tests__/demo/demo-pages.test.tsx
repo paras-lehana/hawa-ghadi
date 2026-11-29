@@ -64,7 +64,7 @@ describe('the demo page', () => {
   it('says what the video shows, offers the MP4 and leads to the reel', async () => {
     await openPage('/demo', DEMO_TITLE);
     const shown = screen.getByRole('region', { name: 'What the video shows' });
-    expect(within(shown).getAllByRole('listitem')).toHaveLength(6);
+    expect(within(shown).getAllByRole('listitem')).toHaveLength(9);
     expect(within(shown).getByText(/refusing a medicine question/i)).toBeVisible();
     const download = screen.getByRole('link', { name: DEMO_DOWNLOAD });
     expect(download).toHaveAttribute('href', DEMO_VIDEO.video);

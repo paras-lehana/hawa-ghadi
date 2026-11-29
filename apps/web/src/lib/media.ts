@@ -18,7 +18,7 @@ export interface DemoMedia {
  * Which cut of the media this build plays. Cloudflare keeps /media files for a day, so a new cut gets
  * a new edition and its addresses change with it; the server ignores the query.
  */
-const MEDIA_EDITION = '2';
+const MEDIA_EDITION = '3';
 
 /** A media file's address for the current edition. */
 function mediaPath(file: string): string {
