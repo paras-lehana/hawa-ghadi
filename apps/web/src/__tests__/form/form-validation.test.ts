@@ -49,8 +49,8 @@ describe('validateForm', () => {
 });
 
 describe('validateForm: rules the schema states about a whole outing or the product', () => {
-  /** A pinned clock (noon, 19 Nov 2026) so the reading-in-the-future rule is deterministic. */
-  const NOON = new Date(2026, 10, 19, 12, 0);
+  /** A pinned clock (noon in India, 19 Nov 2026) so the reading-in-the-future rule is deterministic. */
+  const NOON = new Date(Date.UTC(2026, 10, 19, 6, 30));
   const TODAY = '2026-11-19';
   const base = sampleHousehold();
   const personId = base.people[0]?.id ?? 'p1';

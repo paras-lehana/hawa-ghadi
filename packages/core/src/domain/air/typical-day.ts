@@ -9,7 +9,7 @@
  * grade D for the levels, B for the shape. Mumbai-type coastal days break the shape, which is
  * why the engines still pick windows from whatever series they are given.
  */
-import { addDaysIso, hourStamp } from '../../dates.js';
+import { INDIA_TIME_ZONE, addDaysIso, hourStamp } from '../../dates.js';
 import { roundTo } from '../../format.js';
 import type { AirSeries } from '../../schemas/air.js';
 import { HOURS_PER_DAY } from '../../schemas/common.js';
@@ -60,7 +60,7 @@ export function typicalWinterDay(lat: number, lon: number, today: string): AirSe
   });
   return {
     source: 'typical-winter-day',
-    timezone: 'Asia/Kolkata',
+    timezone: INDIA_TIME_ZONE,
     lat,
     lon,
     hours,

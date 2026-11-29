@@ -6,7 +6,7 @@
  * Google API hands over to its free fallback. Boundary: in memory, per process; the clock is
  * injected.
  */
-import { localDate } from '../time.js';
+import { localDate } from '@hawa-ghadi/core';
 
 /** Google resets its APIs' daily quotas (the Gemini API's and Maps Platform's) at midnight Pacific time. */
 const QUOTA_TIME_ZONE = 'America/Los_Angeles';

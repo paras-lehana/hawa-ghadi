@@ -23,7 +23,7 @@ import {
   householdSchema,
   minutesOfDay,
 } from '@hawa-ghadi/core/schemas';
-import { clockTime, toIsoDay } from '../../lib/format';
+import { indiaNow } from '../../lib/format';
 import { FORM_OUTSIDE_INDIA_MESSAGE } from '../../lib/geo';
 import type { FormState } from './form-state';
 
@@ -94,12 +94,13 @@ function refinementFieldId(state: FormState, path: readonly PropertyKey[]): stri
   return `${base}-personIds`;
 }
 
-/** A reading dated today must not be timed later than now: nobody can have read it yet. */
+/** A reading dated today in India must not be timed later than India's now: nobody can have read it yet. */
 function readingIsAhead(reading: FormState['reading'], now: Date): boolean {
+  const india = indiaNow(now);
   return (
     reading !== undefined &&
-    reading.date === toIsoDay(now) &&
-    minutesOfDay(reading.at) > minutesOfDay(clockTime(now))
+    reading.date === india.date &&
+    minutesOfDay(reading.at) > minutesOfDay(india.clock)
   );
 }
 

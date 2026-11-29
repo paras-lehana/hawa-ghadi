@@ -1,39 +1,33 @@
 /**
- * The display formats core does not own: the reader's local day and clock time (core is pure and
- * takes `today` as input) and a latency in seconds for the provenance badge.
+ * The display formats core does not own: India's day and clock time now (core is pure and takes
+ * `today` as input) and a latency in seconds for the provenance badge.
+ *
+ * Every place the plan covers is in India, so "today" and "now" are India's wherever the reader is:
+ * the forecast's hours, the outings' clock times and the server's date checks all use them, and a
+ * reader abroad (or a device clock set to UTC) plans the same day as the family's place.
  */
-import { clockOf, twoDigits } from '@hawa-ghadi/core';
-import { MINUTES_PER_HOUR } from '@hawa-ghadi/core/schemas';
+import { INDIA_TIME_ZONE, type ZonedParts, zonedParts } from '@hawa-ghadi/core';
 
 /** Provenance badges show one decimal of a second ("3.2 s"). */
 const SECONDS_FORMAT = new Intl.NumberFormat('en-IN', { maximumFractionDigits: 1 });
 const MS_PER_SECOND = 1000;
 
 /**
- * A Date's calendar day in the reader's own time zone, as YYYY-MM-DD.
+ * India's calendar date and clock time at an instant (now by default).
  * @example
- * toIsoDay(new Date(2026, 10, 19, 23, 30)); // '2026-11-19'
+ * indiaNow(new Date(Date.UTC(2026, 10, 18, 18, 42))); // { date: '2026-11-19', clock: '00:12' }
  */
-export function toIsoDay(date: Date): string {
-  return `${date.getFullYear()}-${twoDigits(date.getMonth() + 1)}-${twoDigits(date.getDate())}`;
+export function indiaNow(at: Date = new Date()): ZonedParts {
+  return zonedParts(at.getTime(), INDIA_TIME_ZONE);
 }
 
 /**
- * A Date's clock time in the reader's own time zone, as HH:MM.
+ * Today in India — the `today` every plan and AI request is built for.
  * @example
- * clockTime(new Date(2026, 10, 19, 7, 5)); // '07:05'
+ * indiaToday(); // '2026-11-19' on 19 November in India
  */
-export function clockTime(date: Date): string {
-  return clockOf(date.getHours() * MINUTES_PER_HOUR + date.getMinutes());
-}
-
-/**
- * Today in the reader's time zone — the `today` every plan and AI request is built for.
- * @example
- * browserToday(); // '2026-11-19' on 19 November
- */
-export function browserToday(): string {
-  return toIsoDay(new Date());
+export function indiaToday(): string {
+  return indiaNow().date;
 }
 
 /**

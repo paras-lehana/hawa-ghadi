@@ -1,16 +1,11 @@
 /**
- * Tests for time.ts: local dates per zone and zone recognition.
+ * Tests for time.ts: zone recognition (dates per zone are core's localDate, tested in core).
  */
 import { describe, expect, it } from 'vitest';
-import { isTimeZone, localDate } from '../time.js';
+import { isTimeZone } from '../time.js';
 
-describe('local dates', () => {
-  it('formats dates per zone and recognises zones', () => {
-    const at = Date.UTC(2026, 10, 18, 18, 42);
-    expect([localDate(at, 'Asia/Kolkata'), localDate(at, 'America/Los_Angeles')]).toEqual([
-      '2026-11-19',
-      '2026-11-18',
-    ]);
+describe('time zones', () => {
+  it('recognises a known zone and refuses an unknown one', () => {
     expect([isTimeZone('Asia/Kolkata'), isTimeZone('Mars/Olympus')]).toEqual([true, false]);
   });
 });

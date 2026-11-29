@@ -7,7 +7,14 @@
  * plan share. Boundary: pure.
  */
 import { describe, expect, it } from 'vitest';
-import { addDaysIso, hourStamp, twoDigits } from '../dates.js';
+import {
+  INDIA_TIME_ZONE,
+  addDaysIso,
+  hourStamp,
+  localDate,
+  twoDigits,
+  zonedParts,
+} from '../dates.js';
 import { clockOf, HOURS_PER_DAY } from '../schemas/common.js';
 import { articleFor, clipText, formatInr, roundTo } from '../format.js';
 import { hhmmSchema, localHourSchema, minutesOfDay } from '../schemas/index.js';
@@ -110,5 +117,22 @@ describe('twoDigits', () => {
     [123, '123'],
   ])('writes %i as %s', (n, expected) => {
     expect(twoDigits(n)).toBe(expected);
+  });
+});
+
+describe('zoned dates and clock times', () => {
+  // 18 Nov 2026, 18:42 UTC: already the 19th in India, still the 18th in Los Angeles.
+  const at = Date.UTC(2026, 10, 18, 18, 42);
+  it.each([
+    [INDIA_TIME_ZONE, '2026-11-19', '00:12'],
+    ['America/Los_Angeles', '2026-11-18', '10:42'],
+    ['UTC', '2026-11-18', '18:42'],
+  ])('%s shows %s at %s', (zone, date, clock) => {
+    expect(zonedParts(at, zone)).toEqual({ date, clock });
+    expect(localDate(at, zone)).toBe(date);
+  });
+  it('writes midnight as 00:00, never 24:00, and refuses an unknown zone', () => {
+    expect(zonedParts(Date.UTC(2026, 10, 18, 18, 30), INDIA_TIME_ZONE).clock).toBe('00:00');
+    expect(() => localDate(at, 'Mars/Olympus')).toThrow(RangeError);
   });
 });

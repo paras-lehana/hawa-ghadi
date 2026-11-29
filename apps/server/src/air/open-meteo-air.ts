@@ -15,11 +15,12 @@ import {
   airSeriesSchema,
   appError,
   err,
+  localDate,
   localHourSchema,
   ok,
 } from '@hawa-ghadi/core';
 import { z } from 'zod';
-import { isTimeZone, localDate } from '../time.js';
+import { isTimeZone } from '../time.js';
 import { fetchUpstreamReply } from './upstream.js';
 
 /** Open-Meteo's name for each pollutant of the core contract; every value is µg/m³ (CO too: core converts it). */

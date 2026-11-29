@@ -15,7 +15,7 @@ import {
   MAX_READING_PM25_UGM3,
 } from '@hawa-ghadi/core/schemas';
 import type { ReactElement } from 'react';
-import { browserToday, clockTime, toIsoDay } from '../../lib/format';
+import { indiaNow, indiaToday } from '../../lib/format';
 import { READING_KIND_LABELS, READING_SOURCE_LABELS } from '../../lib/labels';
 import { ELEMENT_IDS } from '../ui/element-ids';
 import { Field, SelectField } from './Field';
@@ -28,14 +28,14 @@ const MAX_VALUE: Readonly<Record<Reading['kind'], number>> = {
   aqi: MAX_AQI,
 };
 
-/** A new reading is dated and timed now, since it is read off a screen today. */
+/** A new reading is dated and timed now in India, since it is read off a screen there today. */
 function newReading(): Reading {
-  const now = new Date();
+  const now = indiaNow();
   return {
     kind: 'pm25',
     value: Number.NaN,
-    date: toIsoDay(now),
-    at: clockTime(now),
+    date: now.date,
+    at: now.clock,
     source: 'cpcb-station',
   };
 }
@@ -68,7 +68,7 @@ export function ReadingSection({ form, update }: SectionProps): ReactElement {
       </label>
       {reading === undefined ? null : (
         <>
-          {reading.date === browserToday() ? null : (
+          {reading.date === indiaToday() ? null : (
             <p className="notice">
               This reading is from {reading.date}. The plan uses a reading only on the day it was
               taken, so read a new one.

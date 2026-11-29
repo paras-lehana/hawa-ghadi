@@ -7,7 +7,7 @@
  * is capped at MAX_LINK_CHARS by trimming the free text, never by cutting an escape sequence.
  * Boundary: URL construction only; no network, no keys, and only the text the user chose to share.
  */
-import { addDaysIso } from '../dates.js';
+import { INDIA_TIME_ZONE, addDaysIso } from '../dates.js';
 import { hhmmSchema, isoDateSchema } from '../schemas/common.js';
 
 const CALENDAR_BASE = 'https://calendar.google.com/calendar/render';
@@ -16,8 +16,6 @@ const GMAIL_BASE = 'https://mail.google.com/mail/';
 const YOUTUBE_BASE = 'https://www.youtube.com/results';
 const WHATSAPP_BASE = 'https://wa.me/';
 
-/** India has no daylight saving, so a Calendar event carries this zone instead of a UTC offset. */
-const CALENDAR_ZONE = 'Asia/Kolkata';
 const DATE_PARTS = /^(\d{4})-(\d{2})-(\d{2})$/;
 
 /** Maps URLs must stay under 2,048 characters; 2,000 also suits wa.me and Gmail. */
@@ -73,7 +71,8 @@ function eventRange(input: CalendarEventInput): string | undefined {
     hhmmSchema.safeParse(start).success &&
     hhmmSchema.safeParse(end).success
   ) {
-    return `${compactTime(day, start)}/${compactTime(day, end)}&ctz=${CALENDAR_ZONE}`;
+    // India has no daylight saving, so the event carries the zone instead of a UTC offset.
+    return `${compactTime(day, start)}/${compactTime(day, end)}&ctz=${INDIA_TIME_ZONE}`;
   }
   const nextDay = compactDate(addDaysIso(input.isoDate, 1));
   return nextDay === undefined ? undefined : `${day}/${nextDay}`;

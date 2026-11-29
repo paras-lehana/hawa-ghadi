@@ -45,7 +45,7 @@ function planRoutes(routes: Routes = {}): ReturnType<typeof routeFetch> {
 beforeEach(() => {
   // Only the clock's date is pinned; timers stay real so user events and fetches run normally.
   vi.useFakeTimers({ toFake: ['Date'] });
-  vi.setSystemTime(new Date(2026, 10, 19, 10, 0));
+  vi.setSystemTime(new Date(Date.UTC(2026, 10, 19, 4, 30))); // 10:00 in India
 });
 
 describe('PlanPage without a household', () => {

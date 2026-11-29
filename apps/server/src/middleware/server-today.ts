@@ -7,10 +7,9 @@
  * only get partial plans and a way to defeat the caches. Boundary: judges only a well-formed
  * date (a missing or malformed one is the schema's to report) and never echoes the value.
  */
-import { addDaysIso, appError, isoDateSchema } from '@hawa-ghadi/core';
+import { INDIA_TIME_ZONE, addDaysIso, appError, isoDateSchema, localDate } from '@hawa-ghadi/core';
 import type { RequestHandler } from 'express';
 import { sendError } from '../http/respond.js';
-import { INDIA_TIME_ZONE, localDate } from '../time.js';
 
 /** Every time zone in use (UTC-12 to UTC+14) is under a day from India's, so an honest client passes. */
 const TODAY_SKEW_DAYS = [-1, 0, 1] as const;

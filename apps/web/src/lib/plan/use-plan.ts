@@ -12,7 +12,7 @@ import { typicalWinterDay } from '@hawa-ghadi/core/domain';
 import { buildPlan } from '@hawa-ghadi/core/engine';
 import type { AirSeries, Household, HouseholdPlan } from '@hawa-ghadi/core/schemas';
 import { type ApiResult, NETWORK_STATUS, fetchAir } from '../api';
-import { browserToday } from '../format';
+import { indiaToday } from '../format';
 import { useLatestRequest } from './use-latest-request';
 
 type AirOutcome =
@@ -59,7 +59,7 @@ function airOutcome(
  * if (state.status === 'ready') render(state.plan);
  */
 export function usePlan(household: Household): PlanState {
-  const [today] = useState(browserToday);
+  const [today] = useState(indiaToday);
   const [attempt, setAttempt] = useState(0);
   const [loaded, setLoaded] = useState<Loaded | undefined>(undefined);
   const run = useLatestRequest();

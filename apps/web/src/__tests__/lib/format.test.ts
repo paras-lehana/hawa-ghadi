@@ -1,26 +1,25 @@
 /**
- * The display formats: the reader's local calendar day and clock time (not UTC) from a pinned
- * Date, and a latency in seconds.
+ * The display formats: India's calendar day and clock time at a pinned instant, whatever zone the
+ * test machine or the reader is in, and a latency in seconds.
  */
 import { describe, expect, it } from 'vitest';
-import { browserToday, clockTime, formatSeconds, toIsoDay } from '../../lib/format';
+import { formatSeconds, indiaNow, indiaToday } from '../../lib/format';
 
-/** 19 Nov 2026, 07:05 local time, built from parts so the zone of the test machine never matters. */
-const MORNING = new Date(2026, 10, 19, 7, 5);
-/** 31 Dec 2026, 23:59 local time: the day must not roll over to the next UTC date. */
-const LAST_MINUTE = new Date(2026, 11, 31, 23, 59);
+/** 18 Nov 2026, 18:42 UTC is already 19 Nov, 00:12 in India: the day turns over at 18:30 UTC. */
+const PAST_MIDNIGHT_IN_INDIA = new Date(Date.UTC(2026, 10, 18, 18, 42));
+/** 31 Dec 2026, 18:29 UTC is 23:59 in India: still the old year there. */
+const LAST_MINUTE_IN_INDIA = new Date(Date.UTC(2026, 11, 31, 18, 29));
 
 describe('format', () => {
   it.each([
-    [MORNING, '2026-11-19', '07:05'],
-    [LAST_MINUTE, '2026-12-31', '23:59'],
-  ])('reads the local day and clock time of %s', (date, day, time) => {
-    expect(toIsoDay(date)).toBe(day);
-    expect(clockTime(date)).toBe(time);
+    [PAST_MIDNIGHT_IN_INDIA, '2026-11-19', '00:12'],
+    [LAST_MINUTE_IN_INDIA, '2026-12-31', '23:59'],
+  ])("reads India's day and clock time at %s", (at, date, clock) => {
+    expect(indiaNow(at)).toEqual({ date, clock });
   });
 
-  it('gives today as a plan date', () => {
-    expect(browserToday()).toBe(toIsoDay(new Date()));
+  it("gives India's today as the plan date", () => {
+    expect(indiaToday()).toBe(indiaNow().date);
   });
 
   it.each([
