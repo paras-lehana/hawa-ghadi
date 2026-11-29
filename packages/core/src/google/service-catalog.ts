@@ -129,7 +129,7 @@ export const GOOGLE_SERVICES: readonly GoogleServiceEntry[] = [
     name: 'Maps JavaScript API',
     status: 'declined',
     purpose:
-      "Declined: it loads external scripts, which the strict CSP forbids. The air map draws CARTO base tiles as plain images, and Google's Places and Air Quality APIs are called by the server.",
+      "Declined: it loads external scripts, which the strict CSP forbids. The maps draw OpenStreetMap base tiles as plain images, and Google's Places and Air Quality APIs are called by the server.",
     codePaths: [],
     envVars: [],
   },

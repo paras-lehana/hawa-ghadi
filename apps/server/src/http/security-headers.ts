@@ -10,8 +10,8 @@ import helmet from 'helmet';
 
 /** Two years, the HSTS preload-list minimum. */
 const HSTS_MAX_AGE_SECONDS = 63_072_000;
-/** CARTO's Positron and Dark Matter base tiles under the air map: images only, nothing scripted. */
-const MAP_BASE_TILES = 'https://*.basemaps.cartocdn.com';
+/** OpenStreetMap's standard tiles under the maps: images only, nothing scripted. */
+const MAP_BASE_TILES = 'https://tile.openstreetmap.org';
 
 /** Location for this origin only; every other powerful feature off. */
 const PERMISSIONS_POLICY =

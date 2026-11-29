@@ -161,11 +161,11 @@ describe('security headers and request ids', () => {
     }
     expect(csp).not.toContain('unsafe-inline');
     expect(csp).not.toContain('upgrade-insecure-requests');
-    // The air map's CARTO base tiles are the one outside origin, and only as images.
+    // The maps' OpenStreetMap base tiles are the one outside origin, and only as images.
     const directives = csp.split(';').map((directive) => directive.trim());
-    expect(directives).toContain("img-src 'self' data: https://*.basemaps.cartocdn.com");
+    expect(directives).toContain("img-src 'self' data: https://tile.openstreetmap.org");
     expect(directives).toContain("connect-src 'self'");
-    expect(csp.match(/cartocdn/g)).toHaveLength(1);
+    expect(csp.match(/openstreetmap/g)).toHaveLength(1);
     expect(res.headers['cross-origin-opener-policy']).toBe('same-origin');
     expect(res.headers['strict-transport-security']).toContain('preload');
     expect(res.headers['referrer-policy']).toBe('strict-origin-when-cross-origin');
