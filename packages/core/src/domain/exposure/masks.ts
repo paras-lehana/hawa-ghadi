@@ -36,3 +36,6 @@ export const UNMASKABLE_BANDS: readonly AgeBand[] = ['under-1', '1-5'];
 
 /** Age bands counted as sensitive (CPCB and NCDC name children, older adults and people with disease). */
 export const SENSITIVE_BANDS: readonly AgeBand[] = ['under-1', '1-5', '6-10', '11-15', '61-plus'];
+
+/** The statements a mask's "Why this?" cites: CPCB's Moderate health statement and the NCDC advisory. */
+export const MASK_SOURCE_IDS = ['cpcb-naqi', 'ncdc-advisory'] as const;

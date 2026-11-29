@@ -26,7 +26,7 @@ import {
   pickBest,
   type PricingInput,
 } from './routine-candidates.js';
-import { feasibleModes, maskFor, startTimes } from './routine-options.js';
+import { feasibleModes, maskFor, recordMask, startTimes } from './routine-options.js';
 import type { TraceLog } from './trace.js';
 import { dayOffsetHours, meanOver } from './windows.js';
 
@@ -170,6 +170,7 @@ export function planRoutineDay(input: RoutineDayInput): RoutineDayResult | undef
       suggested.minutes,
     ) ?? 0;
   const reason = reasonOf(routine, current, suggested);
+  const mask = maskFor(people, aqiMean, suggested.mode);
   const decision: Decision = {
     routineId: routine.id,
     day,
@@ -185,9 +186,18 @@ export function planRoutineDay(input: RoutineDayInput): RoutineDayResult | undef
       .slice(0, MAX_ALTERNATIVES)
       .map(toOption),
     unchanged: suggested === current,
-    mask: maskFor(people, aqiMean, suggested.mode),
+    mask,
     reason,
-    traceIds: [recordDecision(input, current, suggested, reason)],
+    traceIds: [
+      recordDecision(input, current, suggested, reason),
+      ...recordMask({
+        trace: input.trace,
+        id: `m-${routine.id}-${day}`,
+        people,
+        aqiMean,
+        advice: mask,
+      }),
+    ],
   };
   return { decision, current, suggested, byMode };
 }

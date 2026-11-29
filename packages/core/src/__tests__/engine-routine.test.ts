@@ -8,7 +8,7 @@ import { MASK_AQI_STEPS, MASK_LEVELS, SENSITIVE_MASK_AQI } from '../domain/expos
 import { categoryOf, subIndex } from '../engine/aqi.js';
 import { createTrace } from '../engine/trace.js';
 import { planRoutineDay, type RoutineDayInput } from '../engine/routine.js';
-import { feasibleModes, maskFor, startTimes } from '../engine/routine-options.js';
+import { feasibleModes, maskFor, recordMask, startTimes } from '../engine/routine-options.js';
 import type { Person, Routine } from '../schemas/household.js';
 
 const person = (ageBand: Person['ageBand'], conditions: Person['conditions'] = []): Person => ({
@@ -158,6 +158,20 @@ describe('maskFor', () => {
       }),
     )?.decision;
     expect(decision?.mask).toBe('n95-recommended');
+    expect(decision?.traceIds).toEqual(['d-r1-today', 'm-r1-today']);
+  });
+  it('cites CPCB and NCDC when an outing gets mask advice, and records nothing otherwise', () => {
+    const trace = createTrace();
+    const at = (people: readonly Person[], id: string): string[] =>
+      recordMask({ trace, id, people, aqiMean: 150, advice: maskFor(people, 150, 'on-foot') });
+    expect([at([person('61-plus', ['asthma'])], 'm-dadi'), at([adult], 'm-adult')]).toEqual([
+      ['m-dadi'],
+      [],
+    ]);
+    expect(trace.entries()).toMatchObject([
+      { id: 'm-dadi', sourceIds: ['cpcb-naqi', 'ncdc-advisory'], grade: 'D' },
+    ]);
+    expect(trace.entries()[0]?.inputs[0]?.value).toBe('150 (CPCB scale)');
   });
 });
 
