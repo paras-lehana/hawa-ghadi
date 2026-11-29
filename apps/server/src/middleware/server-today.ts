@@ -20,15 +20,16 @@ export const TODAY_MISMATCH_MESSAGE =
   'today: must be today’s date (it is checked against the server clock).';
 
 /**
- * True when `today` is within one day of India's date, or is not a well-formed date at all.
+ * True when `today` is a well-formed date more than a day from India's date by the server clock
+ * (a malformed value is the schema's to report, so it never counts as a contradiction).
  * @example
- * isPlausibleToday('2026-11-19', Date.UTC(2026, 10, 18, 20, 0)); // true (01:30 IST on the 19th)
- * isPlausibleToday('2031-01-01', Date.UTC(2026, 10, 18, 20, 0)); // false
+ * contradictsServerToday('2031-01-01', Date.UTC(2026, 10, 18, 20, 0)); // true
+ * contradictsServerToday('2026-11-19', Date.UTC(2026, 10, 18, 20, 0)); // false (01:30 IST on the 19th)
  */
-export function isPlausibleToday(today: string, nowMs: number): boolean {
-  if (!isoDateSchema.safeParse(today).success) return true;
+export function contradictsServerToday(today: string, nowMs: number): boolean {
+  if (!isoDateSchema.safeParse(today).success) return false;
   const india = localDate(nowMs, INDIA_TIME_ZONE);
-  return TODAY_SKEW_DAYS.some((days) => addDaysIso(india, days) === today);
+  return !TODAY_SKEW_DAYS.some((days) => addDaysIso(india, days) === today);
 }
 
 /**
@@ -41,7 +42,7 @@ export function requireServerToday(now: () => number): RequestHandler {
   return (req, res, next) => {
     const body: unknown = req.body;
     const claimed = typeof body === 'object' && body !== null && 'today' in body ? body.today : '';
-    if (typeof claimed === 'string' && !isPlausibleToday(claimed, now())) {
+    if (typeof claimed === 'string' && contradictsServerToday(claimed, now())) {
       sendError(res, appError('VALIDATION_FAILED', TODAY_MISMATCH_MESSAGE));
       return;
     }

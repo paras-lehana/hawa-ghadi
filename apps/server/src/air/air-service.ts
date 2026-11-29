@@ -24,19 +24,30 @@ import {
 import type { UpstreamUrls } from '../config.js';
 import type { Logger } from '../logger.js';
 import { createLruCache } from '../services/lru-cache.js';
-import { INDIA_TIME_ZONE, isTimeZone, localDate } from '../time.js';
+import { INDIA_TIME_ZONE, MINUTE_MS, isTimeZone, localDate } from '../time.js';
 import { fetchCamsSeries } from './open-meteo-air.js';
 import { MIN_QUERY_CHARS, searchPlaces } from './open-meteo-places.js';
 
 /** 10 cells per degree = 0.1°; CAMS global runs at about 0.4°, so nothing finer is lost. */
 const CELLS_PER_DEGREE = 10;
-const MINUTE_MS = 60_000;
 /** CAMS updates twice a day; an hour keeps a session on one series and cuts upstream calls. */
 const AIR_TTL_MS = 60 * MINUTE_MS;
 /** A fallback is retried after 5 minutes, so an outage never pins the typical day for long. */
 const FALLBACK_TTL_MS = 5 * MINUTE_MS;
 /** Place names barely change; a day keeps repeat searches off the upstream. */
 const PLACES_TTL_MS = 24 * 60 * MINUTE_MS;
+/** About 200 cells cover every Indian metro area at 0.1°; one series is a few kilobytes. */
+const MAX_CACHED_CELLS = 200;
+/** Distinct place searches kept for a day; each answer is a handful of names. */
+const MAX_CACHED_SEARCHES = 500;
+
+export const PLACES_UNAVAILABLE_MESSAGE =
+  'Place search is unavailable right now. Please try again or use your location.';
+
+/** The cache key of a 0.1° cell, e.g. '28.6,77.2'. */
+function cellKey(cell: Cell): string {
+  return `${cell.lat.toFixed(1)},${cell.lon.toFixed(1)}`;
+}
 
 /** Fixed, input-free copy shown to the person (never echoes the coordinates). */
 export const OUTSIDE_INDIA_MESSAGE =
@@ -81,11 +92,15 @@ export function createAirService(deps: {
   const { now, logger } = deps;
   /** Each series with the local day it was fetched on: a new day needs a new forecast. */
   const forecasts = createLruCache<{ series: AirSeries; day: string }>({
-    maxEntries: 200,
+    maxEntries: MAX_CACHED_CELLS,
     ttlMs: AIR_TTL_MS,
     now,
   });
-  const searches = createLruCache<PlaceResults>({ maxEntries: 500, ttlMs: PLACES_TTL_MS, now });
+  const searches = createLruCache<PlaceResults>({
+    maxEntries: MAX_CACHED_SEARCHES,
+    ttlMs: PLACES_TTL_MS,
+    now,
+  });
   const pending = new Map<string, Promise<AirSeries>>();
   let lastSource: AirSource = 'cams-forecast';
 
@@ -93,7 +108,8 @@ export function createAirService(deps: {
   const dayOf = (air: AirSeries): string =>
     localDate(now(), isTimeZone(air.timezone) ? air.timezone : INDIA_TIME_ZONE);
 
-  const load = async (key: string, cell: Cell): Promise<AirSeries> => {
+  const load = async (cell: Cell): Promise<AirSeries> => {
+    const key = cellKey(cell);
     const url = deps.upstreams.airQuality;
     const live = await fetchCamsSeries({ fetch: deps.fetch, url, now }, cell);
     if (live.ok) {
@@ -107,8 +123,9 @@ export function createAirService(deps: {
     return fallback;
   };
   // Concurrent requests for one cell share one upstream call.
-  const shared = (key: string, cell: Cell): Promise<AirSeries> => {
-    const loading = pending.get(key) ?? load(key, cell).finally(() => pending.delete(key));
+  const loadOnce = (cell: Cell): Promise<AirSeries> => {
+    const key = cellKey(cell);
+    const loading = pending.get(key) ?? load(cell).finally(() => pending.delete(key));
     pending.set(key, loading);
     return loading;
   };
@@ -119,11 +136,10 @@ export function createAirService(deps: {
       if (!isInsideIndia(lat, lon))
         return err(appError('VALIDATION_FAILED', OUTSIDE_INDIA_MESSAGE));
       const cell = snapToCell(lat, lon);
-      const key = `${cell.lat.toFixed(1)},${cell.lon.toFixed(1)}`;
-      const cached = forecasts.get(key);
+      const cached = forecasts.get(cellKey(cell));
       // One series per cell per hour, and a new one after local midnight.
       const fresh = cached !== undefined && cached.day === dayOf(cached.series);
-      const result = fresh ? cached.series : await shared(key, cell);
+      const result = fresh ? cached.series : await loadOnce(cell);
       lastSource = result.source;
       return ok(result);
     },
@@ -145,9 +161,9 @@ export function createAirService(deps: {
         return found;
       }
       logger.log('WARNING', 'place search failed', { hint: found.error.internalHint ?? 'none' });
-      const message =
-        'Place search is unavailable right now. Please try again or use your location.';
-      return err(appError('UPSTREAM_FAILURE', message, found.error.internalHint));
+      return err(
+        appError('UPSTREAM_FAILURE', PLACES_UNAVAILABLE_MESSAGE, found.error.internalHint),
+      );
     },
     get lastSource() {
       return lastSource;

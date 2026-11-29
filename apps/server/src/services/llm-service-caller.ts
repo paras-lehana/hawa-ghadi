@@ -7,33 +7,28 @@
  * the HTTP status, never a key or body. Every prompt here is far below the gateway's 32,000
  * characters per message (the largest input is a 2,000-character description).
  */
+import { z } from 'zod';
+import type { LlmServiceConfig } from '../llm-config.js';
 import type { ModelCall, ModelCaller } from './genai-client.js';
 
 /** Low temperature: explanations and readings should be faithful, not creative. */
 const TEMPERATURE = 0.2;
 
-export interface LlmServiceOptions {
-  /** Gateway base URL, e.g. `http://llm-service:8095` on the shared Docker network. */
-  readonly url: string;
-  /** Sent only in the `X-Internal-Key` header. */
-  readonly internalKey: string;
-  /** The OpenAI-compatible upstream the gateway calls (the Gemini API endpoint). */
-  readonly upstreamUrl: string;
-  /** Sent only in the body `/byok` expects. */
-  readonly upstreamKey: string;
-  /** How the gateway's usage log names this app. */
-  readonly ref: string;
-  readonly fetch: typeof fetch;
-}
+/** The gateway's address, both keys (the internal key goes in a header, the model key in the body) and the fetch to use. */
+export type LlmServiceOptions = Pick<
+  LlmServiceConfig,
+  'url' | 'internalKey' | 'upstreamUrl' | 'upstreamKey' | 'ref'
+> & { readonly fetch: typeof fetch };
+
+/** The part of an OpenAI-style completion this app reads: the first choice's text. */
+const completionSchema = z.object({
+  choices: z.tuple([z.object({ message: z.object({ content: z.string() }) })]).rest(z.unknown()),
+});
 
 /** Reply text from an OpenAI-style completion, or `undefined` when there is none. */
 function replyText(body: unknown): string | undefined {
-  if (typeof body !== 'object' || body === null || !('choices' in body)) return undefined;
-  const [choice]: unknown[] = Array.isArray(body.choices) ? body.choices : [];
-  if (typeof choice !== 'object' || choice === null || !('message' in choice)) return undefined;
-  const { message } = choice;
-  if (typeof message !== 'object' || message === null || !('content' in message)) return undefined;
-  return typeof message.content === 'string' ? message.content : undefined;
+  const parsed = completionSchema.safeParse(body);
+  return parsed.success ? parsed.data.choices[0].message.content : undefined;
 }
 
 /**

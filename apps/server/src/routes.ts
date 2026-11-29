@@ -19,7 +19,7 @@ import {
   placesQuerySchema,
   readProfileRequestSchema,
 } from '@hawa-ghadi/core';
-import type { RequestHandler, Response, Router } from 'express';
+import type { RequestHandler, Router } from 'express';
 import type { z } from 'zod';
 import type { AirService } from './air/air-service.js';
 import type { ServerConfig } from './config.js';
@@ -63,14 +63,22 @@ export function registerRoutes(router: Router, ctx: RouteContext): void {
     const air = { source: ctx.air.lastSource };
     res.json({ status: 'ok', version: ctx.config.appVersion, ai, air });
   });
-  const forecast = async (cell: { lat: number; lon: number }, res: Response): Promise<void> => {
-    sendResult(res, await ctx.air.air(cell.lat, cell.lon));
-  };
-  const search = async ({ q }: { q: string }, res: Response): Promise<void> => {
-    sendResult(res, await ctx.air.places(q));
-  };
-  router.get('/air', validate(airQuerySchema, forecast, 'query'));
-  router.get('/places', validate(placesQuerySchema, search, 'query'));
+  router.get(
+    '/air',
+    validate(
+      airQuerySchema,
+      async ({ lat, lon }, res) => sendResult(res, await ctx.air.air(lat, lon)),
+      'query',
+    ),
+  );
+  router.get(
+    '/places',
+    validate(
+      placesQuerySchema,
+      async ({ q }, res) => sendResult(res, await ctx.air.places(q)),
+      'query',
+    ),
+  );
 
   const post = <S extends z.ZodType, R>(
     path: string,

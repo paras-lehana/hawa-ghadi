@@ -9,9 +9,10 @@
 import { appError } from '@hawa-ghadi/core';
 import type { Request, RequestHandler } from 'express';
 import { sendError } from '../http/respond.js';
+import { MINUTE_MS, SECOND_MS } from '../time.js';
 
 /** One minute: the unit the limits are expressed in, and how often idle buckets are swept. */
-const WINDOW_MS = 60_000;
+const WINDOW_MS = MINUTE_MS;
 /** Clients tracked at once: far above real traffic, it bounds memory when keys rotate fast. */
 const MAX_BUCKETS = 10_000;
 
@@ -48,7 +49,7 @@ export function createRateLimiter(options: RateLimitOptions): RequestHandler {
     if (!buckets.has(key) && buckets.size >= maxBuckets) sweep(at);
     if (!buckets.has(key) && buckets.size >= maxBuckets) {
       // Known clients keep their buckets; only a new one waits for room.
-      res.setHeader('Retry-After', String(WINDOW_MS / 1_000));
+      res.setHeader('Retry-After', String(WINDOW_MS / SECOND_MS));
       sendError(res, appError('RATE_LIMITED'));
       return;
     }
@@ -57,7 +58,10 @@ export function createRateLimiter(options: RateLimitOptions): RequestHandler {
     bucket.updatedAt = at;
     buckets.set(key, bucket);
     if (bucket.tokens < 1) {
-      res.setHeader('Retry-After', String(Math.ceil((1 - bucket.tokens) / refillPerMs / 1_000)));
+      res.setHeader(
+        'Retry-After',
+        String(Math.ceil((1 - bucket.tokens) / refillPerMs / SECOND_MS)),
+      );
       sendError(res, appError('RATE_LIMITED'));
       return;
     }

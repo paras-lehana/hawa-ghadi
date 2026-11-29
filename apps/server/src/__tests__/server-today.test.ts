@@ -10,13 +10,13 @@ import { addDaysIso } from '@hawa-ghadi/core';
 import request from 'supertest';
 import { describe, expect, it } from 'vitest';
 import { OUTSIDE_INDIA_MESSAGE } from '../air/air-service.js';
-import { TODAY_MISMATCH_MESSAGE, isPlausibleToday } from '../middleware/server-today.js';
+import { TODAY_MISMATCH_MESSAGE, contradictsServerToday } from '../middleware/server-today.js';
 import { CLOCK_START_MS, TODAY, household, makeApp } from './helpers.js';
 
 /** 01:30 IST on 19 Nov 2026: India is already on the 19th while UTC is still on the 18th. */
 const SMALL_HOURS_IST_MS = Date.UTC(2026, 10, 18, 20, 0);
 
-describe('isPlausibleToday', () => {
+describe('contradictsServerToday', () => {
   it.each([
     ['India’s date', '2026-11-19', true],
     ['the previous UTC date (a browser west of India)', '2026-11-18', true],
@@ -25,8 +25,8 @@ describe('isPlausibleToday', () => {
     ['two days back', '2026-11-17', false],
     ['a far year', '2031-01-01', false],
     ['a malformed date, left to the schema', 'tomorrow', true],
-  ])('%s: %s -> %s', (_label, today, plausible) => {
-    expect(isPlausibleToday(today, SMALL_HOURS_IST_MS)).toBe(plausible);
+  ])('%s: %s plausible: %s', (_label, today, plausible) => {
+    expect(contradictsServerToday(today, SMALL_HOURS_IST_MS)).toBe(!plausible);
   });
 });
 

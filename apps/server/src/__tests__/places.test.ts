@@ -10,6 +10,7 @@ import { placeResultsSchema } from '@hawa-ghadi/core';
 import request from 'supertest';
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
+import { PLACES_UNAVAILABLE_MESSAGE } from '../air/air-service.js';
 import { PLACES_FIXTURE, json, makeApp } from './helpers.js';
 
 const MINUTE_MS = 60_000;
@@ -78,7 +79,7 @@ describe('GET /api/places', () => {
     const failing = makeApp({ upstream: () => json({}, 500) });
     const res = await request(failing.app).get('/api/places?q=Pune');
     expect([res.status, res.body.error.code]).toEqual([502, 'UPSTREAM_FAILURE']);
-    expect(res.body.error.message).toContain('Place search is unavailable');
+    expect(res.body.error.message).toBe(PLACES_UNAVAILABLE_MESSAGE);
     const { urls } = failing;
     await request(failing.app).get('/api/places?q=Pune%209876543210');
     expect(urls.at(-1)?.searchParams.get('name')).not.toContain('9876543210');

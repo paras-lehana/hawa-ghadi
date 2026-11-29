@@ -6,7 +6,7 @@
  * they parse). Boundary: messages come from issue codes and schema paths only; input is never echoed.
  */
 import { appError, clipText } from '@hawa-ghadi/core';
-import type { Request, RequestHandler, Response } from 'express';
+import type { RequestHandler, Response } from 'express';
 import type { z } from 'zod';
 import { sendError } from '../http/respond.js';
 
@@ -46,12 +46,12 @@ function describeIssues(issues: z.ZodError['issues']): string {
  */
 export function validate<S extends z.ZodType>(
   schema: S,
-  handle: (value: z.output<S>, res: Response, req: Request) => Promise<void> | void,
+  handle: (value: z.output<S>, res: Response) => Promise<void> | void,
   source: 'body' | 'query' = 'body',
 ): RequestHandler {
   return async (req, res) => {
     const parsed = schema.safeParse(source === 'body' ? req.body : req.query);
-    if (parsed.success) await handle(parsed.data, res, req);
+    if (parsed.success) await handle(parsed.data, res);
     else sendError(res, appError('VALIDATION_FAILED', describeIssues(parsed.error.issues)));
   };
 }

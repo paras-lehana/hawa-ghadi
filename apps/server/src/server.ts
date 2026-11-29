@@ -8,7 +8,7 @@
  */
 import { appError } from '@hawa-ghadi/core';
 import compression from 'compression';
-import express, { type Express, type Request } from 'express';
+import express, { type Express, type Request, type RequestHandler } from 'express';
 import { createAirService } from './air/air-service.js';
 import type { ServerConfig } from './config.js';
 import { clientKey } from './http/client-key.js';
@@ -32,6 +32,11 @@ const API_REQUESTS_PER_MINUTE = 120;
 const MAX_IN_FLIGHT_AI = 4;
 /** A household of 12 people and 16 routines is about 8 kB of JSON. */
 const BODY_LIMIT = '64kb';
+
+/** An unknown API path or page: the same envelope everywhere. */
+const notFound: RequestHandler = (_req, res) => {
+  sendError(res, appError('NOT_FOUND'));
+};
 
 export interface AppDeps {
   readonly genai: GenAiClient;
@@ -88,11 +93,11 @@ export function buildApp(config: ServerConfig, deps: AppDeps): Express {
     next();
   });
   registerRoutes(api, ctx);
-  api.use((_req, res) => sendError(res, appError('NOT_FOUND')));
+  api.use(notFound);
   app.use('/api', api);
 
   registerStaticWeb(app, config.webDistDir);
-  app.use((_req, res) => sendError(res, appError('NOT_FOUND')));
+  app.use(notFound);
   app.use(createErrorHandler(logger));
   return app;
 }

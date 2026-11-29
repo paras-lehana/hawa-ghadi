@@ -6,6 +6,10 @@
  * stepping a date by whole days is core's `addDaysIso`.
  */
 
+/** Durations in milliseconds, so cache lifetimes and limits read as minutes. */
+export const SECOND_MS = 1_000;
+export const MINUTE_MS = 60 * SECOND_MS;
+
 /** India Standard Time: the product's home zone and the clock of the typical-day fallback. */
 export const INDIA_TIME_ZONE = 'Asia/Kolkata';
 

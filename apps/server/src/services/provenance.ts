@@ -47,12 +47,16 @@ export function createProvenanceTracker(now: () => number): ProvenanceTracker {
       steps.push({ name, engine: model, ms: ms(took) });
       addModels([model]);
     },
-    rules: (name, from) => void steps.push({ name, engine: RULES_ENGINE, ms: ms(now() - from) }),
+    rules(name, from) {
+      steps.push({ name, engine: RULES_ENGINE, ms: ms(now() - from) });
+    },
     cacheHit(cached, from) {
       addModels(cached.models);
       steps.push({ name: 'cache-hit', engine: CACHE_ENGINE, ms: ms(now() - from) });
     },
-    fallback: (why) => void (reason = why),
+    fallback(why) {
+      reason = why;
+    },
     build(mode) {
       // A model answer never carries a reason, even if an earlier step fell back.
       const why = mode === 'offline' && reason !== undefined ? { reason } : {};

@@ -30,14 +30,22 @@ export function createDailyBudget(options: {
   const { limits, now } = options;
   let day = localDate(now(), QUOTA_TIME_ZONE);
   const used = new Map<string, number>();
-  const usedToday = (model: string): number => {
+  /** A new quota day starts with an empty count. */
+  const rollOver = (): void => {
     const today = localDate(now(), QUOTA_TIME_ZONE);
-    if (today !== day) used.clear();
+    if (today === day) return;
+    used.clear();
     day = today;
-    return used.get(model) ?? 0;
   };
+  const usedToday = (model: string): number => used.get(model) ?? 0;
   return {
-    available: (model) => usedToday(model) < (limits.get(model) ?? Number.POSITIVE_INFINITY),
-    spend: (model) => void used.set(model, usedToday(model) + 1),
+    available(model) {
+      rollOver();
+      return usedToday(model) < (limits.get(model) ?? Number.POSITIVE_INFINITY);
+    },
+    spend(model) {
+      rollOver();
+      used.set(model, usedToday(model) + 1);
+    },
   };
 }

@@ -30,7 +30,8 @@ const OPEN_METEO = {
   geocoding: 'https://geocoding-api.open-meteo.com/v1/search',
 } as const;
 
-export type NodeEnv = 'production' | 'development' | 'test';
+const NODE_ENVS = ['production', 'development', 'test'] as const;
+export type NodeEnv = (typeof NODE_ENVS)[number];
 
 /** The air-data endpoints; the self-test refuses any host off the upstream allow-list. */
 export interface UpstreamUrls {
@@ -62,7 +63,7 @@ const envSchema = z.object({
   LLM_TIMEOUT_MS: int(1, MAX_LLM_TIMEOUT_MS, DEFAULT_LLM_TIMEOUT_MS),
   TRUST_PROXY_HOPS: int(0, MAX_TRUST_PROXY_HOPS, 1),
   WEB_DIST_DIR: z.string().trim().min(1).optional(),
-  NODE_ENV: z.enum(['production', 'development', 'test']).default('development'),
+  NODE_ENV: z.enum(NODE_ENVS).default('development'),
   ...llmEnvShape,
 });
 

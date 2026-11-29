@@ -1,22 +1,23 @@
 /**
  * Service kit — the one pipeline every GenAI job runs.
  *
- * Responsibility: serve a cached answer (50 × 30 min, keyed by SHA-256 of redacted input), or make
- * ONE model call with a fresh prompt nonce, run core's guard on the reply and fall back to the
+ * Responsibility: serve a cached answer (keyed by SHA-256 of the redacted input), or make ONE
+ * model call with a fresh prompt nonce, run core's guard on the reply and fall back to the
  * labelled offline twin. Boundary: orchestration only; prompts, guards and twins live in core.
  */
 import { createHash, randomBytes } from 'node:crypto';
 import type { Provenance } from '@hawa-ghadi/core';
 import type { z } from 'zod';
 import type { Logger } from '../logger.js';
+import { MINUTE_MS } from '../time.js';
 import type { GenAiClient } from './genai-client.js';
 import { type LruCache, createLruCache } from './lru-cache.js';
 import { type ProvenanceTracker, createProvenanceTracker } from './provenance.js';
 
 /** A demo session rarely produces more than a few dozen distinct households or questions. */
 const ANSWER_CACHE_ENTRIES = 50;
-/** The air cache's lifetime, so an answer never outlives the forecast it read. */
-const ANSWER_CACHE_TTL_MS = 30 * 60 * 1_000;
+/** Half the air cache's hour, so an answer never outlives the forecast it read. */
+const ANSWER_CACHE_TTL_MS = 30 * MINUTE_MS;
 /** 8 random bytes → 16 hex characters, inside core's nonce pattern /^[a-f0-9]{8,32}$/. */
 const NONCE_BYTES = 8;
 
@@ -67,9 +68,11 @@ async function askModel<R, V>(
 ): Promise<R | undefined> {
   // A fresh nonce per call, so pasted text cannot guess the closing delimiter.
   const { system, user } = job.prompt(randomBytes(NONCE_BYTES).toString('hex'));
-  const request = { system, prompt: user, schema: job.schema, signal };
   const result = await deps.genai.generateJson({
-    ...request,
+    system,
+    prompt: user,
+    schema: job.schema,
+    signal,
     maxOutputTokens: job.maxOutputTokens,
   });
   if (result.ok) {
