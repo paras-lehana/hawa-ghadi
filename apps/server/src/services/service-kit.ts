@@ -22,9 +22,9 @@ const ANSWER_CACHE_TTL_MS = 30 * MINUTE_MS;
 /** 8 random bytes → 16 hex characters, inside core's nonce pattern /^[a-f0-9]{8,32}$/. */
 const NONCE_BYTES = 8;
 /**
- * One AI job ends within this: any wait for a model slot, the first reply and, after a refused
- * reply, the second try (which gets whatever time is left). Inside the 100 s a proxy such as
- * Cloudflare waits for an answer, with the HTTP server's margin on top.
+ * One AI job ends within this time, counting the wait for a model slot, the first reply and, after
+ * a refused reply, the second try (which gets whatever time is left). Inside the 100 s a proxy such
+ * as Cloudflare waits for an answer, with the HTTP server's margin on top.
  */
 export const AI_JOB_MS = 75_000;
 

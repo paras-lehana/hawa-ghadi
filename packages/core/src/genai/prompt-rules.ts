@@ -33,7 +33,7 @@ const BASE_RULES: readonly string[] = [
  * second try knows what to keep to: exact figures from the facts, exact quotes, a real change.
  */
 export const RETRY_AFTER_CHECK_RULE =
-  'Your previous reply did not pass the app’s checks, so write it again. Copy every number exactly as the facts print it and write clock times as HH:MM (15:00, not 3 pm), or leave them out; quote the user’s words exactly; and propose only a start time or travel mode that differs from what the outing does now.';
+  'Your previous reply did not pass the app’s checks, so write it again. Copy every number exactly as the facts print it and write clock times in the HH:MM form (15:00, not 3 pm), or leave them out; quote the user’s words exactly; and propose only a start time or travel mode that differs from what the outing does now.';
 
 /** Ids, enum values and keys are matched by code, so they never follow the output language. */
 const LANGUAGE_RULES: Readonly<Record<Language, string>> = {
