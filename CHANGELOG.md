@@ -2,6 +2,14 @@
 
 All notable changes to Hawa Ghadi. Dates are IST.
 
+## 0.4.4 — 2026-12-16
+
+### Changed
+
+- A medicine, diagnosis or emergency question in Ask, which the safety rules answer before any model call, carries the
+  badge "Safety rule · never sent to the AI" instead of "Offline helper": the rule answered on purpose, nothing was
+  offline.
+
 ## 0.4.3 — 2026-12-16
 
 ### Changed

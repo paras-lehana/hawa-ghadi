@@ -1,9 +1,14 @@
 /**
- * Who wrote an AI-backed answer: Gemini (which model and how fast, or a saved answer) or the
- * labelled offline helper and why. The family reader, the explainer and Ask all show this badge.
+ * Who wrote an AI-backed answer: Gemini (which model and how fast, or a saved answer), the safety
+ * rule that keeps medical questions away from the model, or the labelled offline helper and why. The family reader, the explainer and Ask all show this badge.
  */
 import type { ReactElement } from 'react';
-import { CACHE_ENGINE, type OfflineReason, type Provenance } from '@hawa-ghadi/core/schemas';
+import {
+  CACHE_ENGINE,
+  type OfflineReason,
+  type Provenance,
+  SAFETY_RULE_STEP,
+} from '@hawa-ghadi/core/schemas';
 import { formatSeconds } from '../../lib/format';
 
 /** Why the offline twin answered, in the family's words. */
@@ -12,6 +17,9 @@ const OFFLINE_REASON_WORDS: Readonly<Record<OfflineReason, string>> = {
   upstream_error: 'the AI model did not answer',
   not_configured: 'no AI model is set up here',
 };
+
+/** A question the safety rules answer on purpose (medicines, diagnosis, emergencies). */
+const SAFETY_RULE_WORDS = 'Safety rule · never sent to the AI';
 
 /** A decorative mark for each kind of writer; the words beside it say the same. */
 const PROVENANCE_MARKS: Readonly<Record<Provenance['mode'], string>> = {
@@ -31,6 +39,8 @@ export interface ProvenanceBadgeProps {
  */
 export function provenanceWords(provenance: Provenance): string {
   if (provenance.mode === 'offline') {
+    // A medicine, diagnosis or emergency question never reaches a model: the rule answered it.
+    if (provenance.steps.some((step) => step.name === SAFETY_RULE_STEP)) return SAFETY_RULE_WORDS;
     const reason =
       provenance.reason === undefined ? '' : ` (${OFFLINE_REASON_WORDS[provenance.reason]})`;
     return `Offline helper${reason}`;

@@ -20,6 +20,12 @@ const MAX_STEPS = 10;
 /** Engine label of a step served from the server's answer cache (the badge says "saved answer"). */
 export const CACHE_ENGINE = 'cache';
 
+/**
+ * Step name of an Ask question refused by the safety rules (medicines, diagnosis, emergencies)
+ * before any model call: the badge names the rule instead of an offline helper.
+ */
+export const SAFETY_RULE_STEP = 'refusal';
+
 /** Why an answer came from the offline planner: shown next to the badge. */
 export const OFFLINE_REASONS = ['daily_quota', 'upstream_error', 'not_configured'] as const;
 

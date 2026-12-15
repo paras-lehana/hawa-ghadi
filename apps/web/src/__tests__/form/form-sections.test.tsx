@@ -229,6 +229,15 @@ describe('provenance words', () => {
       'Offline helper (today’s free AI limit is used up)',
     ],
     [{ ...base, mode: 'offline', models: [] }, 'Offline helper'],
+    [
+      {
+        ...base,
+        mode: 'offline',
+        models: [],
+        steps: [{ name: 'refusal', engine: 'rules', ms: 0 }],
+      },
+      'Safety rule · never sent to the AI',
+    ],
   ];
   it.each(CASES)('%#', (provenance, words) => {
     expect(provenanceWords(provenance)).toBe(words);

@@ -39,6 +39,7 @@ import {
   type ReadProfileRequest,
   type ReadProfileResponse,
   redactPii,
+  SAFETY_RULE_STEP,
   type Result,
   sanitizeUserText,
 } from '@hawa-ghadi/core';
@@ -137,7 +138,7 @@ export function createAiServices(deps: JobDeps, air: AirService): AiServices {
       const classifyAt = deps.now();
       // A refusal needs neither the forecast nor a model call.
       const refusal = classifyQuestion(question, language);
-      tracker.rules(refusal === undefined ? 'classify' : 'refusal', classifyAt);
+      tracker.rules(refusal === undefined ? 'classify' : SAFETY_RULE_STEP, classifyAt);
       if (refusal !== undefined) return ok({ ...refusal, provenance: tracker.build('offline') });
       // Unlike explain, ask times its rule check, not the plan: the plan counts in the total latency.
       const grounded = await groundingFor(household, today, 'today');
