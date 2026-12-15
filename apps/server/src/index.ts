@@ -11,10 +11,10 @@ import { applyServerLimits, serverLimits } from './http/server-limits.js';
 import { createJsonLogger } from './logger.js';
 import { runSelfTest } from './self-test.js';
 import { buildApp } from './server.js';
-import { aiRequestBudgetMs } from './services/compose.js';
 import { createDailyBudget } from './services/daily-budget.js';
 import { createGenAiClient, createOfflineGenAiClient } from './services/genai-client.js';
 import { createLlmServiceCaller } from './services/llm-service-caller.js';
+import { AI_JOB_MS } from './services/service-kit.js';
 
 /** Docker waits 10 s between SIGTERM and SIGKILL; exit a little before that. */
 const SHUTDOWN_GRACE_MS = 8_000;
@@ -51,7 +51,7 @@ const server = app.listen(config.port, () => {
     media,
   });
 });
-applyServerLimits(server, serverLimits({ aiRequestMs: aiRequestBudgetMs(config.llmTimeoutMs) }));
+applyServerLimits(server, serverLimits({ aiRequestMs: AI_JOB_MS }));
 
 process.on('SIGTERM', () => {
   logger.log('INFO', 'SIGTERM received, closing server');

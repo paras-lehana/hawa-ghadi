@@ -21,8 +21,12 @@ const ANSWER_CACHE_ENTRIES = 50;
 const ANSWER_CACHE_TTL_MS = 30 * MINUTE_MS;
 /** 8 random bytes → 16 hex characters, inside core's nonce pattern /^[a-f0-9]{8,32}$/. */
 const NONCE_BYTES = 8;
-/** The second try after a refused reply gets this long, so the request still ends inside the proxy's limit. */
-export const SECOND_TRY_MS = 20_000;
+/**
+ * One AI job ends within this: any wait for a model slot, the first reply and, after a refused
+ * reply, the second try (which gets whatever time is left). Inside the 100 s a proxy such as
+ * Cloudflare waits for an answer, with the HTTP server's margin on top.
+ */
+export const AI_JOB_MS = 75_000;
 
 /** Collaborators every GenAI job receives. */
 export interface JobDeps {
@@ -64,8 +68,8 @@ export function createAnswerCache<V>(now: () => number): LruCache<Answered<V>> {
 
 /**
  * Runs the model once; records the model step, or why the offline twin answers. A second try
- * (after the guard turned the first reply down) carries the retry rule and its own time limit, and
- * its failure records no reason: the model did answer, the guard refused it.
+ * (after the guard turned the first reply down) carries the retry rule, and its failure records no
+ * reason: the model did answer, the guard refused it.
  */
 async function askModel<R, V>(
   deps: JobDeps,
@@ -80,7 +84,7 @@ async function askModel<R, V>(
     system: secondTry ? `${system}\n${RETRY_AFTER_CHECK_RULE}` : system,
     prompt: user,
     schema: job.schema,
-    signal: secondTry ? AbortSignal.any([signal, AbortSignal.timeout(SECOND_TRY_MS)]) : signal,
+    signal,
     maxOutputTokens: job.maxOutputTokens,
   });
   if (result.ok) {
@@ -136,7 +140,8 @@ export async function runModelJob<R, V>(
     tracker.cacheHit(cached.provenance, lookupAt);
     return { value: cached.value, provenance: tracker.build(cached.provenance.mode) };
   }
-  const accepted = await guardedReply(deps, tracker, job, signal);
+  const deadline = AbortSignal.any([signal, AbortSignal.timeout(AI_JOB_MS)]);
+  const accepted = await guardedReply(deps, tracker, job, deadline);
   const guardAt = deps.now();
   const value = accepted ?? job.offline();
   tracker.rules(accepted === undefined ? `${job.name}-offline` : `${job.name}-guard`, guardAt);

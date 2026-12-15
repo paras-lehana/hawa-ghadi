@@ -38,7 +38,7 @@ trust. A test compares the server's plan with a direct engine call.
 | Concurrency       | At most 4 model calls at once; up to 24 more wait 10 s for a slot, and only past that does the offline twin answer                 |
 | Timeouts          | 25 s per attempt, two attempts' time per request across its rounds; client disconnects cancel the upstream call                    |
 | 503 "high demand" | Retried on the next model; when every model was busy, up to two more rounds after 1.5 s and 3 s pauses, then offline               |
-| Guard refusal     | One more try with a reminder of what the checks need, then the offline twin                                                        |
+| Guard refusal     | One more try (in the time left of the request's 75 s) with a reminder of what the checks need, then the offline twin               |
 
 ## Safety
 

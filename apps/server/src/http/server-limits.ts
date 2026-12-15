@@ -22,10 +22,10 @@ export interface ServerLimits {
 }
 
 /**
- * The limits for a server whose slowest request spends its whole AI budget (services/compose.ts:
+ * The limits for a server whose slowest request spends its whole AI budget (services/service-kit.ts:
  * the wait for a model slot, every retry round and the second try).
  * @example
- * serverLimits({ aiRequestMs: 80_000 }).requestTimeout; // 95000
+ * serverLimits({ aiRequestMs: 75_000 }).requestTimeout; // 90000
  */
 export function serverLimits(input: { readonly aiRequestMs: number }): ServerLimits {
   return {
@@ -39,7 +39,7 @@ export function serverLimits(input: { readonly aiRequestMs: number }): ServerLim
 /**
  * Applies the limits to a listening server.
  * @example
- * applyServerLimits(app.listen(8080), serverLimits({ aiRequestMs: 80_000 }));
+ * applyServerLimits(app.listen(8080), serverLimits({ aiRequestMs: 75_000 }));
  */
 export function applyServerLimits(server: Server, limits: ServerLimits): Server {
   server.headersTimeout = limits.headersTimeout;

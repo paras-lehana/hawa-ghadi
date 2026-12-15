@@ -2,6 +2,15 @@
 
 All notable changes to Hawa Ghadi. Dates are IST.
 
+## 0.4.5 — 2026-12-16
+
+### Changed
+
+- One AI request has one time budget (75 s, inside the 100 s a proxy waits): the second try after a refused reply
+  gets whatever time is left instead of a fixed 20 s, so a slow model moment no longer ends it early.
+- Ask accepts an answer that says the proposed time the way the family asked for it ("3 pm" for a proposed 15:00):
+  code checked the start, so the echoed hour is not an invented number. The retry reminder asks for HH:MM times.
+
 ## 0.4.4 — 2026-12-16
 
 ### Changed

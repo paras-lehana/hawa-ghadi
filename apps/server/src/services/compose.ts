@@ -16,24 +16,11 @@ import { type PlaceSuggestionService, createPlaceSuggestions } from '../maps/pla
 import { type AiServices, createAiServices } from './ai-services.js';
 import { type GateLine, createConcurrencyGate, gateModelCalls } from './gated-genai.js';
 import type { GenAiClient } from './genai-client.js';
-import { generationBudgetMs } from './retry-timing.js';
-import { SECOND_TRY_MS } from './service-kit.js';
 
 /** Simultaneous model calls per instance: the gateway allows the container 30 calls a minute. */
 const MAX_IN_FLIGHT_AI = 4;
 /** Calls beyond the cap wait in line this long for a slot (an answer takes 2–10 s), at most this many. */
 const AI_LINE: GateLine = { maxWaiting: 24, waitMs: 10_000 };
-
-/**
- * The longest an AI request may run: its wait for a slot, one generation (every round) and the
- * second try after a refused reply. The HTTP server's request limit is built from this, and at the
- * default 25 s attempt it stays inside the 100 s a proxy such as Cloudflare waits for an answer.
- * @example
- * aiRequestBudgetMs(25_000); // 10000 + 50000 + 20000 = 80000
- */
-export function aiRequestBudgetMs(modelTimeoutMs: number): number {
-  return AI_LINE.waitMs + generationBudgetMs(modelTimeoutMs) + SECOND_TRY_MS;
-}
 
 /** What the services are built from. */
 export interface ServiceDeps {

@@ -62,6 +62,18 @@ function withoutUnchanged(proposal: Proposal, routine: Routine): Proposal {
   };
 }
 
+/**
+ * The proposed start as a family says it ("3" of "3 pm" for 15:00, "3:30" for 15:30): code checked
+ * the start, so an answer that echoes the hour the family asked for is not refused for it.
+ * @example
+ * spokenStart('15:30'); // '3:30'
+ */
+function spokenStart(start: string): string {
+  const [hours = 0, minutes = 0] = start.split(':').map(Number);
+  const hour = ((hours + 11) % 12) + 1;
+  return minutes === 0 ? String(hour) : `${hour}:${String(minutes).padStart(2, '0')}`;
+}
+
 /** A change the family could apply: something differs, and a mode change is possible for this outing. */
 function validChange(proposal: Proposal, routine: Routine): boolean {
   const startOk =
@@ -106,7 +118,8 @@ export function guardAskAnswer(
   if (routine === undefined) return undefined;
   const proposal = withoutUnchanged(reply.proposal, routine);
   if (!validChange(proposal, routine)) return undefined;
-  const lines = proposal.start === undefined ? facts.lines : [...facts.lines, proposal.start];
+  const { start } = proposal;
+  const lines = start === undefined ? facts.lines : [...facts.lines, start, spokenStart(start)];
   const summary = withoutOutingIds(proposal.summary, household);
   return figuresGrounded([reply.answer, proposal.summary], lines)
     ? { ...reply, kind, answer, proposal: { ...proposal, routineId: routine.id, summary } }

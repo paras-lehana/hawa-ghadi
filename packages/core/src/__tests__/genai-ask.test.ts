@@ -137,8 +137,11 @@ describe('guardAskAnswer', () => {
     const mode = walk?.mode ?? 'on-foot';
     const kept = guardAskAnswer(proposalOf({ start: '15:00', mode }), facts, household)?.proposal;
     expect(kept).toEqual({ summary: 'Change the outing', routineId: walk?.id, start: '15:00' });
-    const same = proposalOf({ start: walk?.start ?? '', mode });
-    expect(guardAskAnswer(same, facts, household)).toBeUndefined();
+    const spoken = { ...proposalOf({ start: '15:30' }), answer: 'Walk at 3:30 pm (15:30)?' };
+    expect(guardAskAnswer(spoken, facts, household)?.kind).toBe('proposal');
+    expect(guardAskAnswer(proposalOf({ start: walk?.start ?? '', mode }), facts, household)).toBe(
+      undefined,
+    );
   });
 
   it('reads the kind from the content: a proposal object makes a proposal, its absence an answer', () => {
