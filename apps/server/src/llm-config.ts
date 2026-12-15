@@ -17,10 +17,14 @@ const ALLOWED_LLM_SERVICE_ORIGINS: readonly string[] = [
 /** Google's OpenAI-compatible Gemini API endpoint (free tier). */
 export const DEFAULT_LLM_UPSTREAM_URL = 'https://generativelanguage.googleapis.com/v1beta/openai';
 
-/** Free-tier models: the newer one first, the other as failover (both answered in under 2 s, 2026-11-19). */
+/**
+ * Free-tier models: the newer one first, the others as failover (both lite models answered in under
+ * 2 s on 2026-11-19; the "latest" lite alias joined on 2026-12-15 as a third, separately named route).
+ */
 export const DEFAULT_LLM_MODELS: readonly string[] = [
   'gemini-3.5-flash-lite',
   'gemini-3.1-flash-lite',
+  'gemini-flash-lite-latest',
 ];
 
 /** 90% of the free tier's 500 requests per day per model. */

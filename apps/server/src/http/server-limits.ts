@@ -1,6 +1,6 @@
 /**
  * Socket limits for the Node HTTP server. Slow headers, header floods and endless requests are cut
- * off, but the request limit is derived from the model timeout, so a slow but valid AI answer
+ * off, but the request limit is derived from the AI request budget, so a slow but valid AI answer
  * never is.
  */
 import type { Server } from 'node:http';
@@ -22,17 +22,15 @@ export interface ServerLimits {
 }
 
 /**
- * The limits for a server whose slowest request tries every model once.
+ * The limits for a server whose slowest request spends its whole AI budget (services/compose.ts:
+ * the wait for a model slot, every retry round and the second try).
  * @example
- * serverLimits({ modelTimeoutMs: 45_000, models: 2 }).requestTimeout; // 105000
+ * serverLimits({ aiRequestMs: 80_000 }).requestTimeout; // 95000
  */
-export function serverLimits(input: {
-  readonly modelTimeoutMs: number;
-  readonly models: number;
-}): ServerLimits {
+export function serverLimits(input: { readonly aiRequestMs: number }): ServerLimits {
   return {
     headersTimeout: HEADERS_TIMEOUT_MS,
-    requestTimeout: input.modelTimeoutMs * Math.max(1, input.models) + REQUEST_MARGIN_MS,
+    requestTimeout: input.aiRequestMs + REQUEST_MARGIN_MS,
     keepAliveTimeout: KEEP_ALIVE_TIMEOUT_MS,
     maxHeadersCount: MAX_HEADERS,
   };
@@ -41,7 +39,7 @@ export function serverLimits(input: {
 /**
  * Applies the limits to a listening server.
  * @example
- * applyServerLimits(app.listen(8080), serverLimits({ modelTimeoutMs: 45_000, models: 2 }));
+ * applyServerLimits(app.listen(8080), serverLimits({ aiRequestMs: 80_000 }));
  */
 export function applyServerLimits(server: Server, limits: ServerLimits): Server {
   server.headersTimeout = limits.headersTimeout;

@@ -9,7 +9,7 @@
  */
 export * from './model-schema.js';
 export * from './prompt-boundary.js';
-export type { Prompt } from './prompt-rules.js';
+export { type Prompt, RETRY_AFTER_CHECK_RULE } from './prompt-rules.js';
 export { askOffline } from './ask-offline.js';
 export { classifyQuestion } from './ask-classify.js';
 export { guardAskAnswer } from './ask-guard.js';

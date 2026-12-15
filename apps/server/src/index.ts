@@ -11,6 +11,7 @@ import { applyServerLimits, serverLimits } from './http/server-limits.js';
 import { createJsonLogger } from './logger.js';
 import { runSelfTest } from './self-test.js';
 import { buildApp } from './server.js';
+import { aiRequestBudgetMs } from './services/compose.js';
 import { createDailyBudget } from './services/daily-budget.js';
 import { createGenAiClient, createOfflineGenAiClient } from './services/genai-client.js';
 import { createLlmServiceCaller } from './services/llm-service-caller.js';
@@ -50,10 +51,7 @@ const server = app.listen(config.port, () => {
     media,
   });
 });
-applyServerLimits(
-  server,
-  serverLimits({ modelTimeoutMs: config.llmTimeoutMs, models: genai.models.length }),
-);
+applyServerLimits(server, serverLimits({ aiRequestMs: aiRequestBudgetMs(config.llmTimeoutMs) }));
 
 process.on('SIGTERM', () => {
   logger.log('INFO', 'SIGTERM received, closing server');

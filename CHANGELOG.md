@@ -2,6 +2,21 @@
 
 All notable changes to Hawa Ghadi. Dates are IST.
 
+## 0.4.3 — 2026-12-16
+
+### Changed
+
+- AI answers ride out a busy model. When Gemini says it is under high demand or answers too slowly, the server tries
+  the next model and, if every model was busy, comes back for another round after a short pause (three rounds at
+  most, inside one time budget per request). A third free-tier model (`gemini-flash-lite-latest`) joins the list.
+- A burst of AI requests waits briefly for a free model slot (up to 24 waiting, 10 s each) instead of being answered
+  by the offline helper at once.
+- When the app's checks turn down a model reply (a figure not in the plan, say), the model gets one more try with a
+  reminder of what the checks need; only if that also fails does the offline helper answer.
+- Ask keeps a suggested change whose travel mode only repeats the outing's own ("move the walk to 15:00, on foot"):
+  the repeated mode is dropped instead of the whole reply.
+- One model attempt waits 25 s (was 45 s), and the HTTP request limit is derived from the whole AI budget.
+
 ## 0.4.2 — 2026-11-30
 
 ### Changed

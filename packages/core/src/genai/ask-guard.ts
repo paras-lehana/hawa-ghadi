@@ -3,7 +3,8 @@
  *
  * Responsibility: accept a reply when every number in it occurs in the plan facts, and a proposal
  * only when it names a routine of this household (by id or label) and changes its start or mode to
- * a valid, different value. The proposed start is the one number code validates itself, so it may
+ * a valid, different value (a start or mode that only restates the outing's own is dropped first,
+ * not held against the reply). The proposed start is the one number code validates itself, so it may
  * be written even when the facts do not print it. The facts name outings by id for the model; an
  * id it echoes is shown to the family as the outing's name. Boundary: pure; undefined sends the
  * server to the offline twin, and an accepted proposal still waits for the user's Apply.
@@ -46,6 +47,21 @@ function validStart(start: string, routine: Routine): boolean {
   );
 }
 
+/**
+ * The proposal without a start or mode that repeats what the outing already does: "move the walk
+ * to 15:00, on foot" changes only the start, so the restated mode must not sink the whole reply.
+ * @example
+ * withoutUnchanged({ summary: 'Move it', routineId: 'r3', start: '15:00', mode: 'on-foot' }, walk); // no mode
+ */
+function withoutUnchanged(proposal: Proposal, routine: Routine): Proposal {
+  const { start, mode, ...rest } = proposal;
+  return {
+    ...rest,
+    ...(start === undefined || start === routine.start ? {} : { start }),
+    ...(mode === undefined || mode === routine.mode ? {} : { mode }),
+  };
+}
+
 /** A change the family could apply: something differs, and a mode change is possible for this outing. */
 function validChange(proposal: Proposal, routine: Routine): boolean {
   const startOk =
@@ -79,15 +95,17 @@ export function guardAskAnswer(
 ): AskReply | undefined {
   const kind = settledKind(reply);
   if (kind === undefined) return undefined;
-  const { proposal } = reply;
   const answer = withoutOutingIds(reply.answer, household);
-  if (proposal === undefined) {
+  if (reply.proposal === undefined) {
     return figuresGrounded([reply.answer], facts.lines) ? { ...reply, kind, answer } : undefined;
   }
+  const named = reply.proposal.routineId;
   const routine =
-    household.routines.find((entry) => entry.id === proposal.routineId) ??
-    household.routines.find((entry) => quoteKey(entry.label) === quoteKey(proposal.routineId));
-  if (routine === undefined || !validChange(proposal, routine)) return undefined;
+    household.routines.find((entry) => entry.id === named) ??
+    household.routines.find((entry) => quoteKey(entry.label) === quoteKey(named));
+  if (routine === undefined) return undefined;
+  const proposal = withoutUnchanged(reply.proposal, routine);
+  if (!validChange(proposal, routine)) return undefined;
   const lines = proposal.start === undefined ? facts.lines : [...facts.lines, proposal.start];
   const summary = withoutOutingIds(proposal.summary, household);
   return figuresGrounded([reply.answer, proposal.summary], lines)

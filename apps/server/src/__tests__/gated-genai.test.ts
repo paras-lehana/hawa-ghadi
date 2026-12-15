@@ -28,6 +28,35 @@ describe('concurrency gate', () => {
     expect(gate.inFlight).toBe(0);
   });
 
+  it('lets a short line wait for the next free slot and refuses past the line or the wait', async () => {
+    const gate = createConcurrencyGate(1, { maxWaiting: 1, waitMs: 50 });
+    let release = (): void => undefined;
+    const held = gate.run(
+      () =>
+        new Promise<string>((resolve) => {
+          release = () => resolve('first');
+        }),
+    );
+    const waiting = gate.run(() => Promise.resolve('second'));
+    const pastTheLine = await gate.run(() => Promise.resolve('third'));
+    expect(pastTheLine.ok ? 'ok' : pastTheLine.error.code).toBe('RATE_LIMITED');
+    release();
+    expect([await held, await waiting]).toEqual([ok('first'), ok('second')]);
+    expect(gate.inFlight).toBe(0);
+    let never = (): void => undefined;
+    const stuck = gate.run(
+      () =>
+        new Promise<string>((resolve) => {
+          never = () => resolve('stuck');
+        }),
+    );
+    const timedOut = await gate.run(() => Promise.resolve('late'));
+    expect(timedOut.ok ? 'ok' : timedOut.error.code).toBe('RATE_LIMITED');
+    never();
+    expect(await stuck).toEqual(ok('stuck'));
+    expect(gate.inFlight).toBe(0);
+  });
+
   it('holds a slot only while the model works and answers a full gate with upstream_error', async () => {
     const releases: (() => void)[] = [];
     const slowModel = () =>

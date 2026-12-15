@@ -144,6 +144,57 @@ describe('genai client failover', () => {
   });
 });
 
+describe('genai client retry rounds', () => {
+  it('comes back for a second round when every model was briefly overloaded', async () => {
+    let failures = TEST_MODELS.length;
+    const model = scripted(() => {
+      failures -= 1;
+      return failures >= 0 ? gatewayError(503) : modelReply('{"answer":"second round"}');
+    });
+    const result = await makeClient(model.caller).generateJson(answerRequest);
+    expect(result.ok && result.value).toMatchObject({ value: { answer: 'second round' } });
+    expect(model.calls.map((call) => call.model)).toEqual([...TEST_MODELS, 'model-a']);
+  });
+
+  it('stops after its rounds, and a later round waits its pause unless the caller leaves', async () => {
+    const model = scripted(() => gatewayError(503));
+    const failing = await makeClient(model.caller).generateJson(answerRequest);
+    expect(failing.ok ? 'ok' : failing.error.reason).toBe('upstream_error');
+    expect(model.calls).toHaveLength(TEST_MODELS.length * 3);
+    const leaving = new AbortController();
+    const slow = scripted(() => {
+      leaving.abort();
+      return gatewayError(503);
+    });
+    const client = createGenAiClient({
+      caller: slow.caller,
+      models: ['only'],
+      timeoutMs: 10_000,
+      now: Date.now,
+      budget: createDailyBudget({ limits: new Map(), now: Date.now }),
+      roundPauseMs: 5_000,
+    });
+    const startedAt = Date.now();
+    await client.generateJson({ ...answerRequest, signal: leaving.signal });
+    expect([slow.calls.length, Date.now() - startedAt < 1_000]).toEqual([1, true]);
+  });
+
+  it('skips a round whose pause would outlast the generation', async () => {
+    const model = scripted(() => gatewayError(503));
+    const client = createGenAiClient({
+      caller: model.caller,
+      models: ['only'],
+      timeoutMs: 100,
+      now: Date.now,
+      budget: createDailyBudget({ limits: new Map(), now: Date.now }),
+      roundPauseMs: 500,
+    });
+    const startedAt = Date.now();
+    expect((await client.generateJson(answerRequest)).ok).toBe(false);
+    expect([model.calls.length, Date.now() - startedAt < 400]).toEqual([1, true]);
+  });
+});
+
 describe('failover helpers', () => {
   it('orders the preferred model first and retries transient failures', () => {
     expect(failoverOrder(['a', 'b', 'c'], 'c')).toEqual(['c', 'a', 'b']);

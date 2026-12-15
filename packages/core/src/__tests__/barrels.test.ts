@@ -38,7 +38,7 @@ const REQUIRED: readonly (readonly [string, object, readonly string[]])[] = [
     'genai',
     genai,
     words(
-      'wrapUntrusted toModelJsonSchema profilePrompt guardProfileDraft readProfileOffline explainPrompt isExplainFaithful explainOffline askPrompt classifyQuestion askOffline guardAskAnswer',
+      'wrapUntrusted toModelJsonSchema profilePrompt guardProfileDraft readProfileOffline explainPrompt isExplainFaithful explainOffline askPrompt classifyQuestion askOffline guardAskAnswer RETRY_AFTER_CHECK_RULE',
     ),
   ],
   [

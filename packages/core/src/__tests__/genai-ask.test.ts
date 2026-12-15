@@ -132,6 +132,15 @@ describe('guardAskAnswer', () => {
     expect(guardAskAnswer(proposalOf(patch), facts, household)).toBeUndefined(),
   );
 
+  it('drops a mode that only restates the outing’s own and keeps the real change', () => {
+    // Live Gemini wrote this for "Should Dadi walk this evening or move it?" (sample 1, 15 Dec).
+    const mode = walk?.mode ?? 'on-foot';
+    const kept = guardAskAnswer(proposalOf({ start: '15:00', mode }), facts, household)?.proposal;
+    expect(kept).toEqual({ summary: 'Change the outing', routineId: walk?.id, start: '15:00' });
+    const same = proposalOf({ start: walk?.start ?? '', mode });
+    expect(guardAskAnswer(same, facts, household)).toBeUndefined();
+  });
+
   it('reads the kind from the content: a proposal object makes a proposal, its absence an answer', () => {
     expect(guardAskAnswer({ kind: 'proposal', answer: 'Change it.' }, facts, household)).toEqual({
       kind: 'answer',

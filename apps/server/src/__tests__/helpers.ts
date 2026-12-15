@@ -198,10 +198,11 @@ export function makeConfig(overrides: Partial<ServerConfig> = {}): ServerConfig 
   };
 }
 
-/** A failover client over {@link TEST_MODELS} driven by `caller`. */
+/** A failover client over {@link TEST_MODELS} driven by `caller`, with no pause between retry rounds. */
 export function makeClient(caller: ModelCaller, now: () => number = Date.now): GenAiClient {
   const budget = createDailyBudget({ limits: new Map(), now });
-  return createGenAiClient({ caller, models: TEST_MODELS, timeoutMs: 1_000, now, budget });
+  const models = TEST_MODELS;
+  return createGenAiClient({ caller, models, timeoutMs: 1_000, now, budget, roundPauseMs: 0 });
 }
 
 export interface TestApp {

@@ -72,7 +72,9 @@ SRC_LINES=$(git ls-files -- packages/core/src apps/server/src apps/web/src | gre
 # links (0.4k), and the 0.4 polish (quote labels, the article helper, mask advice with its trace).
 # 0.4.1: 26.0k with the fixes CI and the launch-video capture found (India's date and clock for
 # every plan with the zone helper moved into core, Ask without outing ids, one row per place).
-BUDGET=26100
+# 0.4.3: 26.2k with AI resilience (retry rounds over the models with their timing module, a waiting line
+# for model slots, one more try after a refused reply, a restated mode dropped from an Ask proposal).
+BUDGET=26300
 echo "    ${SRC_LINES} lines (budget ${BUDGET})"
 [ "${SRC_LINES}" -le "${BUDGET}" ] || fail "source is ${SRC_LINES} lines (budget ${BUDGET})"
 BIG_DIR=$(git ls-files -- packages/core/src apps/server/src apps/web/src | grep -vE '__tests__' \

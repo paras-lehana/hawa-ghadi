@@ -20,8 +20,12 @@ import {
   llmSettingsFrom,
 } from './llm-config.js';
 
-/** 45 s per model attempt: live answers took 1 to 6 s, the slowest seen 29.8 s (29 calls, 2026-11-19). */
-const DEFAULT_LLM_TIMEOUT_MS = 45_000;
+/**
+ * 25 s per model attempt: live answers took 1 to 6 s, the slowest seen 29.8 s (29 calls, 2026-11-19)
+ * and 10.9 s (29 calls, 2026-12-15). One generation gets two attempts' time across its retry
+ * rounds, so a stuck model leaves time for the next (services/retry-timing.ts).
+ */
+const DEFAULT_LLM_TIMEOUT_MS = 25_000;
 const MAX_LLM_TIMEOUT_MS = 110_000;
 /** Traefik is the one trusted proxy; the Cloudflare hop is proven by http/client-key.ts. */
 const MAX_TRUST_PROXY_HOPS = 5;

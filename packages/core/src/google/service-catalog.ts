@@ -18,7 +18,7 @@ const LINKS = 'packages/core/src/integrations/google-links.ts';
 export const GOOGLE_SERVICES: readonly GoogleServiceEntry[] = [
   {
     id: 'gemini-api',
-    name: 'Google Gemini API (gemini-3.5-flash-lite, failing over to gemini-3.1-flash-lite)',
+    name: 'Google Gemini API (gemini-3.5-flash-lite, two Flash-Lite models as failover)',
     status: 'implemented',
     purpose:
       "Reads a family's own words (English, Hindi or Hinglish) into a draft household, explains the day's plan in plain language and answers questions about it, server-side on the free tier. Code checks every reply and number; offline twins take over when no model answers.",

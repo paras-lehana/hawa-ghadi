@@ -29,7 +29,7 @@ describe('loadConfig', () => {
     expect(config).toMatchObject({
       port: 8080,
       llmService: undefined,
-      llmTimeoutMs: 45_000,
+      llmTimeoutMs: 25_000,
       trustProxyHops: 1,
       mediaDir: undefined,
       nodeEnv: 'development',

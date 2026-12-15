@@ -2,9 +2,10 @@
  * GenAI client: the server's only doorway to a generative model.
  *
  * Responsibility: try the configured models in turn (the last good one first), skip any whose daily
- * budget is spent, bound each attempt with a timeout, fail over on transient errors and say why no
- * model answered. Boundary: the transport is the injected `ModelCaller`; a failure carries a status,
- * never a key or upstream text.
+ * budget is spent, bound each attempt with a timeout, fail over on transient errors, come back for
+ * another round after a short pause when every model was briefly overloaded (within one
+ * generation's time, retry-timing.ts) and say why no model answered. Boundary: the transport is
+ * the injected `ModelCaller`; a failure carries a status, never a key or upstream text.
  */
 import {
   type AppError,
@@ -17,6 +18,7 @@ import {
 import type { z } from 'zod';
 import type { DailyBudget } from './daily-budget.js';
 import { parseModelJson } from './model-json.js';
+import { MAX_ROUNDS, ROUND_PAUSE_MS, generationBudgetMs, pauseFor } from './retry-timing.js';
 
 /** One call to one model: what the transport receives. */
 export interface ModelCall {
@@ -136,10 +138,16 @@ async function attempt(
   }
 }
 
+/** Every attempt failed: a timeout when any attempt ran out of time, otherwise a failure. */
+function allFailed(timedOut: boolean, hint: string): GenAiError {
+  return genAiError('upstream_error', timedOut ? 'UPSTREAM_TIMEOUT' : 'UPSTREAM_FAILURE', hint);
+}
+
 /**
  * A failover client over `models`; a budget with no limits never runs out (failover tests).
+ * `roundPauseMs` is the pause unit between rounds (tests pass 0).
  * @example
- * const client = createGenAiClient({ caller, models: ['a', 'b'], timeoutMs: 45_000, now: Date.now, budget });
+ * const client = createGenAiClient({ caller, models: ['a', 'b'], timeoutMs: 20_000, now: Date.now, budget });
  */
 export function createGenAiClient(options: {
   readonly caller: ModelCaller;
@@ -147,8 +155,9 @@ export function createGenAiClient(options: {
   readonly timeoutMs: number;
   readonly now: () => number;
   readonly budget: DailyBudget;
+  readonly roundPauseMs?: number;
 }): GenAiClient {
-  const { caller, models, timeoutMs, now, budget } = options;
+  const { caller, models, timeoutMs, now, budget, roundPauseMs = ROUND_PAUSE_MS } = options;
   let preferred: string | undefined;
 
   /** The models to try, the last good one first, skipping any with no budget left today. */
@@ -159,10 +168,11 @@ export function createGenAiClient(options: {
   const tryModel = async <T>(
     model: string,
     req: JsonRequest<T>,
+    attemptMs: number,
   ): Promise<Result<ModelAnswer<T>, AttemptFailure>> => {
     budget.spend(model);
     const startedAt = now();
-    const timeout = AbortSignal.timeout(timeoutMs);
+    const timeout = AbortSignal.timeout(attemptMs);
     const signal = req.signal === undefined ? timeout : AbortSignal.any([req.signal, timeout]);
     const { system, prompt, maxOutputTokens } = req;
     const call = { model, system, prompt, maxOutputTokens, signal };
@@ -175,36 +185,42 @@ export function createGenAiClient(options: {
     return err({ retryable: true, hint, timedOut: timeout.aborted });
   };
 
-  /** Tries each model until one answers, one fails in a way no other model fixes, or the client leaves. */
-  const failOver = async <T>(
-    order: readonly string[],
-    req: JsonRequest<T>,
-  ): Promise<GenAiResult<T>> => {
+  /**
+   * Tries the models in rounds (a pause before each later round) until one answers, one fails in a
+   * way no other model fixes, the generation's time is spent or the client leaves.
+   */
+  const failOver = async <T>(req: JsonRequest<T>): Promise<GenAiResult<T>> => {
+    const deadline = now() + generationBudgetMs(timeoutMs);
     let timedOut = false;
     let hint = 'no attempt made';
-    for (const model of order) {
-      // A client that already left needs no further attempt.
-      if (req.signal?.aborted === true) break;
-      const outcome = await tryModel(model, req);
-      if (outcome.ok) {
-        preferred = model;
-        return outcome;
+    for (let round = 0; round < MAX_ROUNDS; round += 1) {
+      const order = modelsInBudget();
+      const wait = roundPauseMs * round;
+      if (order.length === 0 || deadline - now() <= wait) break;
+      if (wait > 0) await pauseFor(wait, req.signal);
+      for (const model of order) {
+        const left = deadline - now();
+        // A client that already left, or a generation out of time, needs no further attempt.
+        if (req.signal?.aborted === true || left <= 0) return err(allFailed(timedOut, hint));
+        const outcome = await tryModel(model, req, Math.min(timeoutMs, left));
+        if (outcome.ok) {
+          preferred = model;
+          return outcome;
+        }
+        timedOut ||= outcome.error.timedOut;
+        hint = `${model}: ${outcome.error.hint}`;
+        if (!outcome.error.retryable) return err(allFailed(timedOut, hint));
       }
-      timedOut ||= outcome.error.timedOut;
-      hint = `${model}: ${outcome.error.hint}`;
-      if (!outcome.error.retryable) break;
     }
-    const code = timedOut ? 'UPSTREAM_TIMEOUT' : 'UPSTREAM_FAILURE';
-    return err(genAiError('upstream_error', code, hint));
+    return err(allFailed(timedOut, hint));
   };
 
   const generateJson = async <T>(req: JsonRequest<T>): Promise<GenAiResult<T>> => {
-    const order = modelsInBudget();
     // With every model spent, the service answers offline with that reason.
-    if (order.length === 0) {
+    if (modelsInBudget().length === 0) {
       return err(genAiError('daily_quota', 'UPSTREAM_FAILURE', 'every model spent its budget'));
     }
-    return failOver(order, req);
+    return failOver(req);
   };
   return { configured: true, models, generateJson };
 }

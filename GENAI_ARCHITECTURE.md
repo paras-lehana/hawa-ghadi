@@ -30,14 +30,15 @@ trust. A test compares the server's plan with a direct engine call.
 
 ## Transport and resilience
 
-| Concern           | Decision                                                                                                                  |
-| ----------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| Model             | `gemini-3.5-flash-lite`, failing over to `gemini-3.1-flash-lite`; the last good model is remembered                       |
-| Gateway           | llm-service `/byok` with `provider: "custom"` and the Gemini API free tier (a key from a project with no billing account) |
-| Cost              | ₹0: free tier, daily budget per model at 90% of the free requests, then the offline twin                                  |
-| Concurrency       | At most 4 model calls at once; a call that finds no slot serves the offline twin                                          |
-| Timeouts          | Per-attempt abort; client disconnects cancel the upstream call                                                            |
-| 503 "high demand" | Retried on the second model, then offline                                                                                 |
+| Concern           | Decision                                                                                                                           |
+| ----------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| Model             | `gemini-3.5-flash-lite`, failing over to `gemini-3.1-flash-lite` and `gemini-flash-lite-latest`; the last good model is remembered |
+| Gateway           | llm-service `/byok` with `provider: "custom"` and the Gemini API free tier (a key from a project with no billing account)          |
+| Cost              | ₹0: free tier, daily budget per model at 90% of the free requests, then the offline twin                                           |
+| Concurrency       | At most 4 model calls at once; up to 24 more wait 10 s for a slot, and only past that does the offline twin answer                 |
+| Timeouts          | 25 s per attempt, two attempts' time per request across its rounds; client disconnects cancel the upstream call                    |
+| 503 "high demand" | Retried on the next model; when every model was busy, up to two more rounds after 1.5 s and 3 s pauses, then offline               |
+| Guard refusal     | One more try with a reminder of what the checks need, then the offline twin                                                        |
 
 ## Safety
 

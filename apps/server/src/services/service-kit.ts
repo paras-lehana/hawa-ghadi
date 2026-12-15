@@ -1,11 +1,12 @@
 /**
  * Service kit: the one pipeline every GenAI job runs.
  *
- * Responsibility: serve a cached answer (keyed by SHA-256 of the redacted input), or make ONE model
- * call with a fresh prompt nonce, run core's guard on the reply and fall back to the labelled
- * offline twin. Boundary: orchestration only; prompts, guards and twins live in core.
+ * Responsibility: serve a cached answer (keyed by SHA-256 of the redacted input), or make a model
+ * call with a fresh prompt nonce, run core's guard on the reply (a refused reply gets one more try
+ * under core's retry rule) and fall back to the labelled offline twin. Boundary: orchestration
+ * only; prompts, guards and twins live in core.
  */
-import type { Provenance } from '@hawa-ghadi/core';
+import { type Provenance, RETRY_AFTER_CHECK_RULE } from '@hawa-ghadi/core';
 import { createHash, randomBytes } from 'node:crypto';
 import type { z } from 'zod';
 import type { Logger } from '../logger.js';
@@ -20,6 +21,8 @@ const ANSWER_CACHE_ENTRIES = 50;
 const ANSWER_CACHE_TTL_MS = 30 * MINUTE_MS;
 /** 8 random bytes → 16 hex characters, inside core's nonce pattern /^[a-f0-9]{8,32}$/. */
 const NONCE_BYTES = 8;
+/** The second try after a refused reply gets this long, so the request still ends inside the proxy's limit. */
+export const SECOND_TRY_MS = 20_000;
 
 /** Collaborators every GenAI job receives. */
 export interface JobDeps {
@@ -59,20 +62,25 @@ export function createAnswerCache<V>(now: () => number): LruCache<Answered<V>> {
   return createLruCache({ maxEntries: ANSWER_CACHE_ENTRIES, ttlMs: ANSWER_CACHE_TTL_MS, now });
 }
 
-/** Runs the model once; records the model step, or why the offline twin answers. */
+/**
+ * Runs the model once; records the model step, or why the offline twin answers. A second try
+ * (after the guard turned the first reply down) carries the retry rule and its own time limit, and
+ * its failure records no reason: the model did answer, the guard refused it.
+ */
 async function askModel<R, V>(
   deps: JobDeps,
   tracker: ProvenanceTracker,
   job: ModelJob<R, V>,
   signal: AbortSignal,
+  secondTry = false,
 ): Promise<R | undefined> {
   // A fresh nonce per call, so pasted text cannot guess the closing delimiter.
   const { system, user } = job.prompt(randomBytes(NONCE_BYTES).toString('hex'));
   const result = await deps.genai.generateJson({
-    system,
+    system: secondTry ? `${system}\n${RETRY_AFTER_CHECK_RULE}` : system,
     prompt: user,
     schema: job.schema,
-    signal,
+    signal: secondTry ? AbortSignal.any([signal, AbortSignal.timeout(SECOND_TRY_MS)]) : signal,
     maxOutputTokens: job.maxOutputTokens,
   });
   if (result.ok) {
@@ -80,17 +88,37 @@ async function askModel<R, V>(
     return result.value.value;
   }
   const { reason, internalHint = 'none' } = result.error;
-  tracker.fallback(reason);
+  if (!secondTry) tracker.fallback(reason);
   if (reason !== 'not_configured') {
     deps.logger.log('WARNING', 'model fell back offline', { job: job.name, reason, internalHint });
   }
   return undefined;
 }
 
+/** The model's reply after the guard, given one more try when the guard refuses the first. */
+async function guardedReply<R, V>(
+  deps: JobDeps,
+  tracker: ProvenanceTracker,
+  job: ModelJob<R, V>,
+  signal: AbortSignal,
+): Promise<V | undefined> {
+  const reply = await askModel(deps, tracker, job, signal);
+  if (reply === undefined) return undefined;
+  const accepted = job.accept(reply);
+  if (accepted !== undefined) return accepted;
+  deps.logger.log('WARNING', 'guard refused a model reply', { job: job.name });
+  const second = await askModel(deps, tracker, job, signal, true);
+  const retried = second === undefined ? undefined : job.accept(second);
+  if (second !== undefined && retried === undefined) {
+    deps.logger.log('WARNING', 'guard refused the second reply too', { job: job.name });
+  }
+  return retried;
+}
+
 /**
- * Serves `job` from cache, or asks the model once and guards the reply; the offline twin answers
- * when no model replied or the guard refused. Only guarded model answers are cached, so a passing
- * outage never pins the offline text.
+ * Serves `job` from cache, or asks the model and guards the reply (twice at most); the offline twin
+ * answers when no model replied or the guard refused both. Only guarded model answers are cached,
+ * so a passing outage never pins the offline text.
  * @example
  * const { value, provenance } = await runModelJob(deps, cache, job, signal, tracker);
  */
@@ -108,12 +136,8 @@ export async function runModelJob<R, V>(
     tracker.cacheHit(cached.provenance, lookupAt);
     return { value: cached.value, provenance: tracker.build(cached.provenance.mode) };
   }
-  const reply = await askModel(deps, tracker, job, signal);
+  const accepted = await guardedReply(deps, tracker, job, signal);
   const guardAt = deps.now();
-  const accepted = reply === undefined ? undefined : job.accept(reply);
-  if (reply !== undefined && accepted === undefined) {
-    deps.logger.log('WARNING', 'guard refused a model reply', { job: job.name });
-  }
   const value = accepted ?? job.offline();
   tracker.rules(accepted === undefined ? `${job.name}-offline` : `${job.name}-guard`, guardAt);
   const provenance = tracker.build(accepted === undefined ? 'offline' : 'gemini');

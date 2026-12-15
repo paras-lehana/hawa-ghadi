@@ -28,6 +28,13 @@ const BASE_RULES: readonly string[] = [
   'Reply with one JSON object that matches the JSON schema below, and nothing else.',
 ];
 
+/**
+ * Added to a job's system text when the app's checks turned down the model's first reply, so the
+ * second try knows what to keep to: exact figures from the facts, exact quotes, a real change.
+ */
+export const RETRY_AFTER_CHECK_RULE =
+  'Your previous reply did not pass the app’s checks, so write it again. Copy every number and clock time exactly as the facts print it, or leave it out; quote the user’s words exactly; and propose only a start time or travel mode that differs from what the outing does now.';
+
 /** Ids, enum values and keys are matched by code, so they never follow the output language. */
 const LANGUAGE_RULES: Readonly<Record<Language, string>> = {
   en: 'Write every sentence in simple English. Keep ids, enum values and JSON keys in English.',
