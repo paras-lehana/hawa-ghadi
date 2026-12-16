@@ -3,7 +3,7 @@
 **Hawa Ghadi shows your family which hours of today and tomorrow have the cleanest air, moves your routines into them,
 and shows how much smoke each choice keeps out of your lungs and off your street.**
 
-Version 0.4.5 · live at **https://hawaghadi.lehana.in** · health: https://hawaghadi.lehana.in/api/health
+Version 0.4.6 · live at **https://hawaghadi.lehana.in** · health: https://hawaghadi.lehana.in/api/health
 
 Watch the two-minute demo at https://hawaghadi.lehana.in/demo and the 30-second reel at https://hawaghadi.lehana.in/reel
 (on Instagram: https://hawaghadi.lehana.in/demo-reel).
@@ -12,7 +12,7 @@ Watch the two-minute demo at https://hawaghadi.lehana.in/demo and the 30-second 
 
 ```bash
 curl -s https://hawaghadi.lehana.in/api/health
-# {"status":"ok","version":"0.4.5","ai":{"configured":true,"models":["gemini-3.5-flash-lite","gemini-3.1-flash-lite","gemini-flash-lite-latest"]},"air":{"source":"cams-forecast"},"maps":{"places":"google","heatmap":false}}
+# {"status":"ok","version":"0.4.6","ai":{"configured":true,"models":["gemini-3.5-flash-lite","gemini-3.1-flash-lite","gemini-flash-lite-latest"]},"air":{"source":"cams-forecast"},"maps":{"places":"google","heatmap":false}}
 curl -s "https://hawaghadi.lehana.in/api/air?lat=28.6&lon=77.2" | head -c 300   # 72 hours of modelled air for Delhi
 ```
 
@@ -94,8 +94,9 @@ core engines in the browser: calibrate ─► CPCB-scale estimate ─► windows
 ## GenAI Architecture
 
 Read the family, explain the plan and answer questions, through the owner's llm-service gateway to the Gemini API free
-tier, with nonce-fenced prompts, PII redaction, schema and guard checks, a daily budget and offline twins. Details and
-one row per job: [GENAI_ARCHITECTURE.md](GENAI_ARCHITECTURE.md).
+tier, with nonce-fenced prompts, PII redaction, schema and guard checks, a daily budget and offline twins. Three
+no-billing keys × three models, a direct path to Google when the gateway refuses, and a capped Vertex AI last resort
+keep an answer coming. Details and one row per job: [GENAI_ARCHITECTURE.md](GENAI_ARCHITECTURE.md).
 
 ## Tech stack
 

@@ -2,6 +2,27 @@
 
 All notable changes to Hawa Ghadi. Dates are IST.
 
+## 0.4.6 — 2026-12-16
+
+### Added
+
+- Backup free-tier keys (`LLM_BACKUP_KEYS`): each Gemini model can now be reached through this app's own no-billing
+  key and through backup keys from other no-billing projects, so one project's per-minute or daily quota never stops
+  an answer. Every key-and-model pair has its own daily budget.
+- A direct path to Google (`LLM_DIRECT_FALLBACK`, on by default): when the llm-service gateway itself refuses (its
+  key check, its 30-calls-a-minute limit, its own faults) or cannot be reached, the same call goes straight to the
+  Gemini API's OpenAI-compatible endpoint with the same key. A model's own failure still moves on to the next route.
+- A last resort (`LLM_LAST_RESORT`): after every free route in a round has failed, the gateway's server-key endpoint
+  answers with Gemini Flash-Lite on Vertex AI, paid from Google Cloud trial credit and capped at 200 requests per
+  model a day. Its key stays inside the gateway. It is never remembered as the preferred route.
+
+### Changed
+
+- A refused key (401/403) moves on to the next route instead of ending the request, since the next route may carry
+  another key.
+- The startup log names the number of routes, keys, the direct path and the last resort; an answer from a backup
+  route is logged with its route.
+
 ## 0.4.5 — 2026-12-16
 
 ### Changed

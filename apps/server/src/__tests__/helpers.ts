@@ -16,6 +16,7 @@ import { NO_GOOGLE } from './google-fakes.js';
 import { createJsonLogger } from '../logger.js';
 import { buildApp } from '../server.js';
 import { createDailyBudget } from '../services/daily-budget.js';
+import { plainRoutes } from '../services/model-routes.js';
 import {
   type GenAiClient,
   type ModelCall,
@@ -109,22 +110,15 @@ export function createFakeClock(start: number = CLOCK_START_MS): FakeClock {
 export type Upstream = (url: URL, init?: RequestInit) => Promise<Response>;
 
 export function json(body: unknown, status = 200): Promise<Response> {
-  return Promise.resolve(
-    new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } }),
-  );
+  return Promise.resolve(Response.json(body, { status }));
 }
 
 /** Serves the air fixture to the air host and the places fixture to the geocoding host. */
 export const recordedUpstream: Upstream = (url) =>
   url.hostname.startsWith('air-quality') ? json(AIR_FIXTURE) : json(PLACES_FIXTURE);
 
-interface FakeFetch {
-  readonly fetch: typeof fetch;
-  readonly urls: URL[];
-}
-
 /** A fetch that records every URL and answers with `upstream`. */
-function fakeFetch(upstream: Upstream = recordedUpstream): FakeFetch {
+function fakeFetch(upstream: Upstream = recordedUpstream): { fetch: typeof fetch; urls: URL[] } {
   const urls: URL[] = [];
   return {
     urls,
@@ -181,6 +175,9 @@ export function makeConfig(overrides: Partial<ServerConfig> = {}): ServerConfig 
       internalKey: SECRETS.internalKey,
       upstreamUrl: 'https://generativelanguage.googleapis.com/v1beta/openai',
       upstreamKey: SECRETS.upstreamKey,
+      backupKeys: [],
+      directFallback: true,
+      lastResort: undefined,
       ref: 'hawa-ghadi',
       models: TEST_MODELS,
       dailyLimits: new Map(TEST_MODELS.map((model) => [model, 10])),
@@ -201,8 +198,8 @@ export function makeConfig(overrides: Partial<ServerConfig> = {}): ServerConfig 
 /** A failover client over {@link TEST_MODELS} driven by `caller`, with no pause between retry rounds. */
 export function makeClient(caller: ModelCaller, now: () => number = Date.now): GenAiClient {
   const budget = createDailyBudget({ limits: new Map(), now });
-  const models = TEST_MODELS;
-  return createGenAiClient({ caller, models, timeoutMs: 1_000, now, budget, roundPauseMs: 0 });
+  const routes = plainRoutes(TEST_MODELS, caller);
+  return createGenAiClient({ routes, timeoutMs: 1_000, now, budget, roundPauseMs: 0 });
 }
 
 export interface TestApp {

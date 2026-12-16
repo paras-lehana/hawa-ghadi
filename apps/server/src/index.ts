@@ -2,7 +2,7 @@
  * Process entry point: wires the real clock, network, ids and stdout, then listens.
  *
  * Responsibility: load the config, stop a production start the self-test refuses, choose the model
- * client (the gateway with its daily budget, or the offline twins) and close cleanly on the SIGTERM
+ * client (every route with its daily budget, or the offline twins) and close cleanly on the SIGTERM
  * Docker sends before stopping the container. Boundary: no application logic.
  */
 import { randomUUID } from 'node:crypto';
@@ -13,7 +13,7 @@ import { runSelfTest } from './self-test.js';
 import { buildApp } from './server.js';
 import { createDailyBudget } from './services/daily-budget.js';
 import { createGenAiClient, createOfflineGenAiClient } from './services/genai-client.js';
-import { createLlmServiceCaller } from './services/llm-service-caller.js';
+import { buildModelRoutes, routeLimits } from './services/model-routes.js';
 import { AI_JOB_MS } from './services/service-kit.js';
 
 /** Docker waits 10 s between SIGTERM and SIGKILL; exit a little before that. */
@@ -30,15 +30,15 @@ if (selfTest.decision === 'refuse') {
 }
 
 const llm = config.llmService;
+const routes = llm === undefined ? [] : buildModelRoutes(llm, fetch);
 const genai =
   llm === undefined
     ? createOfflineGenAiClient()
     : createGenAiClient({
-        caller: createLlmServiceCaller({ ...llm, fetch }),
-        models: llm.models,
+        routes,
         timeoutMs: config.llmTimeoutMs,
         now: Date.now,
-        budget: createDailyBudget({ limits: llm.dailyLimits, now: Date.now }),
+        budget: createDailyBudget({ limits: routeLimits(llm, routes), now: Date.now }),
       });
 const app = buildApp(config, { genai, fetch, now: Date.now, logger, newRequestId: randomUUID });
 const server = app.listen(config.port, () => {
@@ -48,6 +48,10 @@ const server = app.listen(config.port, () => {
     port: config.port,
     version: config.appVersion,
     models,
+    routes: routes.length,
+    keys: llm === undefined ? 0 : 1 + llm.backupKeys.length,
+    direct: llm?.directFallback === true ? 'on' : 'off',
+    lastResort: llm?.lastResort?.endpoint ?? 'none',
     media,
   });
 });

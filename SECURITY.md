@@ -36,7 +36,8 @@ Cloudflare; the app itself ships no analytics and loads nothing from another ori
 Nothing about a family is stored on the server. The household lives in the browser (session storage and the share link
 the family chooses to copy). Air data and place searches are cached by 0.1° cell and by search text, never by person.
 Gemini's free tier may use prompts to improve Google products, so text is redacted first and the profile reader is the
-only job that sends the family's own words.
+only job that sends the family's own words. Prompts go to the allow-listed gateway, to the Gemini API endpoint itself
+only when the gateway refuses, and, as a last resort, through the gateway to Gemini on Vertex AI.
 
 ## Responsible AI
 

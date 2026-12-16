@@ -88,7 +88,11 @@ async function askModel<R, V>(
     maxOutputTokens: job.maxOutputTokens,
   });
   if (result.ok) {
-    tracker.model(job.name, result.value.model, result.value.ms);
+    const { model, route, ms } = result.value;
+    tracker.model(job.name, model, ms);
+    // The owner's view of how often a backup key or the last resort answered.
+    if (route !== model)
+      deps.logger.log('INFO', 'answered through a backup route', { job: job.name, route });
     return result.value.value;
   }
   const { reason, internalHint = 'none' } = result.error;

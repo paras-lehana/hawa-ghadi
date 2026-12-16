@@ -17,6 +17,8 @@ engines compute them, and the model may only repeat numbers the plan contains.
 request ─► zod .strict() ─► Unicode sanitiser ─► PII redaction ─► answer cache (SHA-256 of the redacted input)
         ─► prompt with nonce-fenced untrusted text, closed vocabularies, "facts only if stated"
         ─► llm-service /byok  (provider "custom", Gemini OpenAI-compatible endpoint, schema in the prompt, json_mode)
+             · gateway refuses or is down ─► the same call straight to Google's endpoint with the same key
+             · every free route failed    ─► llm-service /smk last resort (Gemini Flash-Lite on Vertex AI)
         ─► strip fences ─► zod parse ─► second parse with blank strings dropped ─► job guard
         ─► provenance { mode: gemini | offline, models, seconds, reason? } ─► UI badge
 on any failure ─► the offline twin, same output shape, badge "Offline rules" and the reason
@@ -34,7 +36,10 @@ trust. A test compares the server's plan with a direct engine call.
 | ----------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
 | Model             | `gemini-3.5-flash-lite`, failing over to `gemini-3.1-flash-lite` and `gemini-flash-lite-latest`; the last good model is remembered |
 | Gateway           | llm-service `/byok` with `provider: "custom"` and the Gemini API free tier (a key from a project with no billing account)          |
-| Cost              | ₹0: free tier, daily budget per model at 90% of the free requests, then the offline twin                                           |
+| Keys              | This app's own no-billing key first, then backup keys from other no-billing projects: every model on every key is its own route    |
+| Direct path       | When the gateway itself refuses (401/403/404/422/429/5xx except 502) or is unreachable, the same call goes straight to Google      |
+| Last resort       | After every free route in a round: the gateway's `/smk` endpoint, Gemini Flash-Lite on Vertex AI (trial credit, 200 a day each)    |
+| Cost              | ₹0 on the free routes: daily budget per route at 90% of the free requests; the last resort spends only capped trial credit         |
 | Concurrency       | At most 4 model calls at once; up to 24 more wait 10 s for a slot, and only past that does the offline twin answer                 |
 | Timeouts          | 25 s per attempt, two attempts' time per request across its rounds; client disconnects cancel the upstream call                    |
 | 503 "high demand" | Retried on the next model; when every model was busy, up to two more rounds after 1.5 s and 3 s pauses, then offline               |

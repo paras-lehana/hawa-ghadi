@@ -1,11 +1,12 @@
 /**
  * GenAI client: the server's only doorway to a generative model.
  *
- * Responsibility: try the configured models in turn (the last good one first), skip any whose daily
- * budget is spent, bound each attempt with a timeout, fail over on transient errors, come back for
- * another round after a short pause when every model was briefly overloaded (within one
- * generation's time, retry-timing.ts) and say why no model answered. Boundary: the transport is
- * the injected `ModelCaller`; a failure carries a status, never a key or upstream text.
+ * Responsibility: try the configured routes in turn (the last good free one first, the last resort
+ * last), skip any whose daily budget is spent, bound each attempt with a timeout, fail over on
+ * transient errors, come back for another round after a short pause when every route was briefly
+ * overloaded (within one generation's time, retry-timing.ts) and say why no model answered.
+ * Boundary: each route carries its transport (model-routes.ts); a failure carries a status, never
+ * a key or upstream text.
  */
 import {
   type AppError,
@@ -17,28 +18,17 @@ import {
 } from '@hawa-ghadi/core';
 import type { z } from 'zod';
 import type { DailyBudget } from './daily-budget.js';
+import {
+  type ModelCall,
+  type ModelCaller,
+  type ModelRoute,
+  type TransportReply,
+  failoverOrder,
+} from './model-call.js';
 import { parseModelJson } from './model-json.js';
 import { MAX_ROUNDS, ROUND_PAUSE_MS, generationBudgetMs, pauseFor } from './retry-timing.js';
 
-/** One call to one model: what the transport receives. */
-export interface ModelCall {
-  readonly model: string;
-  readonly system: string;
-  readonly prompt: string;
-  readonly maxOutputTokens: number;
-  readonly signal: AbortSignal;
-}
-
-/** The gateway answered with an HTTP error; only its status is kept. */
-interface TransportFailure {
-  readonly status: number;
-}
-
-/** One transport call's outcome: the reply text (undefined when it holds none) or the HTTP failure. */
-export type TransportReply = Result<string | undefined, TransportFailure>;
-
-/** Performs one model call; a network failure or an abort rejects instead of returning. */
-export type ModelCaller = (call: ModelCall) => Promise<TransportReply>;
+export type { ModelCall, ModelCaller, ModelRoute, TransportReply };
 
 export interface JsonRequest<T> extends Omit<ModelCall, 'model' | 'signal'> {
   readonly schema: z.ZodType<T>;
@@ -50,10 +40,11 @@ interface GenAiError extends AppError {
   readonly reason: OfflineReason;
 }
 
-/** A validated answer, the model that gave it and how long that model took. */
+/** A validated answer, the model and route that gave it and how long that model took. */
 interface ModelAnswer<T> {
   readonly value: T;
   readonly model: string;
+  readonly route: string;
   readonly ms: number;
 }
 
@@ -66,10 +57,13 @@ export interface GenAiClient {
 }
 
 /**
- * Worth trying the next model: 400 (a model rejecting an option), 404 (model not offered to this
- * key), 408/429 (quota, overload) and 5xx. 401/403 are key problems no other model fixes.
+ * Worth trying the next route: 400 (a model rejecting an option), 401/403 (a key refused: the next
+ * route may carry another key), 404 (model not offered to this key), 408/429 (quota, overload)
+ * and 5xx.
  */
-const RETRYABLE_STATUSES: ReadonlySet<number> = new Set([400, 404, 408, 429, 500, 502, 503, 504]);
+const RETRYABLE_STATUSES: ReadonlySet<number> = new Set([
+  400, 401, 403, 404, 408, 429, 500, 502, 503, 504,
+]);
 
 /** Why one model gave no usable answer, and whether the next model may help. */
 interface Failure {
@@ -83,9 +77,9 @@ interface AttemptFailure extends Failure {
 }
 
 /**
- * True when another model may succeed; a failure without a status (a reset) counts as transient.
+ * True when another route may succeed; a failure without a status (a reset) counts as transient.
  * @example
- * isRetryableStatus(403); // false
+ * isRetryableStatus(405); // false
  */
 export function isRetryableStatus(status: number | undefined): boolean {
   return status === undefined || RETRYABLE_STATUSES.has(status);
@@ -94,15 +88,6 @@ export function isRetryableStatus(status: number | undefined): boolean {
 /** The failure for a gateway status, or for a call that ended without one. */
 function statusFailure(status: number | undefined): Failure {
   return { retryable: isRetryableStatus(status), hint: `status ${status ?? 'none'}` };
-}
-
-/**
- * Models in failover order: the last one that worked first, then the configured order.
- * @example
- * failoverOrder(['a', 'b', 'c'], 'c'); // ['c', 'a', 'b']
- */
-export function failoverOrder(models: readonly string[], preferred: string | undefined): string[] {
-  return [...models.filter((m) => m === preferred), ...models.filter((m) => m !== preferred)];
 }
 
 /**
@@ -144,71 +129,76 @@ function allFailed(timedOut: boolean, hint: string): GenAiError {
 }
 
 /**
- * A failover client over `models`; a budget with no limits never runs out (failover tests).
+ * A failover client over `routes`; a budget with no limits never runs out (failover tests).
  * `roundPauseMs` is the pause unit between rounds (tests pass 0).
  * @example
- * const client = createGenAiClient({ caller, models: ['a', 'b'], timeoutMs: 20_000, now: Date.now, budget });
+ * const client = createGenAiClient({ routes, timeoutMs: 20_000, now: Date.now, budget });
  */
 export function createGenAiClient(options: {
-  readonly caller: ModelCaller;
-  readonly models: readonly string[];
+  readonly routes: readonly ModelRoute[];
   readonly timeoutMs: number;
   readonly now: () => number;
   readonly budget: DailyBudget;
   readonly roundPauseMs?: number;
 }): GenAiClient {
-  const { caller, models, timeoutMs, now, budget, roundPauseMs = ROUND_PAUSE_MS } = options;
+  const { routes, timeoutMs, now, budget, roundPauseMs = ROUND_PAUSE_MS } = options;
+  const models = [...new Set(routes.map((route) => route.model))];
   let preferred: string | undefined;
 
-  /** The models to try, the last good one first, skipping any with no budget left today. */
-  const modelsInBudget = (): string[] =>
-    failoverOrder(models, preferred).filter((model) => budget.available(model));
+  /** The routes to try, the last good free one first, skipping any with no budget left today. */
+  const routesInBudget = (): ModelRoute[] =>
+    failoverOrder(routes, preferred).filter((route) => budget.available(route.id));
 
-  /** One model's validated answer or its failure; every attempt counts against its budget. */
-  const tryModel = async <T>(
-    model: string,
+  /** One route's validated answer or its failure; every attempt counts against its budget. */
+  const tryRoute = async <T>(
+    route: ModelRoute,
     req: JsonRequest<T>,
     attemptMs: number,
   ): Promise<Result<ModelAnswer<T>, AttemptFailure>> => {
-    budget.spend(model);
+    budget.spend(route.id);
     const startedAt = now();
     const timeout = AbortSignal.timeout(attemptMs);
     const signal = req.signal === undefined ? timeout : AbortSignal.any([req.signal, timeout]);
     const { system, prompt, maxOutputTokens } = req;
-    const call = { model, system, prompt, maxOutputTokens, signal };
-    const reply = await attempt(caller, call, timeout);
+    const { model } = route;
+    const reply = await attempt(
+      route.call,
+      { model, system, prompt, maxOutputTokens, signal },
+      timeout,
+    );
     if (!reply.ok) return err({ ...reply.error, timedOut: timeout.aborted });
     const parsed = parseModelJson(reply.value, req.schema);
-    if (parsed.ok) return ok({ value: parsed.value, model, ms: now() - startedAt });
+    if (parsed.ok)
+      return ok({ value: parsed.value, model, route: route.id, ms: now() - startedAt });
     // A reply that breaks the contract is worth another model's try.
     const hint = parsed.error.internalHint ?? 'model output rejected';
     return err({ retryable: true, hint, timedOut: timeout.aborted });
   };
 
   /**
-   * Tries the models in rounds (a pause before each later round) until one answers, one fails in a
-   * way no other model fixes, the generation's time is spent or the client leaves.
+   * Tries the routes in rounds (a pause before each later round) until one answers, one fails in a
+   * way no other route fixes, the generation's time is spent or the client leaves.
    */
   const failOver = async <T>(req: JsonRequest<T>): Promise<GenAiResult<T>> => {
     const deadline = now() + generationBudgetMs(timeoutMs);
     let timedOut = false;
     let hint = 'no attempt made';
     for (let round = 0; round < MAX_ROUNDS; round += 1) {
-      const order = modelsInBudget();
+      const order = routesInBudget();
       const wait = roundPauseMs * round;
       if (order.length === 0 || deadline - now() <= wait) break;
       if (wait > 0) await pauseFor(wait, req.signal);
-      for (const model of order) {
+      for (const route of order) {
         const left = deadline - now();
         // A client that already left, or a generation out of time, needs no further attempt.
         if (req.signal?.aborted === true || left <= 0) return err(allFailed(timedOut, hint));
-        const outcome = await tryModel(model, req, Math.min(timeoutMs, left));
+        const outcome = await tryRoute(route, req, Math.min(timeoutMs, left));
         if (outcome.ok) {
-          preferred = model;
+          preferred = route.lastResort ? preferred : route.id;
           return outcome;
         }
         timedOut ||= outcome.error.timedOut;
-        hint = `${model}: ${outcome.error.hint}`;
+        hint = `${route.id}: ${outcome.error.hint}`;
         if (!outcome.error.retryable) return err(allFailed(timedOut, hint));
       }
     }
@@ -216,8 +206,8 @@ export function createGenAiClient(options: {
   };
 
   const generateJson = async <T>(req: JsonRequest<T>): Promise<GenAiResult<T>> => {
-    // With every model spent, the service answers offline with that reason.
-    if (modelsInBudget().length === 0) {
+    // With every route spent, the service answers offline with that reason.
+    if (routesInBudget().length === 0) {
       return err(genAiError('daily_quota', 'UPSTREAM_FAILURE', 'every model spent its budget'));
     }
     return failOver(req);

@@ -10,6 +10,8 @@ import { isAllowedUpstream } from '../air/upstream.js';
 import { loadConfig } from '../config.js';
 import {
   DEFAULT_DAILY_LIMIT,
+  DEFAULT_LAST_RESORT_DAILY_LIMIT,
+  DEFAULT_LAST_RESORT_MODELS,
   DEFAULT_LLM_MODELS,
   DEFAULT_LLM_UPSTREAM_URL,
   isAllowedServiceUrl,
@@ -61,6 +63,38 @@ describe('loadConfig', () => {
     }).llmService;
     expect(llm?.models).toEqual(['m1', 'm2', 'm3']);
     expect(Object.fromEntries(llm?.dailyLimits ?? [])).toEqual({ m1: 100, m2: 50, m3: 50 });
+  });
+
+  it('reads backup keys without repeats, the direct path switch and the last resort', () => {
+    expect(loadConfig(GATEWAY).llmService).toMatchObject({
+      backupKeys: [],
+      directFallback: true,
+      lastResort: undefined,
+    });
+    const llm = loadConfig({
+      ...GATEWAY,
+      LLM_BACKUP_KEYS: 'k2, upstream-secret, k2,k3',
+      LLM_DIRECT_FALLBACK: 'off',
+      LLM_LAST_RESORT: 'parse-ai',
+    }).llmService;
+    expect(llm).toMatchObject({ backupKeys: ['k2', 'k3'], directFallback: false });
+    expect(llm?.lastResort).toEqual({
+      endpoint: 'parse-ai',
+      models: DEFAULT_LAST_RESORT_MODELS,
+      dailyLimit: DEFAULT_LAST_RESORT_DAILY_LIMIT,
+    });
+    const custom = {
+      ...GATEWAY,
+      LLM_LAST_RESORT: 'x',
+      LLM_LAST_RESORT_MODELS: 'v1',
+      LLM_LAST_RESORT_DAILY_LIMIT: '9',
+    };
+    expect(loadConfig(custom).llmService?.lastResort).toEqual({
+      endpoint: 'x',
+      models: ['v1'],
+      dailyLimit: 9,
+    });
+    expect(() => loadConfig({ ...GATEWAY, LLM_LAST_RESORT: '../byok' })).toThrow();
   });
 
   it('leaves Google off by default: no key, heatmap off, the default daily caps', () => {

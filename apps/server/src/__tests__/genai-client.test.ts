@@ -1,6 +1,7 @@
 /**
- * Tests for services/genai-client.ts: failover order, retryable statuses, daily budgets, timeouts,
- * aborts and the offline client. The model is a scripted transport and the clock is fake.
+ * Tests for services/genai-client.ts: failover order across routes (backup keys, the last resort),
+ * retryable statuses, daily budgets, timeouts, aborts and the offline client. The model is a
+ * scripted transport and the clock is fake.
  */
 import { describe, expect, it } from 'vitest';
 import { createDailyBudget } from '../services/daily-budget.js';
@@ -11,9 +12,10 @@ import {
   type TransportReply,
   createGenAiClient,
   createOfflineGenAiClient,
-  failoverOrder,
   isRetryableStatus,
 } from '../services/genai-client.js';
+import { type ModelRoute, failoverOrder } from '../services/model-call.js';
+import { plainRoutes } from '../services/model-routes.js';
 import { MINUTE_MS } from '../time.js';
 import {
   TEST_MODELS,
@@ -34,6 +36,21 @@ function scripted(script: ModelCaller) {
   return { calls, caller };
 }
 
+/** A budget with no limits. */
+const unlimited = () => createDailyBudget({ limits: new Map(), now: Date.now });
+
+/** A client over `routes` with no limits. */
+const clientOver = (routes: ModelRoute[]) =>
+  createGenAiClient({ routes, timeoutMs: 1_000, now: Date.now, budget: unlimited() });
+
+/** A last-resort route for `model` over `call`. */
+const lastResort = (model: string, call: ModelCaller): ModelRoute => ({
+  id: `${model}@smk`,
+  model,
+  lastResort: true,
+  call,
+});
+
 describe('genai client failover', () => {
   it('returns the first model result and its timing', async () => {
     const clock = createFakeClock();
@@ -44,7 +61,7 @@ describe('genai client failover', () => {
     const result = await makeClient(model.caller, clock.now).generateJson(answerRequest);
     expect(result).toEqual({
       ok: true,
-      value: { value: { answer: 'yes' }, model: 'model-a', ms: 250 },
+      value: { value: { answer: 'yes' }, model: 'model-a', route: 'model-a', ms: 250 },
     });
     expect(model.calls[0]).toMatchObject({
       model: 'model-a',
@@ -67,15 +84,31 @@ describe('genai client failover', () => {
     expect(model.calls.map((call) => call.model)).toEqual([...TEST_MODELS, 'model-c']);
   });
 
-  it('stops on a key error with reason upstream_error and never leaks the upstream message', async () => {
-    const model = scripted(() => gatewayError(403));
-    const result = await makeClient(model.caller).generateJson(answerRequest);
-    expect(model.calls).toHaveLength(1);
-    expect(result.ok ? 'ok' : result.error).toMatchObject({
+  it('moves past a refused key to the backup key and never leaks the upstream message', async () => {
+    const refused = scripted(() => gatewayError(403));
+    const backup = scripted(() => modelReply('{"answer":"backup key"}'));
+    const routes = [...plainRoutes(['m'], refused.caller), ...plainRoutes(['m'], backup.caller, 1)];
+    const client = clientOver(routes);
+    const result = await client.generateJson(answerRequest);
+    expect(result.ok && [result.value.model, result.value.route]).toEqual(['m', 'm#2']);
+    const failing = await makeClient(refused.caller).generateJson(answerRequest);
+    expect(failing.ok ? 'ok' : failing.error).toMatchObject({
       code: 'UPSTREAM_FAILURE',
       reason: 'upstream_error',
-      internalHint: 'model-a: status 403',
+      internalHint: 'model-c: status 403',
     });
+  });
+
+  it('asks the last resort only after every free route, and never prefers it', async () => {
+    const free = scripted(() => gatewayError(503));
+    const last = scripted(() => modelReply('{"answer":"last resort"}'));
+    const routes = [...plainRoutes(['a', 'b'], free.caller), lastResort('a', last.caller)];
+    const client = clientOver(routes);
+    const first = await client.generateJson(answerRequest);
+    expect(first.ok && [first.value.model, first.value.route]).toEqual(['a', 'a@smk']);
+    await client.generateJson(answerRequest);
+    expect(free.calls.map((call) => call.model)).toEqual(['a', 'b', 'a', 'b']);
+    expect([client.models, last.calls.length]).toEqual([['a', 'b'], 2]);
   });
 
   it('tries the next model on invalid output, empty replies and unknown errors', async () => {
@@ -98,11 +131,10 @@ describe('genai client failover', () => {
   it('reports a timeout when a model never answers', async () => {
     const model = scripted(() => new Promise<TransportReply>(() => undefined));
     const client = createGenAiClient({
-      caller: model.caller,
-      models: ['slow'],
+      routes: plainRoutes(['slow'], model.caller),
       timeoutMs: 20,
       now: Date.now,
-      budget: createDailyBudget({ limits: new Map(), now: Date.now }),
+      budget: unlimited(),
     });
     const result = await client.generateJson(answerRequest);
     expect(result.ok ? 'ok' : result.error.code).toBe('UPSTREAM_TIMEOUT');
@@ -128,8 +160,7 @@ describe('genai client failover', () => {
       call.model === 'model-a' ? modelReply('{"answer":"a"}') : gatewayError(503),
     );
     const client = createGenAiClient({
-      caller: model.caller,
-      models: TEST_MODELS,
+      routes: plainRoutes(TEST_MODELS, model.caller),
       timeoutMs: 1_000,
       now: clock.now,
       budget,
@@ -167,11 +198,10 @@ describe('genai client retry rounds', () => {
       return gatewayError(503);
     });
     const client = createGenAiClient({
-      caller: slow.caller,
-      models: ['only'],
+      routes: plainRoutes(['only'], slow.caller),
       timeoutMs: 10_000,
       now: Date.now,
-      budget: createDailyBudget({ limits: new Map(), now: Date.now }),
+      budget: unlimited(),
       roundPauseMs: 5_000,
     });
     const startedAt = Date.now();
@@ -182,11 +212,10 @@ describe('genai client retry rounds', () => {
   it('skips a round whose pause would outlast the generation', async () => {
     const model = scripted(() => gatewayError(503));
     const client = createGenAiClient({
-      caller: model.caller,
-      models: ['only'],
+      routes: plainRoutes(['only'], model.caller),
       timeoutMs: 100,
       now: Date.now,
-      budget: createDailyBudget({ limits: new Map(), now: Date.now }),
+      budget: unlimited(),
       roundPauseMs: 500,
     });
     const startedAt = Date.now();
@@ -196,15 +225,14 @@ describe('genai client retry rounds', () => {
 });
 
 describe('failover helpers', () => {
-  it('orders the preferred model first and retries transient failures', () => {
-    expect(failoverOrder(['a', 'b', 'c'], 'c')).toEqual(['c', 'a', 'b']);
-    expect([429, 503, undefined, 401, 403].map(isRetryableStatus)).toEqual([
-      true,
-      true,
-      true,
-      false,
-      false,
-    ]);
+  it('orders the preferred free route first, the last resort last, and retries key errors', () => {
+    const call = scripted(() => gatewayError(503)).caller;
+    const routes = [...plainRoutes(['a', 'b', 'c'], call), lastResort('z', call)];
+    const ids = (preferred: string) => failoverOrder(routes, preferred).map((route) => route.id);
+    expect(ids('c')).toEqual(['c', 'a', 'b', 'z@smk']);
+    expect(ids('z@smk')).toEqual(['a', 'b', 'c', 'z@smk']);
+    const statuses = [429, 503, undefined, 401, 403, 405];
+    expect(statuses.map(isRetryableStatus)).toEqual([true, true, true, true, true, false]);
   });
 });
 

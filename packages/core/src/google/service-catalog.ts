@@ -5,8 +5,8 @@
  * Responsibility: one honest entry per Google service: exact name, status `implemented` (code
  * and a test exist) or `declined` (with the reason in `purpose`), what it does for a family
  * planning around smog, the files that implement it and the NAMES of any environment
- * variables. Everything listed stays inside a free tier (daily caps guard the metered Google
- * APIs) and keeps the strict CSP.
+ * variables. Everything listed stays inside a free tier or, for the last-resort model, a capped
+ * trial credit (daily caps guard the metered Google APIs), and keeps the strict CSP.
  * Boundary: data only; it never carries secret values, and a test checks every code path
  * exists so the catalog cannot claim code that is not there.
  */
@@ -18,26 +18,42 @@ const LINKS = 'packages/core/src/integrations/google-links.ts';
 export const GOOGLE_SERVICES: readonly GoogleServiceEntry[] = [
   {
     id: 'gemini-api',
-    name: 'Google Gemini API (gemini-3.5-flash-lite, two Flash-Lite models as failover)',
+    name: 'Google Gemini API (gemini-3.5-flash-lite + 2 failover models, 3 free keys)',
     status: 'implemented',
     purpose:
-      "Reads a family's own words (English, Hindi or Hinglish) into a draft household, explains the day's plan in plain language and answers questions about it, server-side on the free tier. Code checks every reply and number; offline twins take over when no model answers.",
+      "Reads a family's own words (English, Hindi or Hinglish), explains the day's plan and answers questions about it, server-side on the free tier: three models on three no-billing keys, through the gateway or straight to Google when the gateway refuses. Code checks every reply and number.",
     codePaths: [
       'packages/core/src/genai/prompts-profile.ts',
       'packages/core/src/genai/prompts-explain.ts',
       'packages/core/src/genai/prompts-ask.ts',
       'packages/core/src/genai/faithfulness.ts',
       'apps/server/src/services/genai-client.ts',
+      'apps/server/src/services/model-routes.ts',
       'apps/server/src/services/llm-service-caller.ts',
+      'apps/server/src/services/gemini-direct-caller.ts',
     ],
     envVars: [
       'LLM_SERVICE_URL',
       'LLM_SERVICE_KEY',
       'LLM_UPSTREAM_URL',
       'LLM_UPSTREAM_KEY',
+      'LLM_BACKUP_KEYS',
+      'LLM_DIRECT_FALLBACK',
       'LLM_MODELS',
       'LLM_DAILY_LIMITS',
     ],
+  },
+  {
+    id: 'vertex-ai-gemini',
+    name: 'Vertex AI: Gemini Flash-Lite as the last resort',
+    status: 'implemented',
+    purpose:
+      "Answers only when every free-tier key and model failed: the owner's gateway relays the call to Gemini Flash-Lite on Vertex AI, paid from Google Cloud trial credit and capped per model a day. Its key stays inside the gateway and never reaches this app.",
+    codePaths: [
+      'apps/server/src/services/model-routes.ts',
+      'apps/server/src/services/llm-service-caller.ts',
+    ],
+    envVars: ['LLM_LAST_RESORT', 'LLM_LAST_RESORT_MODELS', 'LLM_LAST_RESORT_DAILY_LIMIT'],
   },
   {
     id: 'gemini-structured-output',
@@ -134,8 +150,8 @@ export const GOOGLE_SERVICES: readonly GoogleServiceEntry[] = [
     envVars: [],
   },
   {
-    id: 'vertex-ai-cloud-ml',
-    name: 'Vertex AI, Cloud Translation and Cloud Text-to-Speech',
+    id: 'cloud-translation-tts',
+    name: 'Cloud Translation and Cloud Text-to-Speech',
     status: 'declined',
     purpose: 'Declined: paid services; the Gemini API free tier already writes English and Hindi.',
     codePaths: [],

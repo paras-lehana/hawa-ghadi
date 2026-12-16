@@ -61,10 +61,12 @@ describe('GOOGLE_SERVICES', () => {
     );
   });
 
-  it('names the Gemini model the server calls, as implemented', () => {
+  it('names the Gemini model the server calls, and Vertex AI as the last resort, as implemented', () => {
     const gemini = GOOGLE_SERVICES.find((service) => service.id === 'gemini-api');
     expect(gemini?.name).toContain('gemini-3.5-flash-lite');
     expect(gemini?.status).toBe('implemented');
+    const vertex = GOOGLE_SERVICES.find((service) => service.id === 'vertex-ai-gemini');
+    expect([vertex?.status, vertex?.envVars[0]]).toEqual(['implemented', 'LLM_LAST_RESORT']);
   });
 
   it('lists the server-side map APIs as implemented, each behind the key and a daily cap', () => {
